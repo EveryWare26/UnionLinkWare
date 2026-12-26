@@ -37,7 +37,33 @@ export default async function Home() {
     <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white px-5 py-6 lg:flex">
       <div className="mb-9 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-700 text-white"><Command size={21}/></div><div><div className="font-bold tracking-tight">UnionLinkWare</div><div className="text-[10px] tracking-[.16em] text-slate-400">CONNECTED WORKSPACE</div></div></div>
       <div className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">Workspace</div>
-      <nav className="space-y-1">{nav.map(([name,Icon],i)=><a key={name} href={i===0?"/":name==="Company Overview"?"/company-overview":`#${name.toLowerCase().replaceAll(" ","-")}`}":`#${name.toLowerCase().replaceAll(" ","-")}`} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${i===0?"bg-blue-50 font-semibold text-blue-700":"text-slate-600 hover:bg-slate-50"}`}><Icon size={17}/>{name}{i===0&&<span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-600"/>}</a>)}</nav>
+      
+<nav className="space-y-1">
+  {nav.map(([name, Icon], i) => (
+    <a
+      key={name}
+      href={
+        i === 0
+          ? "/"
+          : name === "Company Overview"
+            ? "/company-overview"
+            : `#${name.toLowerCase().replaceAll(" ", "-")}`
+      }
+      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${
+        i === 0
+          ? "bg-blue-50 font-semibold text-blue-700"
+          : "text-slate-600 hover:bg-slate-50"
+      }`}
+    >
+      <Icon size={17} />
+      {name}
+      {i === 0 && (
+        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-600" />
+      )}
+    </a>
+  ))}
+</nav>
+
       <div className="mt-auto rounded-2xl bg-slate-900 p-4 text-white"><div className="text-xs font-semibold">EveryWare AI</div><p className="mt-2 text-xs leading-5 text-slate-300">Your connected assistant for finding information and coordinating approved work.</p><a href="#everyware-ai" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-blue-300">Open assistant <ArrowUpRight size={13}/></a></div>
     </aside>
     <section className="lg:pl-64">
