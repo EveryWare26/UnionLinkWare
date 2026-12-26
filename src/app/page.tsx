@@ -75,7 +75,49 @@ export default async function Home() {
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><div className="text-xs font-semibold uppercase tracking-[.2em] text-blue-700">Organization workspace</div><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Good morning.</h1><p className="mt-2 text-sm text-slate-500">A clear view of your people, operations and connected services.</p></div><button className="inline-flex w-fit items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm"><Command size={16}/> Ask EveryWare AI</button></div>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric label="Workspace status" value="Foundation" note="Initial build milestone" icon={Activity}/><Metric label="Core workspaces" value="08" note="Planned platform areas" icon={LayoutDashboard}/><Metric label="Security posture" value="In setup" note="Policies and controls pending" icon={ShieldCheck}/><Metric label="Connected services" value="01" note="Supabase project configured" icon={Workflow}/></div>
         <div className="mt-9 grid gap-6 xl:grid-cols-[1.55fr_1fr]">
-          <section><div className="mb-4 flex items-center justify-between"><div><h2 className="text-lg font-semibold">Platform workspaces</h2><p className="mt-1 text-xs text-slate-500">Clear pathways to the core UnionLinkWare capabilities.</p></div><a href="#company-overview" className="text-xs font-semibold text-blue-700">View all modules</a></div><div className="grid gap-3 md:grid-cols-2">{modules.map(({title,desc,icon:Icon,tag})=><a id={title.toLowerCase().replaceAll(" ","-")} key={title} href={title==="Company Overview"?"/company-overview":`#${title.toLowerCase().replaceAll(" ","-")}`}eplaceAll(" ","-")} key={title} href="#" className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"><div className="flex items-start justify-between"><div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-700"><Icon size={19}/></div><ArrowUpRight size={16} className="text-slate-300 group-hover:text-blue-700"/></div><div className="mt-4 text-sm font-semibold">{title}</div><p className="mt-1.5 text-xs leading-5 text-slate-500">{desc}</p><div className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{tag}</div></a>)}</div></section>
+          
+<section>
+  <div className="mb-4 flex items-center justify-between">
+    <div>
+      <h2 className="text-lg font-semibold">Platform workspaces</h2>
+      <p className="mt-1 text-xs text-slate-500">
+        Clear pathways to the core UnionLinkWare capabilities.
+      </p>
+    </div>
+    <a href="/company-overview" className="text-xs font-semibold text-blue-700">
+      View all modules
+    </a>
+  </div>
+
+  <div className="grid gap-3 md:grid-cols-2">
+    {modules.map(({ title, desc, icon: Icon, tag }) => (
+      <a
+        id={title.toLowerCase().replaceAll(" ", "-")}
+        key={title}
+        href={
+          title === "Company Overview"
+            ? "/company-overview"
+            : `#${title.toLowerCase().replaceAll(" ", "-")}`
+        }
+        className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
+      >
+        <div className="flex items-start justify-between">
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-700">
+            <Icon size={19} />
+          </div>
+          <ArrowUpRight size={16} className="text-slate-300 group-hover:text-blue-700" />
+        </div>
+
+        <div className="mt-4 text-sm font-semibold">{title}</div>
+        <p className="mt-1.5 text-xs leading-5 text-slate-500">{desc}</p>
+        <div className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          {tag}
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
           <section className="space-y-4">
             <div id="everyware-ai" className="rounded-2xl bg-slate-950 p-6 text-white"><div className="flex items-center gap-2 text-blue-300"><MessageSquareText size={18}/><span className="text-xs font-semibold uppercase tracking-widest">EveryWare AI</span></div><h2 className="mt-4 text-xl font-semibold">One assistant. Connected workflows.</h2><p className="mt-2 text-sm leading-6 text-slate-300">Ask questions, locate records and prepare actions. Sensitive changes will require verified permissions, confirmation and approval where policy requires it.</p><div className="mt-5 rounded-xl border border-white/15 bg-white/5 p-3 text-xs text-slate-400">AI workspace foundation — actions are not yet connected.</div></div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2"><LockKeyhole size={17} className="text-blue-700"/><h3 className="text-sm font-semibold">Security by design</h3></div><ul className="mt-4 space-y-3 text-xs text-slate-600"><li className="flex gap-2"><ShieldCheck size={15} className="shrink-0 text-emerald-600"/> Role-aware access planned for sensitive records</li><li className="flex gap-2"><FileText size={15} className="shrink-0 text-emerald-600"/> Auditable approval and change history</li><li className="flex gap-2"><CircleDollarSign size={15} className="shrink-0 text-emerald-600"/> Tokenized processor-based payment handling</li><li className="flex gap-2"><Settings2 size={15} className="shrink-0 text-emerald-600"/> Organization-configurable policies</li></ul></div>
