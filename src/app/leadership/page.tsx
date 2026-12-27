@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { createDepartment } from "./actions";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
@@ -142,7 +143,46 @@ export default async function LeadershipPage() {
             </div>
           ))}
         </section>
+{canManage && (
+  <form
+    action={createDepartment}
+    className="mt-6 space-y-4 rounded-xl border border-slate-800 bg-slate-950 p-5"
+  >
+    <h3 className="font-semibold">Create a Department</h3>
 
+    <div>
+      <label className="mb-2 block text-sm text-slate-300">
+        Department Name
+      </label>
+      <input
+        name="name"
+        required
+        maxLength={100}
+        placeholder="Example: Human Resources"
+        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-white"
+      />
+    </div>
+
+    <div>
+      <label className="mb-2 block text-sm text-slate-300">
+        Description
+      </label>
+      <textarea
+        name="description"
+        maxLength={500}
+        placeholder="Describe this department's responsibilities."
+        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-white"
+      />
+    </div>
+
+    <button
+      type="submit"
+      className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-500"
+    >
+      Create Department
+    </button>
+  </form>
+)}
         <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
