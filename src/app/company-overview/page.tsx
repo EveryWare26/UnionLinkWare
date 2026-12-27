@@ -14,7 +14,7 @@ import {
   Save
 } from "lucide-react";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
-import { updateOrganizationProfile } from "./actions";
+import { updateOrganizationProfile } from "@/app/company-overview/actions";
 
 const sections = [
   {
