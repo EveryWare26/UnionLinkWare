@@ -313,19 +313,27 @@ export default async function CompanyOverview({
           </h2>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {sections.map(({ title, description, icon: Icon }) => (
-              <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5">
-                <div className="flex items-center gap-3">
-                  <Icon size={20} className="text-blue-700" />
-                  <h3 className="font-semibold text-slate-900">{title}</h3>
-                </div>
-                <p className="mt-3 text-sm text-slate-500">{description}</p>
-                <p className="mt-4 text-xs font-semibold uppercase text-slate-400">
-                  Configuration pending
-                </p>
-              </div>
-            ))}
-          </div>
+  {sections.map(({ title, description, icon: Icon }) => {
+    const isLeadership = title === "Leadership & Structure";
+
+    return (
+      <Link
+        key={title}
+        href={isLeadership ? "/leadership" : "#"}
+        className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-400 hover:shadow-sm"
+      >
+        <div className="flex items-center gap-3">
+          <Icon size={20} className="text-blue-700" />
+          <h3 className="font-semibold text-slate-900">{title}</h3>
+        </div>
+        <p className="mt-3 text-sm text-slate-500">{description}</p>
+        <p className="mt-4 text-xs font-semibold uppercase text-slate-400">
+          {isLeadership ? "Open Leadership & Structure →" : "Configuration pending"}
+        </p>
+      </Link>
+    );
+  })}
+</div>
         </section>
 
         <footer className="mt-10 border-t border-slate-200 py-6 text-xs text-slate-400">
