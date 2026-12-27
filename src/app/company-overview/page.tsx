@@ -1,4 +1,5 @@
 
+
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -10,6 +11,7 @@ import {
   FileText,
   Layers3
 } from "lucide-react";
+import { createSupabaseServerClient } from "../../lib/supabase/server";
 
 const sections = [
   {
@@ -44,7 +46,73 @@ const sections = [
   }
 ];
 
-export default function CompanyOverview() {
+function showValue(value: string | null | undefined) {
+  return value?.trim() || "Not provided yet";
+}
+
+export default async function CompanyOverview() {
+  const supabase = await createSupabaseServerClient();
+
+  const {
+    data: { user }
+  } = await supabase.auth.getUser();
+
+  let organization: any = null;
+  let ownerName = "";
+  let loadError = "";
+
+  if (user) {
+    const { data: membership, error: membershipError } =
+      await supabase
+        .from("organization_memberships")
+        .select("organization_id, role")
+        .eq("user_id", user.id)
+        .eq("active", true)
+        .limit(1)
+        .maybeSingle();
+
+    if (membershipError) {
+      loadError = "Unable to load your organization membership.";
+    } else if (membership) {
+      const { data, error } = await supabase
+        .from("organizations")
+        .select("*")
+        .eq("id", membership.organization_id)
+        .maybeSingle();
+
+      if (error) {
+        loadError = "Unable to load company information.";
+      } else {
+        organization = data;
+      }
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      ownerName = profile?.full_name || "";
+    } else {
+      loadError = "No active organization membership was found.";
+    }
+  } else {
+    loadError = "Please sign in to view your organization.";
+  }
+
+  const address = organization
+    ? [
+        organization.address_line_1,
+        organization.address_line_2,
+        organization.city,
+        organization.region,
+        organization.postal_code,
+        organization.country
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : "";
+
   return (
     <main className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white px-5 py-5 md:px-10">
@@ -84,16 +152,128 @@ export default function CompanyOverview() {
             <Layers3 size={18} className="text-blue-700" />
             Organization foundation
           </div>
-          <p className="mt-3 text-sm leading-6 text-slate-500">
-            Establish your organization's information and management structure
-            here. These sections provide the foundation for connected employee,
-            financial and operational workspaces.
-          </p>
-          <div className="mt-4 rounded-xl bg-blue-50 p-4 text-xs leading-5 text-blue-800">
-            Setup status: Initial configuration pending.
-            Company records have not yet been connected to this page.
-          </div>
+
+          {loadError ? (
+            <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+              {loadError}
+            </p>
+          ) : (
+            <>
+              <h2 className="mt-4 text-xl font-semibold text-slate-950">
+                {showValue(organization?.name)}
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Organization account connected to Supabase.
+              </p>
+              <div className="mt-4 rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-800">
+                Organization record successfully loaded.
+              </div>
+            </>
+          )}
         </div>
+
+        {organization && (
+          <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-semibold text-slate-950">
+              Company information
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Information currently stored in your organization record.
+            </p>
+
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">
+                  Organization name
+                </p>
+                <p className="mt-1 text-sm font-medium text-slate-900">
+                  {showValue(organization.name)}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">
+                  Legal business name
+                </p>
+                <p className="mt-1 text-sm text-slate-900">
+                  {showValue(organization.legal_name)}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">
+                  Organization owner
+                </p>
+                <p className="mt-1 text-sm font-medium text-slate-900">
+                  {showValue(ownerName)}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">
+                  Business type
+                </p>
+                <p className="mt-1 text-sm text-slate-900">
+                  {showValue(organization.business_type)}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">
+                  Email
+                </p>
+                <p className="mt-1 text-sm text-slate-900">
+                  {showValue(organization.email)}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">
+                  Phone
+                </p>
+                <p className="mt-1 text-sm text-slate-900">
+                  {showValue(organization.phone)}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">
+                  Website
+                </p>
+                <p className="mt-1 text-sm text-slate-900">
+                  {showValue(organization.website)}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">
+                  Address
+                </p>
+                <p className="mt-1 text-sm text-slate-900">
+                  {showValue(address)}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 border-t border-slate-100 pt-5">
+              <p className="text-xs font-semibold uppercase text-slate-400">
+                Company description
+              </p>
+              <p className="mt-2 text-sm leading-6 text-slate-700">
+                {showValue(organization.description)}
+              </p>
+            </div>
+
+            <div className="mt-5">
+              <p className="text-xs font-semibold uppercase text-slate-400">
+                Company mission
+              </p>
+              <p className="mt-2 text-sm leading-6 text-slate-700">
+                {showValue(organization.mission)}
+              </p>
+            </div>
+          </section>
+        )}
 
         <div className="mb-5 mt-9">
           <h2 className="text-lg font-semibold text-slate-950">
