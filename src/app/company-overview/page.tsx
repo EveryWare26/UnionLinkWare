@@ -1,5 +1,6 @@
 
 
+
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -9,16 +10,13 @@ import {
   ShieldCheck,
   Settings2,
   FileText,
-  Layers3
+  Layers3,
+  Save
 } from "lucide-react";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
+import { updateOrganizationProfile } from "./actions";
 
 const sections = [
-  {
-    title: "Organization Profile",
-    description: "Company name, identity, business information and organizational details.",
-    icon: Building2
-  },
   {
     title: "Leadership & Structure",
     description: "Executive leadership, departments, management and reporting hierarchy.",
@@ -50,7 +48,12 @@ function showValue(value: string | null | undefined) {
   return value?.trim() || "Not provided yet";
 }
 
-export default async function CompanyOverview() {
+export default async function CompanyOverview({
+  searchParams
+}: {
+  searchParams: Promise<{ saved?: string; error?: string }>;
+}) {
+  const params = await searchParams;
   const supabase = await createSupabaseServerClient();
 
   const {
@@ -72,7 +75,7 @@ export default async function CompanyOverview() {
         .maybeSingle();
 
     if (membershipError) {
-      loadError = `Membership error: ${membershipError.message} (Code: ${membershipError.code})`;
+      loadError = "Unable to verify organization membership.";
     } else if (membership) {
       const { data, error } = await supabase
         .from("organizations")
@@ -108,10 +111,10 @@ export default async function CompanyOverview() {
         organization.region,
         organization.postal_code,
         organization.country
-      ]
-        .filter(Boolean)
-        .join(", ")
+      ].filter(Boolean).join(", ")
     : "";
+
+  const canEdit = user !== null;
 
   return (
     <main className="min-h-screen bg-slate-50">
@@ -119,7 +122,7 @@ export default async function CompanyOverview() {
         <div className="mx-auto max-w-6xl">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-blue-700 hover:text-blue-900"
+            className="inline-flex items-center gap-2 text-sm font-medium text-blue-700"
           >
             <ArrowLeft size={17} />
             Back to Workspace
@@ -133,185 +136,234 @@ export default async function CompanyOverview() {
               <div className="text-xs font-semibold uppercase tracking-widest text-blue-700">
                 Organization
               </div>
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-950">
+              <h1 className="text-2xl font-semibold text-slate-950">
                 Company Overview
               </h1>
             </div>
           </div>
 
           <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-500">
-            Your central location for organizational identity, leadership,
-            company operations, policies and UnionLinkWare platform specifications.
+            Manage your company's identity, leadership, operations,
+            policies and UnionLinkWare settings.
           </p>
         </div>
       </header>
 
       <div className="mx-auto max-w-6xl px-5 py-8 md:px-10">
-        <div className="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Layers3 size={18} className="text-blue-700" />
-            Organization foundation
+
+        {params.saved === "1" && (
+          <div className="mb-5 rounded-xl bg-green-50 p-4 text-sm font-medium text-green-800">
+            Company profile successfully saved.
           </div>
-
-          {loadError ? (
-            <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
-              {loadError}
-            </p>
-          ) : (
-            <>
-              <h2 className="mt-4 text-xl font-semibold text-slate-950">
-                {showValue(organization?.name)}
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Organization account connected to Supabase.
-              </p>
-              <div className="mt-4 rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-800">
-                Organization record successfully loaded.
-              </div>
-            </>
-          )}
-        </div>
-
-        {organization && (
-          <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-950">
-              Company information
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Information currently stored in your organization record.
-            </p>
-
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <div>
-                <p className="text-xs font-semibold uppercase text-slate-400">
-                  Organization name
-                </p>
-                <p className="mt-1 text-sm font-medium text-slate-900">
-                  {showValue(organization.name)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase text-slate-400">
-                  Legal business name
-                </p>
-                <p className="mt-1 text-sm text-slate-900">
-                  {showValue(organization.legal_name)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase text-slate-400">
-                  Organization owner
-                </p>
-                <p className="mt-1 text-sm font-medium text-slate-900">
-                  {showValue(ownerName)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase text-slate-400">
-                  Business type
-                </p>
-                <p className="mt-1 text-sm text-slate-900">
-                  {showValue(organization.business_type)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase text-slate-400">
-                  Email
-                </p>
-                <p className="mt-1 text-sm text-slate-900">
-                  {showValue(organization.email)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase text-slate-400">
-                  Phone
-                </p>
-                <p className="mt-1 text-sm text-slate-900">
-                  {showValue(organization.phone)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase text-slate-400">
-                  Website
-                </p>
-                <p className="mt-1 text-sm text-slate-900">
-                  {showValue(organization.website)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase text-slate-400">
-                  Address
-                </p>
-                <p className="mt-1 text-sm text-slate-900">
-                  {showValue(address)}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 border-t border-slate-100 pt-5">
-              <p className="text-xs font-semibold uppercase text-slate-400">
-                Company description
-              </p>
-              <p className="mt-2 text-sm leading-6 text-slate-700">
-                {showValue(organization.description)}
-              </p>
-            </div>
-
-            <div className="mt-5">
-              <p className="text-xs font-semibold uppercase text-slate-400">
-                Company mission
-              </p>
-              <p className="mt-2 text-sm leading-6 text-slate-700">
-                {showValue(organization.mission)}
-              </p>
-            </div>
-          </section>
         )}
 
-        <div className="mb-5 mt-9">
-          <h2 className="text-lg font-semibold text-slate-950">
-            Organization management
-          </h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Core areas of your company workspace.
-          </p>
-        </div>
+        {params.error && (
+          <div className="mb-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">
+            {params.error === "membership" && "Organization membership could not be verified."}
+            {params.error === "unauthorized" && "You do not have permission to edit this organization."}
+            {params.error === "name" && "Organization name is required."}
+            {params.error === "save" && "Unable to save company information. Please try again."}
+          </div>
+        )}
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {sections.map(({ title, description, icon: Icon }) => (
-            <div
-              key={title}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <div className="flex items-center gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-700">
-                  <Icon size={19} />
-                </div>
-                <h3 className="text-sm font-semibold text-slate-900">
-                  {title}
-                </h3>
+        {loadError ? (
+          <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+            {loadError}
+          </div>
+        ) : organization ? (
+          <>
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex items-center gap-2">
+                <Layers3 className="text-blue-700" size={20} />
+                <h2 className="text-lg font-semibold text-slate-950">
+                  Organization Profile
+                </h2>
               </div>
-              <p className="mt-3 text-xs leading-5 text-slate-500">
-                {description}
+
+              <p className="mt-2 text-sm text-slate-500">
+                Personalize your company's UnionLinkWare experience.
+                Your organization name and details belong to your company.
               </p>
-              <div className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Configuration pending
+
+              <form action={updateOrganizationProfile} className="mt-6 space-y-5">
+
+                <div className="border-b border-slate-100 pb-3">
+                  <h3 className="font-semibold text-slate-900">
+                    Company Identity
+                  </h3>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Organization Name" name="name" value={organization.name} required />
+                  <Field label="Legal Business Name" name="legal_name" value={organization.legal_name} />
+                  <Field label="Business Type" name="business_type" value={organization.business_type} placeholder="e.g. Technology, Healthcare, Retail" />
+                  <Field label="Company Website" name="website" value={organization.website} />
+                </div>
+
+                <div className="border-b border-slate-100 pb-3 pt-3">
+                  <h3 className="font-semibold text-slate-900">
+                    Contact Information
+                  </h3>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Business Email" name="email" value={organization.email} type="email" />
+                  <Field label="Business Phone" name="phone" value={organization.phone} />
+                  <Field label="Company Logo URL" name="logo_url" value={organization.logo_url} />
+                </div>
+
+                <div className="border-b border-slate-100 pb-3 pt-3">
+                  <h3 className="font-semibold text-slate-900">
+                    Business Address
+                  </h3>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Address Line 1" name="address_line_1" value={organization.address_line_1} />
+                  <Field label="Address Line 2" name="address_line_2" value={organization.address_line_2} />
+                  <Field label="City" name="city" value={organization.city} />
+                  <Field label="State / Region" name="region" value={organization.region} />
+                  <Field label="ZIP / Postal Code" name="postal_code" value={organization.postal_code} />
+                  <Field label="Country" name="country" value={organization.country} />
+                </div>
+
+                <div className="border-b border-slate-100 pb-3 pt-3">
+                  <h3 className="font-semibold text-slate-900">
+                    Company Description & Mission
+                  </h3>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                    Company Description
+                  </label>
+                  <textarea
+                    name="description"
+                    defaultValue={organization.description || ""}
+                    rows={4}
+                    className="w-full rounded-xl border border-slate-300 p-3 text-sm"
+                    placeholder="Tell customers and employees about your company."
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                    Company Mission
+                  </label>
+                  <textarea
+                    name="mission"
+                    defaultValue={organization.mission || ""}
+                    rows={4}
+                    className="w-full rounded-xl border border-slate-300 p-3 text-sm"
+                    placeholder="Describe your company's mission and values."
+                  />
+                </div>
+
+                <div className="rounded-xl bg-blue-50 p-4 text-sm text-blue-800">
+                  Changes will update your organization's profile in Supabase.
+                  Only authorized owners and administrators can save changes.
+                </div>
+
+                <button
+                  type="submit"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-4 font-semibold text-white hover:bg-blue-800"
+                >
+                  <Save size={18} />
+                  Save Company Profile
+                </button>
+
+              </form>
+            </section>
+
+            <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-lg font-semibold text-slate-950">
+                Company Information Preview
+              </h2>
+
+              <h3 className="mt-4 text-xl font-semibold">
+                {showValue(organization.name)}
+              </h3>
+
+              <p className="mt-2 text-sm text-slate-600">
+                {showValue(organization.description)}
+              </p>
+
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 text-sm">
+                <p><strong>Owner:</strong> {showValue(ownerName)}</p>
+                <p><strong>Business type:</strong> {showValue(organization.business_type)}</p>
+                <p><strong>Email:</strong> {showValue(organization.email)}</p>
+                <p><strong>Phone:</strong> {showValue(organization.phone)}</p>
+                <p><strong>Website:</strong> {showValue(organization.website)}</p>
+                <p><strong>Address:</strong> {showValue(address)}</p>
               </div>
-            </div>
-          ))}
-        </div>
+
+              <div className="mt-5">
+                <strong className="text-sm">Company Mission</strong>
+                <p className="mt-2 text-sm text-slate-600">
+                  {showValue(organization.mission)}
+                </p>
+              </div>
+            </section>
+          </>
+        ) : null}
+
+        <section className="mt-10">
+          <h2 className="text-lg font-semibold text-slate-950">
+            Organization Management
+          </h2>
+
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {sections.map(({ title, description, icon: Icon }) => (
+              <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5">
+                <div className="flex items-center gap-3">
+                  <Icon size={20} className="text-blue-700" />
+                  <h3 className="font-semibold text-slate-900">{title}</h3>
+                </div>
+                <p className="mt-3 text-sm text-slate-500">{description}</p>
+                <p className="mt-4 text-xs font-semibold uppercase text-slate-400">
+                  Configuration pending
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <footer className="mt-10 border-t border-slate-200 py-6 text-xs text-slate-400">
           UnionLinkWare · Organization Workspace
         </footer>
       </div>
     </main>
+  );
+}
+
+function Field({
+  label,
+  name,
+  value,
+  type = "text",
+  placeholder,
+  required = false
+}: {
+  label: string;
+  name: string;
+  value: string | null;
+  type?: string;
+  placeholder?: string;
+  required?: boolean;
+}) {
+  return (
+    <div>
+      <label className="mb-2 block text-sm font-medium text-slate-700">
+        {label}
+      </label>
+      <input
+        name={name}
+        type={type}
+        defaultValue={value || ""}
+        placeholder={placeholder || label}
+        required={required}
+        className="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm"
+      />
+    </div>
   );
 }
