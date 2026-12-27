@@ -192,10 +192,13 @@ export default async function LeadershipPage() {
               </p>
             </div>
             {canManage && (
-              <span className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300">
-                Administrator access
-              </span>
-            )}
+  <a
+    href="/organization-admin"
+    className="rounded-lg border border-blue-500 bg-blue-600/10 px-4 py-2 text-xs font-semibold text-blue-300 transition hover:bg-blue-600/20"
+  >
+    Administrator Access →
+  </a>
+)}
           </div>
 
           {departments?.length ? (
