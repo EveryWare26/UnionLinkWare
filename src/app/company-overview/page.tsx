@@ -72,7 +72,7 @@ export default async function CompanyOverview() {
         .maybeSingle();
 
     if (membershipError) {
-      loadError = "Unable to load your organization membership.";
+      loadError = `Membership error: ${membershipError.message} (Code: ${membershipError.code})`;
     } else if (membership) {
       const { data, error } = await supabase
         .from("organizations")
