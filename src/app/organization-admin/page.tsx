@@ -62,6 +62,7 @@ export default async function OrganizationAdminPage() {
   } = await supabase.auth.getUser();
 
   
+  
   if (!user) redirect("/");
 
   const { data: actor, error: membershipError } = await supabase
@@ -79,6 +80,7 @@ export default async function OrganizationAdminPage() {
   if (!actor || !["owner", "admin"].includes(actor.role)) {
     redirect("/leadership");
   }
+
 
 
   return (
