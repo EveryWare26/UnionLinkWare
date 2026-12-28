@@ -63,13 +63,17 @@ export default async function OrganizationAdminPage() {
 
   if (!user) redirect("/");
 
-  const { data: actor } = await supabase
-    .from("organization_memberships")
-    .select("organization_id, role, active")
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
+  const { data: actor, error: membershipError } = await supabase
+  .from("organization_memberships")
+  .select("organization_id, role, active")
+  .eq("user_id", user.id)
+  .eq("active", true)
+  .limit(1)
+  .maybeSingle();
+
+console.log("ADMIN USER:", user.id);
+console.log("ADMIN MEMBERSHIP:", actor);
+console.log("MEMBERSHIP ERROR:", membershipError);
 
   if (!actor || !["owner", "admin"].includes(actor.role)) {
     redirect("/leadership");
