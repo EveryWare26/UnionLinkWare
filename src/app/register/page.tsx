@@ -41,7 +41,7 @@ function RegisterContent() {
 
         if (!active) return;
 
-        if (!result.success) {
+        if ("error" in result) {
           setInvitationError(result.error);
         } else {
           setEmail(result.email);
