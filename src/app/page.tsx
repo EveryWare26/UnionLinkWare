@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { signOut } from "./login/actions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -33,6 +34,9 @@ function Metric({label,value,note,icon:Icon}:{label:string;value:string;note:str
 export default async function Home() {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+  redirect("/login");
+}
   return <main className="min-h-screen">
     <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white px-5 py-6 lg:flex">
       <div className="mb-9 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-700 text-white"><Command size={21}/></div><div><div className="font-bold tracking-tight">UnionLinkWare</div><div className="text-[10px] tracking-[.16em] text-slate-400">CONNECTED WORKSPACE</div></div></div>
