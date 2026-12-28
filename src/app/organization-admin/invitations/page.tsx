@@ -29,17 +29,21 @@ export default async function InvitationsPage() {
     redirect("/organization-admin");
   }
 
-  const admin = createSupabaseAdminClient();
-
-  const { data: organization, error: organizationError } = await admin
+    const { data: organization, error: organizationError } = await supabase
     .from("organizations")
     .select("id, name")
     .eq("id", membership.organization_id)
     .single();
 
   if (organizationError || !organization) {
-    throw new Error("Organization could not be loaded.");
+    throw new Error(
+      `Organization could not be loaded: ${
+        organizationError?.message || "No matching organization found."
+      }`
+    );
   }
+
+  const admin = createSupabaseAdminClient();
 
   const { data: invitations, error: invitationsError } = await admin
     .from("organization_invitations")
