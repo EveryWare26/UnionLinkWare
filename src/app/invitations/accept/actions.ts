@@ -6,6 +6,63 @@ import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "../../../lib/supabase/server";
 import { createSupabaseAdminClient } from "../../../lib/supabase/admin";
 
+export async function getInvitationDetails(token: string) {
+  if (!token || !/^[a-f0-9]{64}$/i.test(token)) {
+    return {
+      success: false,
+      error: "This invitation link is invalid.",
+    };
+  }
+
+  const tokenHash = createHash("sha256")
+    .update(token)
+    .digest("hex");
+
+  const admin = createSupabaseAdminClient();
+
+  const { data: invitation, error } = await admin
+    .from("organization_invitations")
+    .select(
+      "invited_email, role, expires_at, accepted_at, revoked_at"
+    )
+    .eq("token_hash", tokenHash)
+    .maybeSingle();
+
+  if (error || !invitation) {
+    return {
+      success: false,
+      error: "This invitation is invalid or unavailable.",
+    };
+  }
+
+  if (invitation.accepted_at) {
+    return {
+      success: false,
+      error: "This invitation has already been accepted.",
+    };
+  }
+
+  if (invitation.revoked_at) {
+    return {
+      success: false,
+      error: "This invitation has been revoked.",
+    };
+  }
+
+  if (new Date(invitation.expires_at).getTime() <= Date.now()) {
+    return {
+      success: false,
+      error: "This invitation has expired.",
+    };
+  }
+
+  return {
+    success: true,
+    email: invitation.invited_email,
+    role: invitation.role,
+  };
+}
+
 export async function acceptInvitation(token: string) {
   if (!token || !/^[a-f0-9]{64}$/i.test(token)) {
     return {
