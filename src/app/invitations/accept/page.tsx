@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Suspense, useState } from "react";
@@ -19,9 +20,10 @@ function AcceptInvitationContent() {
     try {
       const result = await acceptInvitation(token);
 
-      if (!result.success) {
-        setMessage(result.error || "The invitation could not be accepted.");
-        setLoading(false);
+      if (result.success === false) {
+        setMessage(
+          result.error || "The invitation could not be accepted."
+        );
         return;
       }
 
@@ -29,13 +31,20 @@ function AcceptInvitationContent() {
       router.refresh();
     } catch {
       setMessage("Something went wrong. Please try again.");
+    } finally {
       setLoading(false);
     }
   }
 
   function handleSignIn() {
-    const invitationPath = `/invitations/accept?token=${encodeURIComponent(token)}`;
+    const invitationPath =
+      `/invitations/accept?token=${encodeURIComponent(token)}`;
+
     router.push(`/login?next=${encodeURIComponent(invitationPath)}`);
+  }
+
+  function handleRegister() {
+    router.push(`/register?token=${encodeURIComponent(token)}`);
   }
 
   return (
@@ -51,8 +60,8 @@ function AcceptInvitationContent() {
 
         <p className="mt-3 text-center text-slate-400">
           You have been invited to join an organization on UnionLinkWare.
-          Sign in with the email address that received the invitation, then
-          accept below.
+          Sign in with the email address that received the invitation,
+          or create a new account if you are not registered yet.
         </p>
 
         {!token && (
@@ -62,7 +71,7 @@ function AcceptInvitationContent() {
         )}
 
         {message && (
-          <p className="mt-6 text-center text-red-400">
+          <p aria-live="polite" className="mt-6 text-center text-red-400">
             {message}
           </p>
         )}
@@ -78,8 +87,18 @@ function AcceptInvitationContent() {
 
         <button
           type="button"
+          onClick={handleRegister}
+          disabled={!token || loading}
+          className="mt-4 w-full rounded-lg bg-white p-3 font-semibold text-slate-900 hover:bg-slate-200 disabled:opacity-50"
+        >
+          Create New Account
+        </button>
+
+        <button
+          type="button"
           onClick={handleSignIn}
-          className="mt-4 w-full rounded-lg border border-slate-600 p-3 font-semibold text-slate-200 hover:bg-slate-800"
+          disabled={!token || loading}
+          className="mt-4 w-full rounded-lg border border-slate-600 p-3 font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-50"
         >
           Sign In
         </button>
