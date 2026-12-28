@@ -41,8 +41,10 @@ function RegisterContent() {
 
         if (!active) return;
 
-        if ("error" in result) {
-          setInvitationError(result.error);
+        if (!result.success) {
+          setInvitationError(
+            result.error ?? "This invitation is invalid or unavailable."
+          );
         } else {
           setEmail(result.email);
           setRole(result.role);
@@ -105,7 +107,6 @@ function RegisterContent() {
 
       if (error) {
         setMessage(error.message);
-        setLoading(false);
         return;
       }
 
@@ -283,3 +284,4 @@ export default function RegisterPage() {
     </Suspense>
   );
 }
+
