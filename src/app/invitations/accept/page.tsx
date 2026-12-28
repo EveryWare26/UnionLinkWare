@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { acceptInvitation } from "./actions";
 
-export default function AcceptInvitationPage() {
+function AcceptInvitationContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") || "";
@@ -85,5 +85,19 @@ export default function AcceptInvitationPage() {
         </button>
       </section>
     </main>
+  );
+}
+
+export default function AcceptInvitationPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
+          Loading invitation...
+        </main>
+      }
+    >
+      <AcceptInvitationContent />
+    </Suspense>
   );
 }
