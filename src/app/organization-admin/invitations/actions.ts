@@ -58,7 +58,9 @@ export async function createInvitation(formData: FormData) {
     .maybeSingle();
 
   if (actorError || !actor || !["owner", "admin"].includes(actor.role)) {
-    throw new Error("You are not authorized to invite members to this organization.");
+    throw new Error(
+      "You are not authorized to invite members to this organization."
+    );
   }
 
   if (role === "owner" && actor.role !== "owner") {
@@ -103,12 +105,12 @@ export async function createInvitation(formData: FormData) {
     });
 
   if (insertError) {
-    throw new Error(`Invitation could not be created: ${insertError.message}`);
+    throw new Error(
+      `Invitation could not be created: ${insertError.message}`
+    );
   }
 
-    revalidatePath("/organization-admin/invitations");
-
-  return;
+  revalidatePath("/organization-admin/invitations");
 }
 
 export async function revokeInvitation(formData: FormData) {
@@ -157,9 +159,10 @@ export async function revokeInvitation(formData: FormData) {
     .is("revoked_at", null);
 
   if (error) {
-    throw new Error(`Invitation could not be revoked: ${error.message}`);
+    throw new Error(
+      `Invitation could not be revoked: ${error.message}`
+    );
   }
 
   revalidatePath("/organization-admin/invitations");
-
-    return;
+}
