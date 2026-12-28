@@ -106,9 +106,11 @@ export async function createInvitation(formData: FormData) {
     throw new Error(`Invitation could not be created: ${insertError.message}`);
   }
 
-  revalidatePath("/organization-admin/invitations");
+    revalidatePath("/organization-admin/invitations");
 
-    return;
+  return;
+}
+
 export async function revokeInvitation(formData: FormData) {
   const supabase = await createSupabaseServerClient();
 
