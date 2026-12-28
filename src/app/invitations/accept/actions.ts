@@ -3,8 +3,8 @@
 
 import { createHash } from "crypto";
 import { revalidatePath } from "next/cache";
-import { createSupabaseServerClient } from "../../../../lib/supabase/server";
-import { createSupabaseAdminClient } from "../../../../lib/supabase/admin";
+import { createSupabaseServerClient } from "../../../lib/supabase/server";
+import { createSupabaseAdminClient } from "../../../lib/supabase/admin";
 
 export async function acceptInvitation(token: string) {
   if (!token || !/^[a-f0-9]{64}$/i.test(token)) {
