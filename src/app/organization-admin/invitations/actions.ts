@@ -108,12 +108,7 @@ export async function createInvitation(formData: FormData) {
 
   revalidatePath("/organization-admin/invitations");
 
-  return {
-    success: true,
-    invitationPath: `/invite/accept?token=${token}`,
-  };
-}
-
+    return;
 export async function revokeInvitation(formData: FormData) {
   const supabase = await createSupabaseServerClient();
 
@@ -165,5 +160,4 @@ export async function revokeInvitation(formData: FormData) {
 
   revalidatePath("/organization-admin/invitations");
 
-  return { success: true };
-}
+    return;
