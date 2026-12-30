@@ -1,7 +1,7 @@
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createSupabaseServerClient } from "../../../lib/supabase/server";
+import { getOrganizationContext } from "../../../lib/supabase/organization-context";
 import {
   createReportingRelationship,
   updateReportingRelationship,
@@ -17,21 +17,9 @@ export default async function ReportingManagementPage({
   }>;
 }) {
   const params = await searchParams;
-  const supabase = await createSupabaseServerClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) redirect("/");
-
-  const { data: membership } = await supabase
-    .from("organization_memberships")
-    .select("organization_id, role")
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
+  const { supabase, user, membership } = await getOrganizationContext();
+  if (!user) redirect("/login");
+  if (!membership) redirect("/");
 
   if (!membership || !["owner", "admin"].includes(membership.role)) {
     redirect("/organization-admin?error=not-authorized");
