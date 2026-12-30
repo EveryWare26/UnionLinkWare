@@ -458,6 +458,12 @@ set
        and d.organization_id = r.organization_id)
   );
 
+-- The profile foreign keys guarantee both names exist; enforce that
+-- every historical relationship has its employee and manager snapshots.
+alter table public.employee_reporting_relationships
+  alter column employee_name_snapshot set not null,
+  alter column manager_name_snapshot set not null;
+
 -- Populate snapshots for every newly created relationship from authoritative
 -- organization records; clients cannot supply or rewrite these values.
 create or replace function public.set_reporting_history_snapshots()
@@ -465,7 +471,7 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $$
 begin
   select p.full_name into new.employee_name_snapshot
   from public.profiles p
@@ -490,7 +496,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.set_reporting_history_snapshots()
 from public, anon, authenticated;
