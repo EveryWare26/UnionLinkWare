@@ -138,13 +138,11 @@ export async function createReportingRelationship(formData: FormData) {
 
 export async function updateReportingRelationship(formData: FormData) {
   const { supabase, membership } = await getAuthorizedContext();
-
   const relationshipId = String(formData.get("relationship_id") ?? "");
-  const employeeId = String(formData.get("employee_user_id") ?? "");
   const managerId = String(formData.get("manager_user_id") ?? "");
   const departmentId = String(formData.get("department_id") ?? "");
 
-  if (!relationshipId) {
+  if (!relationshipId || !managerId) {
     redirect("/organization-admin/reporting?error=invalid-relationship");
   }
 
@@ -153,42 +151,21 @@ export async function updateReportingRelationship(formData: FormData) {
     .select("id")
     .eq("id", relationshipId)
     .eq("organization_id", membership.organization_id)
+    .eq("active", true)
     .maybeSingle();
 
   if (!relationship) {
     redirect("/organization-admin/reporting?error=relationship-not-found");
   }
 
-  await validateReportingDetails(
-    supabase,
-    membership.organization_id,
-    employeeId,
-    managerId,
-    departmentId
-  );
-
-  await checkDuplicateRelationship(
-    supabase,
-    membership.organization_id,
-    employeeId,
-    relationshipId
-  );
-
-  const { error } = await supabase
-    .from("employee_reporting_relationships")
-    .update({
-      employee_user_id: employeeId,
-      manager_user_id: managerId,
-      department_id: departmentId || null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", relationshipId)
-    .eq("organization_id", membership.organization_id);
+  const { error } = await supabase.rpc("replace_reporting_relationship", {
+    target_relationship_id: relationshipId,
+    new_manager_user_id: managerId,
+    new_department_id: departmentId || null,
+  });
 
   if (error) {
-    redirect(
-      `/organization-admin/reporting?error=${encodeURIComponent(error.message)}`
-    );
+    redirect(`/organization-admin/reporting?error=${encodeURIComponent(error.message)}`);
   }
 
   refreshReportingPages();
