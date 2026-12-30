@@ -9,11 +9,7 @@ export default async function InvitationsPage() {
   if (!user) redirect("/login");
   if (!membership) redirect("/");
 
-  if (
-    membershipError ||
-    !membership ||
-    !["owner", "admin"].includes(membership.role)
-  ) {
+  if (!["owner", "admin"].includes(membership.role)) {
     redirect("/organization-admin");
   }
 
