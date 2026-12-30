@@ -623,6 +623,52 @@ on public.employee_reporting_relationships
 for each row
 execute function public.enforce_reporting_history_immutability();
 
+-- Offboarding is enforced at the database layer so every membership
+-- deactivation archives live reporting assignments and clears department-head
+-- pointers, regardless of which trusted application path changed membership.
+create or replace function public.handle_membership_reporting_offboarding()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if old.active = true and new.active = false then
+    update public.employee_reporting_relationships
+    set active = false,
+        ended_at = now(),
+        updated_at = now()
+    where organization_id = new.organization_id
+      and active = true
+      and (
+        employee_user_id = new.user_id
+        or manager_user_id = new.user_id
+      );
+
+    update public.organization_departments
+    set department_head_user_id = null,
+        updated_at = now()
+    where organization_id = new.organization_id
+      and department_head_user_id = new.user_id;
+  end if;
+
+  return new;
+end;
+$;
+
+revoke all on function public.handle_membership_reporting_offboarding()
+from public, anon, authenticated;
+
+drop trigger if exists membership_reporting_offboarding
+on public.organization_memberships;
+
+create trigger membership_reporting_offboarding
+after update of active
+on public.organization_memberships
+for each row
+when (old.active is distinct from new.active and new.active = false)
+execute function public.handle_membership_reporting_offboarding();
+
 -- Employees see their own history; managers see active direct reports;
 -- owners/admins retain organization-wide visibility.
 drop policy if exists "reporting_select_members"
