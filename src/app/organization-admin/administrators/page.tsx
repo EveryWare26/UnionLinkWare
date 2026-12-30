@@ -1,24 +1,12 @@
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createSupabaseServerClient } from "../../../lib/supabase/server";
+import { getOrganizationContext } from "../../../lib/supabase/organization-context";
 
 export default async function AdministratorsPage() {
-  const supabase = await createSupabaseServerClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) redirect("/");
-
-  const { data: actor } = await supabase
-    .from("organization_memberships")
-    .select("organization_id, role")
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
+  const { supabase, user, membership: actor } = await getOrganizationContext();
+  if (!user) redirect("/login");
+  if (!actor) redirect("/");
 
   if (!actor || !["owner", "admin"].includes(actor.role)) {
     redirect("/leadership");
