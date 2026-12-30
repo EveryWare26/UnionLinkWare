@@ -1,25 +1,13 @@
 
 import { redirect } from "next/navigation";
-import { createSupabaseServerClient } from "../../../lib/supabase/server";
+import { getOrganizationContext } from "../../../lib/supabase/organization-context";
 import { createSupabaseAdminClient } from "../../../lib/supabase/admin";
 import { createInvitation, revokeInvitation } from "./actions";
 
 export default async function InvitationsPage() {
-  const supabase = await createSupabaseServerClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const { supabase, user, membership } = await getOrganizationContext();
   if (!user) redirect("/login");
-
-  const { data: membership, error: membershipError } = await supabase
-    .from("organization_memberships")
-    .select("organization_id, role")
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
+  if (!membership) redirect("/");
 
   if (
     membershipError ||
