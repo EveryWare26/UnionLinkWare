@@ -7,8 +7,9 @@ import { getOrganizationContext } from "../../../lib/supabase/organization-conte
 async function requireAdmin() {
   const context = await getOrganizationContext();
   if (!context.user) redirect("/login");
-  if (!context.membership || !["owner", "admin"].includes(context.membership.role)) redirect("/");
-  return context;
+  const membership = context.membership;
+  if (!membership || !["owner", "admin"].includes(membership.role)) redirect("/");
+  return { ...context, membership };
 }
 
 export async function createOnboardingProgram(formData: FormData) {
