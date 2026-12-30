@@ -3,7 +3,7 @@ import { signOut } from "./login/actions";
 import { getOrganizationContext } from "@/lib/supabase/organization-context";
 import { selectOrganization } from "./organization-actions";
 import {
-  Activity, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ChevronRight,
+  Activity, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ChevronRight, FolderOpen,
   CircleDollarSign, Command, FileText, LayoutDashboard, LifeBuoy, LockKeyhole,
   MessageSquareText, Search, Settings2, ShieldCheck, Users, Workflow
 } from "lucide-react";
@@ -11,6 +11,7 @@ import {
 const nav = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/" },
   { label: "Company Overview", icon: Building2, href: "/company-overview" },
+  { label: "Company Resources Hub", icon: FolderOpen, href: "/company-resources" },
   { label: "Employee Directory", icon: Users, href: "/organization-admin/members" },
   { label: "Approval Center", icon: CheckCircle2, href: null },
   { label: "Financial Security", icon: LockKeyhole, href: "/organization-admin/cards" },
@@ -21,6 +22,7 @@ const nav = [
 
 const modules = [
   {title:"Company Overview",desc:"Organization profile, structure, locations, policies and platform specifications.",icon:Building2,tag:"Organization",href:"/company-overview"},
+  {title:"Company Resources Hub",desc:"Company policies, employee resources, training, forms and operational guidance.",icon:FolderOpen,tag:"Resources",href:"/company-resources"},
   {title:"Employee Directory",desc:"People, roles, work contact details and permission-aware profiles.",icon:Users,tag:"People",href:"/organization-admin/members"},
   {title:"Approval Center",desc:"Review requests, delegated authority and auditable decisions.",icon:CheckCircle2,tag:"Governance",href:null},
   {title:"Financial Security",desc:"Transaction oversight, receipts, expenses and payment controls.",icon:ShieldCheck,tag:"Finance",href:"/organization-admin/cards"},
