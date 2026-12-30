@@ -16,12 +16,12 @@ const nav = [
 ] as const;
 
 const modules = [
-  {title:"Company Overview",desc:"Organization profile, structure, locations, policies and platform specifications.",icon:Building2,tag:"Organization"},
-  {title:"Employee Directory",desc:"People, roles, work contact details and permission-aware profiles.",icon:Users,tag:"People"},
-  {title:"Approval Center",desc:"Review requests, delegated authority and auditable decisions.",icon:CheckCircle2,tag:"Governance"},
-  {title:"Financial Security",desc:"Transaction oversight, receipts, expenses and payment controls.",icon:ShieldCheck,tag:"Finance"},
-  {title:"Reservations & Meetings",desc:"Coordinate schedules, travel plans, attendees and updates.",icon:CalendarDays,tag:"Operations"},
-  {title:"ULW Career Pathways",desc:"Connect students, schools and employers with career opportunities.",icon:Workflow,tag:"Community"}
+  {title:"Company Overview",desc:"Company profile, organization details and direct access to business functions.",href:"/company-overview",icon:Building2,tag:"Organization"},
+  {title:"Employee Directory",desc:"People, roles, work contact details and permission-aware profiles.",href:"/organization-admin/members",icon:Users,tag:"People"},
+  {title:"Management Center",desc:"Organization administration, access, departments and operating controls.",href:"/organization-admin",icon:Settings2,tag:"Governance"},
+  {title:"Employee Onboarding",desc:"Training programs, required checklists and completion tracking.",href:"/organization-admin/onboarding",icon:FileText,tag:"People"},
+  {title:"Subscription & Licenses",desc:"Company subscription status and purchased, assigned and available seats.",href:"/organization-admin/subscription",icon:CircleDollarSign,tag:"Administration"},
+  {title:"Leadership & Structure",desc:"Departments, supervisors and employee reporting relationships.",href:"/leadership",icon:Workflow,tag:"Operations"}
 ];
 
 function Metric({label,value,note,icon:Icon}:{label:string;value:string;note:string;icon:any}) {
@@ -122,13 +122,8 @@ export default async function Home() {
   <div className="grid gap-3 md:grid-cols-2">
     {modules.map(({ title, desc, icon: Icon, tag }) => (
       <a
-        id={title.toLowerCase().replaceAll(" ", "-")}
         key={title}
-        href={
-          title === "Company Overview"
-            ? "/company-overview"
-            : `#${title.toLowerCase().replaceAll(" ", "-")}`
-        }
+        href={href}
         className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
       >
         <div className="flex items-start justify-between">
