@@ -5,6 +5,29 @@
 -- update any membership row, including assigning elevated roles through the
 -- Supabase API without going through the guarded server actions.
 
+-- Remove client-facing privileges that bypass row-level security or are not
+-- required by the application. TRUNCATE is not governed by RLS; TRIGGER and
+-- REFERENCES are also unnecessary for anon/authenticated clients.
+-- Revoke from PUBLIC as well because PUBLIC privileges are inherited by both
+-- anon and authenticated roles.
+revoke truncate, trigger, references
+on all tables in schema public
+from public, anon, authenticated;
+
+-- Remove any column-level REFERENCES grants that may exist independently
+-- of table-level grants.
+revoke references (
+  active,
+  created_at,
+  department,
+  id,
+  organization_id,
+  role,
+  user_id
+)
+on table public.organization_memberships
+from public, anon, authenticated;
+
 create or replace function public.can_manage_membership(
   target_org uuid,
   target_user uuid,
