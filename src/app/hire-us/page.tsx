@@ -13,7 +13,7 @@ const pathways = [
 
 const principles = [
   ["Paid opportunity first", "Clearly label pay, hours, work location, employment type and any training compensation."],
-  ["Verified employers", "Organizations must be reviewed before they can contact applicants or publish youth opportunities."],
+  ["Employer-owned listing accuracy", "Employers verify and approve their own listings through their HR teams. ULW handles user reports and platform-rule enforcement, not routine HR approval."],
   ["Safe, respectful workplaces", "Provide clear reporting routes, anti-harassment expectations and appropriate supervision."],
   ["Privacy by default", "Never expose a young person's contact details, school information or application materials publicly."],
 ];
@@ -83,6 +83,7 @@ export default function HireUsPage() {
             <p className="mt-2 text-sm leading-6 text-slate-600">Explore the young adult talent profile, skills, interests, resume and introduction-video pathway.</p>
             <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">Open Talent Center <ArrowRight size={15}/></span>
           </Link>
+          <Link href="/hire-us/reviews" className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-200 hover:shadow-sm"><ShieldCheck size={23} className="text-blue-700"/><h2 className="mt-3 text-lg font-semibold">Company reviews & reporting</h2><p className="mt-2 text-sm leading-6 text-slate-600">Share honest company feedback and report misleading, inaccurate, discriminatory or abusive content for ULW moderation.</p><span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">View review & reporting standards <ArrowRight size={15}/></span></Link>
           <Link href="/hire-us/employers" className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-200 hover:shadow-sm">
             <Building2 size={23} className="text-blue-700"/>
             <h2 className="mt-3 text-lg font-semibold">I’m an employer</h2>
