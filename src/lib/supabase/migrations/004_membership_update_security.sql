@@ -247,16 +247,9 @@ with check (
   )
 );
 
-create policy "reporting_admin_delete"
-on public.employee_reporting_relationships
-for delete
-to authenticated
-using (
-  public.has_org_role(
-    organization_id,
-    array['owner','admin']::public.membership_role[]
-  )
-);
+-- Reporting rows are retained as audit history; client-side deletion is disabled.
+drop policy if exists "reporting_admin_delete"
+on public.employee_reporting_relationships;
 
 drop policy if exists "departments_admin_manage"
 on public.organization_departments;
@@ -415,10 +408,60 @@ to authenticated;
 
 
 -- Preserve reporting history while allowing one live assignment per employee.
+-- The existing uniqueness is a table constraint, so drop the constraint
+-- (which also drops its backing index) before creating the active-only index.
+alter table public.employee_reporting_relationships
+drop constraint if exists reporting_employee_unique;
+
 drop index if exists public.reporting_employee_unique;
 create unique index if not exists reporting_employee_active_unique
 on public.employee_reporting_relationships (organization_id, employee_user_id)
 where active = true;
+
+-- Enforce append-only reporting history at the database layer.
+-- The only permitted update is archiving an active row without changing its
+-- identity, employee, manager, department, organization, creator, or creation time.
+create or replace function public.enforce_reporting_history_immutability()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $
+begin
+  if tg_op = 'DELETE' then
+    raise exception 'Reporting history cannot be deleted';
+  end if;
+
+  if old.active = false then
+    raise exception 'Historical reporting relationships are immutable';
+  end if;
+
+  if new.active is distinct from false
+     or new.id is distinct from old.id
+     or new.organization_id is distinct from old.organization_id
+     or new.employee_user_id is distinct from old.employee_user_id
+     or new.manager_user_id is distinct from old.manager_user_id
+     or new.department_id is distinct from old.department_id
+     or new.created_by is distinct from old.created_by
+     or new.created_at is distinct from old.created_at then
+    raise exception 'Only an active reporting relationship may be archived without changing its history';
+  end if;
+
+  return new;
+end;
+$;
+
+revoke all on function public.enforce_reporting_history_immutability()
+from public, anon, authenticated;
+
+drop trigger if exists reporting_history_immutability
+on public.employee_reporting_relationships;
+
+create trigger reporting_history_immutability
+before update or delete
+on public.employee_reporting_relationships
+for each row
+execute function public.enforce_reporting_history_immutability();
 
 -- Employees see their own history; managers see active direct reports;
 -- owners/admins retain organization-wide visibility.
