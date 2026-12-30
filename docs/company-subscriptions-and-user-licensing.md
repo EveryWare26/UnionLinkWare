@@ -115,7 +115,17 @@ The source of truth for available capacity should be derived transactionally fro
 - Separate platform subscription billing permissions from ordinary organization roles where appropriate.
 - Provide a reconciliation process to compare ULW entitlements with the payment provider and detect discrepancies.
 
-## 9. Decisions required before implementation
+## 9. Free school and community access
+
+ULW will not charge schools, counselors, volunteers, or students to use the platform. These users receive limited community/education access and do not consume a company's purchased employee licenses. They are not required to buy a company package or add-on seat.
+
+Schools can send connection requests to companies. An authorized company representative decides whether to approve or decline. Once approved, the school can view only the information the company has designated for that connection, such as available positions, approved company resources, career pathways, and employer-provided opportunity information. A company may revoke the connection, which blocks future access to connection-scoped information.
+
+School access does not grant access to employee records, private HR materials, financial information, payment cards, confidential resources, or any other company data not explicitly shared. Company HR remains responsible for reviewing and maintaining its own listings and benefit information; ULW does not approve or guarantee employer claims.
+
+School personnel may help students discover or pursue opportunities, but student information must remain private by default. A school connection alone does not authorize access to a student's profile or sharing of their personal information. Referrals require the student's informed, opportunity-specific consent and any parent/guardian consent required by law or policy. Share only the minimum necessary information.
+
+## 10. Decisions required before implementation
 
 The following business choices remain open:
 - package names and feature differences;
@@ -128,7 +138,7 @@ The following business choices remain open:
 - downgrade, cancellation, refund, and data-retention rules;
 - enterprise contract and consolidated billing requirements.
 
-## 10. Implementation gates
+## 11. Implementation gates
 
 Do not create or apply production migrations for this feature until:
 1. the existing migration chain and live schema are fully reviewed;
