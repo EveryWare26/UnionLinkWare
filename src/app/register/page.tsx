@@ -137,6 +137,7 @@ function RegisterContent() {
           <div className="text-sm font-bold tracking-tight text-blue-700">
             UnionLinkWare
           </div>
+          <p className="mt-2 text-xs font-semibold tracking-[.16em] text-blue-700">Everyone. Everywhere. Connected.</p>
 
           <h1 className="mt-5 text-2xl font-semibold tracking-tight text-slate-950">
             Create your account
