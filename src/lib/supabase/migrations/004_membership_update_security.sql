@@ -328,3 +328,87 @@ using (
     array['owner','admin']::public.membership_role[]
   )
 );
+
+
+-- Tighten column-level grants for reporting and department tables.
+-- Table-level REVOKE does not remove separately granted column privileges.
+-- Remove client REFERENCES grants on every column.
+revoke references (
+  id, organization_id, employee_user_id, manager_user_id,
+  department_id, active, created_by, created_at, updated_at
+)
+on table public.employee_reporting_relationships
+from anon, authenticated;
+
+revoke references (
+  id, organization_id, name, description, department_head_user_id,
+  active, created_by, created_at, updated_at
+)
+on table public.organization_departments
+from anon, authenticated;
+
+-- Reporting inserts may set relationship participants and department, but
+-- cannot choose record identity, timestamps, active state, or organization
+-- creator metadata beyond the authenticated creator field.
+revoke insert on table public.employee_reporting_relationships
+from authenticated;
+revoke insert (
+  id, organization_id, employee_user_id, manager_user_id,
+  department_id, active, created_by, created_at, updated_at
+)
+on table public.employee_reporting_relationships
+from authenticated;
+grant insert (
+  organization_id, employee_user_id, manager_user_id,
+  department_id, created_by
+)
+on table public.employee_reporting_relationships
+to authenticated;
+
+-- Reporting updates may change participants, department, active state, and
+-- update timestamp. Organization, creator, ID, and creation time are immutable.
+revoke update on table public.employee_reporting_relationships
+from authenticated;
+revoke update (
+  id, organization_id, employee_user_id, manager_user_id,
+  department_id, active, created_by, created_at, updated_at
+)
+on table public.employee_reporting_relationships
+from authenticated;
+grant update (
+  employee_user_id, manager_user_id, department_id, active, updated_at
+)
+on table public.employee_reporting_relationships
+to authenticated;
+
+-- Department creation cannot set IDs, timestamps, department head, or active
+-- status; those values are managed by defaults and separate admin actions.
+revoke insert on table public.organization_departments
+from authenticated;
+revoke insert (
+  id, organization_id, name, description, department_head_user_id,
+  active, created_by, created_at, updated_at
+)
+on table public.organization_departments
+from authenticated;
+grant insert (
+  organization_id, name, description, created_by
+)
+on table public.organization_departments
+to authenticated;
+
+-- Department updates are limited to operational fields. Organization scope,
+-- creator identity, record ID, and creation timestamp cannot be changed.
+revoke update on table public.organization_departments
+from authenticated;
+revoke update (
+  id, organization_id, name, description, department_head_user_id,
+  active, created_by, created_at, updated_at
+)
+on table public.organization_departments
+from authenticated;
+grant update (
+  name, description, department_head_user_id, active, updated_at
+)
+on table public.organization_departments
+to authenticated;
