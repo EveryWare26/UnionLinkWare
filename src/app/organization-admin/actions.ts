@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createSupabaseServerClient } from "../../lib/supabase/server";
+import { getOrganizationContext } from "../../lib/supabase/organization-context";
 
 const allowedRoles = [
   "owner",
@@ -15,21 +15,10 @@ const allowedRoles = [
 ] as const;
 
 export async function updateMemberRole(formData: FormData) {
-  const supabase = await createSupabaseServerClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, membership: actor } = await getOrganizationContext();
 
   if (!user) throw new Error("You must be signed in.");
-
-  const { data: actor } = await supabase
-    .from("organization_memberships")
-    .select("organization_id, role")
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
+  if (!actor) throw new Error("Select an organization before managing members.");
 
   if (!actor || !["owner", "admin"].includes(actor.role)) {
     throw new Error("You are not authorized to manage members.");
@@ -84,21 +73,10 @@ export async function updateMemberRole(formData: FormData) {
 }
 
 export async function updateMemberStatus(formData: FormData) {
-  const supabase = await createSupabaseServerClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, membership: actor } = await getOrganizationContext();
 
   if (!user) throw new Error("You must be signed in.");
-
-  const { data: actor } = await supabase
-    .from("organization_memberships")
-    .select("organization_id, role")
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
+  if (!actor) throw new Error("Select an organization before managing members.");
 
   if (!actor || !["owner", "admin"].includes(actor.role)) {
     throw new Error("You are not authorized to manage members.");
