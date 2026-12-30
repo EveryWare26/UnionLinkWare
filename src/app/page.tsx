@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { signOut } from "./login/actions";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getOrganizationContext } from "@/lib/supabase/organization-context";
+import { selectOrganization } from "./organization-actions";
 import {
   Activity, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ChevronRight,
   CircleDollarSign, Command, FileText, LayoutDashboard, LifeBuoy, LockKeyhole,
@@ -32,11 +33,8 @@ function Metric({label,value,note,icon:Icon}:{label:string;value:string;note:str
 }
 
 export default async function Home() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-  redirect("/login");
-}
+  const { user, memberships, membership, requiresSelection } = await getOrganizationContext();
+  if (!user) redirect("/login");
   return <main className="min-h-screen">
     <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white px-5 py-6 lg:flex">
       <div className="mb-9 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-700 text-white"><Command size={21}/></div><div><div className="font-bold tracking-tight">UnionLinkWare</div><div className="text-[10px] tracking-[.16em] text-slate-400">CONNECTED WORKSPACE</div></div></div>
@@ -76,7 +74,35 @@ export default async function Home() {
         <div className="flex items-center gap-3"><div className="hidden max-w-48 truncate text-xs text-slate-500 sm:block">{user?.email ?? "Signed in"}</div><form action={signOut}><button className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Sign out</button></form></div>
       </header>
       <div className="mx-auto max-w-7xl px-5 py-8 md:px-9">
-        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><div className="text-xs font-semibold uppercase tracking-[.2em] text-blue-700">Organization workspace</div><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Good morning.</h1><p className="mt-2 text-sm text-slate-500">A clear view of your people, operations and connected services.</p></div><button className="inline-flex w-fit items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm"><Command size={16}/> Ask EveryWare AI</button></div>
+        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><div className="text-xs font-semibold uppercase tracking-[.2em] text-blue-700">Organization workspace</div><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Good morning.</h1><p className="mt-2 text-sm text-slate-500">A clear view of your people, operations and connected services.</p></div>{memberships.length > 1 ? (
+          <form action={selectOrganization} className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <label className="sr-only" htmlFor="workspace-organization">Active organization</label>
+            <select
+              id="workspace-organization"
+              name="organizationId"
+              required
+              defaultValue={membership?.organization_id ?? ""}
+              className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700"
+            >
+              <option value="" disabled>Choose organization</option>
+              {memberships.map((item) => (
+                <option key={item.organization_id} value={item.organization_id}>
+                  {item.organization_id}
+                </option>
+              ))}
+            </select>
+            <button type="submit" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              Switch organization
+            </button>
+          </form>
+        ) : (
+          <button className="inline-flex w-fit items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm"><Command size={16}/> Ask EveryWare AI</button>
+        )}</div>
+        {requiresSelection && (
+          <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            Choose an organization above before opening organization-specific workspaces. Access is checked against your active membership.
+          </div>
+        )}
         <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric label="Workspace status" value="Foundation" note="Initial build milestone" icon={Activity}/><Metric label="Core workspaces" value="08" note="Planned platform areas" icon={LayoutDashboard}/><Metric label="Security posture" value="In setup" note="Policies and controls pending" icon={ShieldCheck}/><Metric label="Connected services" value="01" note="Supabase project configured" icon={Workflow}/></div>
         <div className="mt-9 grid gap-6 xl:grid-cols-[1.55fr_1fr]">
           
