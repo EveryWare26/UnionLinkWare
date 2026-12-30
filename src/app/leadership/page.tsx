@@ -79,7 +79,7 @@ export default async function LeadershipPage() {
   const canManage = ["owner", "admin"].includes(membership.role);
   const { data: myReportingHistory } = await supabase
     .from("employee_reporting_relationships")
-    .select("id, manager_user_id, department_id, active, created_at, manager_name_snapshot, department_name_snapshot")
+    .select("id, manager_user_id, department_id, active, created_at, manager_name_snapshot, department_name_snapshot, ended_at")
     .eq("organization_id", organizationId)
     .eq("employee_user_id", user.id)
     .order("created_at", { ascending: false });
@@ -292,7 +292,7 @@ export default async function LeadershipPage() {
                   </div>
                   <p className="mt-2 text-sm text-slate-300">Manager: {item.manager_name_snapshot || "Former manager"}</p>
                   <p className="mt-1 text-sm text-slate-400">Department: {item.department_name_snapshot || (item.department_id ? "Former department" : "Not assigned")}</p>
-                  <p className="mt-2 text-xs text-slate-500">Recorded {new Date(item.created_at).toLocaleDateString()}</p>
+                  <p className="mt-2 text-xs text-slate-500">Recorded {new Date(item.created_at).toLocaleDateString()}{item.ended_at ? ` · Ended ${new Date(item.ended_at).toLocaleDateString()}` : ""}</p>
                 </div>
               ))}
             </div>
