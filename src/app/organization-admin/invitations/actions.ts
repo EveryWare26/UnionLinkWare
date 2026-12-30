@@ -3,7 +3,7 @@
 import { randomBytes, createHash } from "crypto";
 import { Resend } from "resend";
 import { revalidatePath } from "next/cache";
-import { createSupabaseServerClient } from "../../../lib/supabase/server";
+import { getOrganizationContext } from "../../../lib/supabase/organization-context";
 import { createSupabaseAdminClient } from "../../../lib/supabase/admin";
 
 const allowedRoles = [
@@ -18,14 +18,14 @@ const allowedRoles = [
 ] as const;
 
 export async function createInvitation(formData: FormData) {
-  const supabase = await createSupabaseServerClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, membership } = await getOrganizationContext();
 
   if (!user) {
     throw new Error("You must be signed in.");
+  }
+
+  if (!membership || !["owner", "admin"].includes(membership.role)) {
+    throw new Error("You are not authorized to manage invitations for this organization.");
   }
 
   const organizationId = String(
@@ -49,19 +49,11 @@ export async function createInvitation(formData: FormData) {
     throw new Error("Enter a valid email address.");
   }
 
-  const { data: actor, error: actorError } = await supabase
-    .from("organization_memberships")
-    .select("role")
-    .eq("organization_id", organizationId)
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .maybeSingle();
-
-  if (actorError || !actor || !["owner", "admin"].includes(actor.role)) {
-    throw new Error(
-      "You are not authorized to invite members to this organization."
-    );
+  if (organizationId !== membership.organization_id) {
+    throw new Error("The requested organization is not the currently selected organization.");
   }
+
+  const actor = membership;
 
   if (role === "owner" && actor.role !== "owner") {
     throw new Error("Only the Owner can invite another Owner.");
@@ -177,14 +169,14 @@ export async function createInvitation(formData: FormData) {
 }
 
 export async function revokeInvitation(formData: FormData) {
-  const supabase = await createSupabaseServerClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, membership } = await getOrganizationContext();
 
   if (!user) {
     throw new Error("You must be signed in.");
+  }
+
+  if (!membership || !["owner", "admin"].includes(membership.role)) {
+    throw new Error("You are not authorized to manage invitations for this organization.");
   }
 
   const organizationId = String(
@@ -199,16 +191,8 @@ export async function revokeInvitation(formData: FormData) {
     throw new Error("Invalid invitation.");
   }
 
-  const { data: actor, error: actorError } = await supabase
-    .from("organization_memberships")
-    .select("role")
-    .eq("organization_id", organizationId)
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .maybeSingle();
-
-  if (actorError || !actor || !["owner", "admin"].includes(actor.role)) {
-    throw new Error("You are not authorized to revoke invitations.");
+  if (organizationId !== membership.organization_id) {
+    throw new Error("The requested organization is not the currently selected organization.");
   }
 
   const admin = createSupabaseAdminClient();
