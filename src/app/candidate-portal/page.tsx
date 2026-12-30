@@ -24,6 +24,7 @@ export default async function CandidatePortalPage() {
     <p className="mt-8 text-xs font-semibold uppercase tracking-[.18em] text-blue-700">UnionLinkWare · Candidate access</p>
     <h1 className="mt-2 text-3xl font-semibold">Your Candidate Portal</h1>
     <p className="mt-3 text-slate-600">Opportunities from companies that invited you to their candidate portal.</p>
+    <div className="mt-5"><Link href="/candidate-portal/invite" className="inline-flex rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Invite a candidate for my company</Link></div>
     {error || postingError ? <p role="alert" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Candidate portal data is not available. The candidate invitation database migration and access policies must be deployed first.</p> : <>
       <div className="mt-7 space-y-3">{(postings ?? []).map((posting) => <article key={posting.id} className="rounded-2xl border border-slate-200 bg-white p-5">
         <p className="text-xs font-semibold text-blue-700">{companyNames.get(posting.organization_id) ?? "Participating company"}</p>
