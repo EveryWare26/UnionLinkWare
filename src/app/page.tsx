@@ -21,7 +21,9 @@ const modules = [
   {title:"Management Center",desc:"Organization administration, access, departments and operating controls.",href:"/organization-admin",icon:Settings2,tag:"Governance"},
   {title:"Employee Onboarding",desc:"Training programs, required checklists and completion tracking.",href:"/organization-admin/onboarding",icon:FileText,tag:"People"},
   {title:"Subscription & Licenses",desc:"Company subscription status and purchased, assigned and available seats.",href:"/organization-admin/subscription",icon:CircleDollarSign,tag:"Administration"},
-  {title:"Leadership & Structure",desc:"Departments, supervisors and employee reporting relationships.",href:"/leadership",icon:Workflow,tag:"Operations"}
+  {title:"Leadership & Structure",desc:"Departments, supervisors and employee reporting relationships.",href:"/leadership",icon:Workflow,tag:"Operations"},
+  {title:"Candidate Center",desc:"Publish roles, invite candidates and manage the applicant pipeline.",href:"/organization-admin/candidates",icon:Users,tag:"Talent"},
+  {title:"Career Opportunities",desc:"Browse published UnionLinkWare company opportunities.",href:"/careers",icon:FileText,tag:"Careers"}
 ];
 
 function Metric({label,value,note,icon:Icon}:{label:string;value:string;note:string;icon:any}) {
