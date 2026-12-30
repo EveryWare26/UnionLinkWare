@@ -442,16 +442,21 @@ alter table public.employee_reporting_relationships
 -- Backfill existing history before immutability is enabled.
 update public.employee_reporting_relationships r
 set
-  employee_name_snapshot = coalesce(r.employee_name_snapshot, employee.full_name),
-  manager_name_snapshot = coalesce(r.manager_name_snapshot, manager.full_name),
-  department_name_snapshot = coalesce(r.department_name_snapshot, department.name)
-from public.profiles employee
-join public.profiles manager on true
-left join public.organization_departments department
-  on department.id = r.department_id
- and department.organization_id = r.organization_id
-where employee.id = r.employee_user_id
-  and manager.id = r.manager_user_id;
+  employee_name_snapshot = coalesce(
+    r.employee_name_snapshot,
+    (select p.full_name from public.profiles p where p.id = r.employee_user_id)
+  ),
+  manager_name_snapshot = coalesce(
+    r.manager_name_snapshot,
+    (select p.full_name from public.profiles p where p.id = r.manager_user_id)
+  ),
+  department_name_snapshot = coalesce(
+    r.department_name_snapshot,
+    (select d.name
+     from public.organization_departments d
+     where d.id = r.department_id
+       and d.organization_id = r.organization_id)
+  );
 
 -- Populate snapshots for every newly created relationship from authoritative
 -- organization records; clients cannot supply or rewrite these values.
@@ -529,7 +534,10 @@ begin
      or new.manager_user_id is distinct from old.manager_user_id
      or new.department_id is distinct from old.department_id
      or new.created_by is distinct from old.created_by
-     or new.created_at is distinct from old.created_at then
+     or new.created_at is distinct from old.created_at
+     or new.employee_name_snapshot is distinct from old.employee_name_snapshot
+     or new.manager_name_snapshot is distinct from old.manager_name_snapshot
+     or new.department_name_snapshot is distinct from old.department_name_snapshot then
     raise exception 'Only an active reporting relationship may be archived without changing its history';
   end if;
 
