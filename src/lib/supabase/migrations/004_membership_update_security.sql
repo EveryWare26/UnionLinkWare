@@ -175,6 +175,7 @@ with check (
     organization_id,
     array['owner','admin']::public.membership_role[]
   )
+  and created_by = (select auth.uid())
   and exists (
     select 1
     from public.organization_memberships employee_membership
@@ -272,6 +273,7 @@ with check (
     organization_id,
     array['owner','admin']::public.membership_role[]
   )
+  and created_by = (select auth.uid())
   and (
     department_head_user_id is null
     or exists (
