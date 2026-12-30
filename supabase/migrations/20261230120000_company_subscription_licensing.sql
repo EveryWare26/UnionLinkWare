@@ -275,6 +275,9 @@ begin
 end;
 $function$;
 
+revoke all on function public.release_license_on_membership_deactivation()
+from public, anon, authenticated;
+
 drop trigger if exists organization_membership_release_license
   on public.organization_memberships;
 
