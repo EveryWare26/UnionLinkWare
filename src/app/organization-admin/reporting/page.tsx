@@ -403,7 +403,7 @@ export default async function ReportingManagementPage({
                   </h3>
                   <p className="mt-1 text-sm text-slate-400">
                     Previous manager:{" "}
-                    {relationship.manager_name_snapshot || getMemberName(relationship.manager_user_id)}
+                    {relationship.manager_name_snapshot || (relationship.manager_user_id ? getMemberName(relationship.manager_user_id) : "Former manager")}
                   </p>
                   <p className="mt-1 text-sm text-slate-400">
                     Previous department:{" "}
