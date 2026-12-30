@@ -308,21 +308,12 @@ export default async function ReportingManagementPage({
                     value={relationship.id}
                   />
 
-                  <label className="text-sm text-slate-300">
+                  <div className="text-sm text-slate-300">
                     Employee
-                    <select
-                      name="employee_user_id"
-                      defaultValue={relationship.employee_user_id}
-                      required
-                      className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white"
-                    >
-                      {(members ?? []).map((member) => (
-                        <option key={member.user_id} value={member.user_id}>
-                          {getMemberName(member.user_id)} ({member.role})
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                    <p className="mt-2 rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white">
+                      {getMemberName(relationship.employee_user_id)}
+                    </p>
+                  </div>
 
                   <label className="text-sm text-slate-300">
                     Manager
@@ -416,7 +407,7 @@ export default async function ReportingManagementPage({
                   </p>
                 </div>
 
-                <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-400">Historical · Read only</span>         </form>
+                <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-400">Historical · Read only</span>
               </article>
             ))
           )}
