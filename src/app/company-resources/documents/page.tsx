@@ -95,6 +95,14 @@ export default async function DocumentManagementPage() {
               </div>
             </section>
 
+            <section className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="font-semibold text-slate-950">Employee policy acknowledgments</h2>
+                <p className="mt-1 text-sm text-slate-600">Preview the employee-facing space for required reading and policy confirmations.</p>
+              </div>
+              <Link href="/company-resources/acknowledgments" className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Open Acknowledgments</Link>
+            </section>
+
             <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
               <div className="flex items-center gap-2"><ShieldCheck size={19} className="text-blue-700"/><h2 className="font-semibold text-slate-950">Document lifecycle</h2></div>
               <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
