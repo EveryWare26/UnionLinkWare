@@ -172,6 +172,12 @@ These can be granted to the same person, but must be independently controllable 
 
 Schools, counselors, volunteers, and students are free users of ULW. They do not purchase company subscriptions, do not consume a company's paid employee-seat pool, and must not be billed indirectly through a connected employer. Their access is limited to community/education functions and information that a connected company has explicitly made available to that school or partner.
 
+### Many-to-many network model
+
+A company may establish approved connections with multiple schools, and a school may establish approved connections with multiple companies. This is an intentional many-to-many relationship, not a one-school/one-company pairing.
+
+Each school-company pair has its own independent request, approval status, scope, resource grants, consent records, revocation history, and audit trail. Approval by one company does not grant access to another company; approval by one school does not authorize another school. Enforce uniqueness for the relevant active school-company pair while preserving historical requests and revoked connections.
+
 ### School-to-company connection lifecycle
 
 1. An authenticated school organization sends a connection request to a company organization, identifying the school and the requested relationship/scope.
@@ -219,25 +225,6 @@ The final schema must avoid broad cross-organization joins that expose unrelated
 - A school can access company information only after that company approves its connection and only within the granted scope.
 - A revoked connection immediately blocks future access.
 - Student opportunity referrals require valid, scoped student consent and any required guardian consent.
-- Every read/write is organization scoped and protected by RLS plus server authorization.
-
-## 12. Release gate
-
-## 11. Required tests
-
-- Two concurrent activations competing for the final available seat: exactly one succeeds.
-- Cross-organization membership ID cannot consume another organization's capacity.
-- Pending invitation does not reserve a seat under the recommended initial policy.
-- Invite acceptance without available capacity fails without activating membership.
-- Duplicate provider webhook cannot grant duplicate seats.
-- Forged/unsigned webhook cannot change subscription or capacity.
-- Browser cannot change price, package, quantity, billing status, or entitlement.
-- Unauthorized manager cannot see billing details or purchase seats.
-- License usage viewer cannot modify subscription.
-- Offboarding releases exactly one seat and prevents duplicate release.
-- Failed processor revocation is retried and remains auditable.
-- Rehire does not silently restore membership or consume a seat without explicit authorization.
-- Candidate-only account does not consume employee capacity.
 - Every read/write is organization scoped and protected by RLS plus server authorization.
 
 ## 12. Release gate
