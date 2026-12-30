@@ -33,11 +33,6 @@ export default async function CareerPostingPage({ params }: Props) {
     candidateName = profile?.full_name ?? "";
   }
 
-  async function applicationAction(formData: FormData) {
-    "use server";
-    await submitCandidateApplication(formData);
-  }
-
   return <main className="min-h-screen bg-slate-50 px-5 py-10 text-slate-900"><div className="mx-auto max-w-3xl">
     <Link href={user ? "/candidate-portal" : "/careers"} className="text-sm text-blue-700">← Back</Link>
     <article className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
@@ -53,7 +48,7 @@ export default async function CareerPostingPage({ params }: Props) {
       {!user ? <div className="mt-5 rounded-xl bg-slate-50 p-4 text-sm">Sign in or create your free ULW account to continue. <Link className="font-semibold text-blue-700" href={`/login?next=${encodeURIComponent(`/careers/${posting.id}`)}`}>Sign in</Link></div>
       : !invited ? <div className="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">A participating employee at this company must invite you before you can apply. Ask your company contact to send an invitation to {user.email}.</div>
       : alreadyApplied ? <p className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">Your application has already been submitted for this opportunity.</p>
-      : <form action={applicationAction} encType="multipart/form-data" className="mt-5 space-y-4">
+      : <form action={submitCandidateApplication} encType="multipart/form-data" className="mt-5 space-y-4">
         <input type="hidden" name="posting_id" value={posting.id}/>
         <label className="block text-sm font-medium">Applicant name<input value={candidateName} readOnly className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 font-normal"/></label>
         <label className="block text-sm font-medium">Short written introduction <span className="font-normal text-slate-500">(optional)</span><textarea name="written_introduction" rows={4} maxLength={3000} placeholder="Tell the hiring team why this opportunity interests you." className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal"/></label>
