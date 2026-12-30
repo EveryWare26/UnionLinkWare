@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getOrganizationContext } from "../../../lib/supabase/organization-context";
 
 const hiringRoles = ["owner", "admin", "manager", "employer"];
-const applicationStatuses = ["submitted", "under_review", "interview", "offer", "hired", "declined"] as const;
+const applicationStatuses = ["submitted", "under_review", "interview", "offer", "declined"] as const;
 
 export async function createCandidatePosting(formData: FormData) {
   const { supabase, user, membership } = await getOrganizationContext();
