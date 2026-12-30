@@ -116,12 +116,12 @@ export default function HireUsPage() {
             <p className="mt-2 text-sm leading-6 text-slate-600">Build a private candidate profile, show your skills and interests, add a resume or introduction video, and explore opportunities that match your goals.</p>
             <Link href="/careers" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">View opportunities <ArrowRight size={15}/></Link>
           </article>
-          <article className="rounded-2xl border border-slate-200 bg-white p-6">
+          <Link href="/hire-us/partners" className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-200 hover:shadow-sm">
             <HeartHandshake size={23} className="text-blue-700"/>
             <h2 className="mt-3 text-lg font-semibold">For schools & community partners</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">Help students explore options, prepare for work, connect with verified employers and receive support through the transition after graduation.</p>
-            <p className="mt-4 text-xs text-slate-500">Partner dashboards and referral workflows are planned—not active yet.</p>
-          </article>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">Open Partner Center <ArrowRight size={15}/></span>
+          </Link>
         </section>
 
         <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
