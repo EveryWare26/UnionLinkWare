@@ -88,10 +88,12 @@ export async function getCandidatePortalInvitation(token: string) {
   return { success: true as const, email: data.invited_email, organizationName: org?.name ?? "the company" };
 }
 
-export async function acceptCandidatePortalInvitation(token: string) {
+export async function acceptCandidatePortalInvitation(token: string, fullName: string) {
   if (!token || !/^[a-f0-9]{64}$/i.test(token)) return { success: false, error: "This invitation link is invalid." };
   const { user } = await getOrganizationContext();
   if (!user?.email) return { success: false, error: "Create your ULW account or sign in before accepting this invitation." };
+  const cleanName = fullName.trim();
+  if (cleanName.length < 2 || cleanName.length > 120) return { success: false, error: "Enter your full name (2–120 characters)." };
   if (!user.email_confirmed_at) return { success: false, error: "Verify your email address before accepting this invitation." };
 
   const tokenHash = createHash("sha256").update(token).digest("hex");
@@ -111,7 +113,7 @@ export async function acceptCandidatePortalInvitation(token: string) {
   }).eq("id", invitation.id).is("accepted_at", null).is("revoked_at", null);
   if (updateError) return { success: false, error: "The invitation could not be accepted. Please try again." };
 
-  const { error: profileError } = await admin.from("profiles").upsert({ id: user.id }, { onConflict: "id", ignoreDuplicates: true });
+  const { error: profileError } = await admin.from("profiles").upsert({ id: user.id, full_name: cleanName, work_email: user.email.toLowerCase() }, { onConflict: "id" });
   if (profileError) return { success: false, error: "Your account profile could not be initialized. Contact support." };
 
   revalidatePath("/candidate-portal");
