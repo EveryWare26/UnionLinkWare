@@ -71,7 +71,7 @@ export default async function OnboardingPage() {
     <main className="min-h-screen bg-slate-50 px-5 py-10 text-slate-900">
       <div className="mx-auto max-w-3xl">
         <Link href="/" className="text-sm text-blue-700">← ULW workspace</Link>
-        <p className="mt-8 text-xs font-semibold uppercase tracking-[.2em] text-blue-700">UnionLinkWare · Employee setup</p>
+        <p className="mt-8 text-xs font-semibold uppercase tracking-[.2em] text-blue-700">UnionLinkWare · Employee setup</p><p className="mt-2 text-xs font-semibold tracking-[.16em] text-blue-700">Everyone. Everywhere. Connected.</p>
         <h1 className="mt-2 text-3xl font-semibold">Your onboarding</h1>
         <p className="mt-3 text-slate-600">Review each assigned requirement and record your completion. Required items contribute to your onboarding progress.</p>
 
