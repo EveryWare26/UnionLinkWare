@@ -7,7 +7,7 @@
 - One organization-scoped entitlement pool is the source of truth for company seats.
 - A seat allocation belongs to an organization membership, not to a global user account.
 - A person may have a personal ULW account and memberships in multiple organizations; each organization manages and pays for its own seat entitlement.
-- A seat is consumed only by membership types designated as license-consuming by the organization's package/policy. Employee, manager, admin, and owner memberships would normally consume a seat. Candidate-only access and public browsing do not. Student, counselor, employer-partner, contractor, and viewer access must be explicitly classified rather than silently assumed billable.
+- Company employee/operational memberships consume purchased company seats according to the package policy. Schools, counselors, volunteers, and students receive free, limited community access and do not consume company employee seats. Candidate-only access and public browsing also do not consume company seats. Their access is governed by explicit community permissions and approved company connections, not by a paid company seat.
 - Package feature entitlements and seat quantity are separate dimensions.
 - Purchased seat quantities and billing status are server/provider controlled, never client editable.
 - Every allocation and release is auditable.
@@ -168,15 +168,60 @@ These can be granted to the same person, but must be independently controllable 
 - Define renewal failure, grace, cancellation, refund, chargeback, and downgrade behavior before enabling billing.
 - Keep provider calls outside database transactions; use an outbox/saga pattern for workflows spanning provider and database.
 
-## 10. Role classification and product flexibility
+## 10. Free school and community access
 
-Do not hard-code all membership roles as billable without product approval. Maintain an explicit server-controlled seat policy by package and membership type. The policy should support:
-- full employee seats;
-- limited external/partner access;
-- candidate-only access without an employee seat;
-- optional student/counselor/volunteer/contractor licensing if ULW later sells those use cases.
+Schools, counselors, volunteers, and students are free users of ULW. They do not purchase company subscriptions, do not consume a company's paid employee-seat pool, and must not be billed indirectly through a connected employer. Their access is limited to community/education functions and information that a connected company has explicitly made available to that school or partner.
 
-Changing a membership from non-billable to billable must trigger an atomic capacity check. Changing from billable to non-billable must release the allocation only through a trusted audited operation.
+### School-to-company connection lifecycle
+
+1. An authenticated school organization sends a connection request to a company organization, identifying the school and the requested relationship/scope.
+2. The company receives the request in its organization workspace. Only an authorized company representative can approve, decline, or revoke the connection.
+3. Approval creates a scoped organization-to-organization relationship with explicit permissions, status, approver, timestamps, and audit history.
+4. Connected school personnel can view only company information explicitly shared for the connection, such as published/available positions, approved career pathways, designated company resources, and employer-provided program information.
+5. Authorized school personnel may facilitate a student's expression of interest or referral to an opportunity only with the student's informed consent and any required parent/guardian consent. Share only the minimum information needed for that opportunity.
+6. Companies can revoke a connection. Revocation immediately blocks future access to connection-scoped information and is audited. Existing lawful records are handled under the applicable retention policy.
+
+### Community access permissions and boundaries
+
+- Free school/community memberships are a distinct access class, not a paid employee seat with a zero price.
+- A school connection does not create a company membership and does not grant company employee permissions.
+- Schools must not see employee directories, employee private details, payroll/financial transactions, company payment cards, internal HR case records, confidential company resources, or other non-shared information.
+- Company HR remains responsible for reviewing and approving its own job listings and benefit claims. ULW does not approve employer claims; ULW moderation is limited to platform-rule violations and reports.
+- A student profile or application is private by default. School affiliation alone does not authorize a counselor or school administrator to view or transmit a student's personal data.
+- Use organization-scoped RLS and server-side authorization for every connection and shared resource. Do not rely on hidden UI elements.
+- Support connection request, pending, approved, declined, revoked, and expired states, with duplicate-request handling and audit events.
+
+### Suggested logical records
+
+- `organization_connection_requests`: requesting_school_org_id, target_company_org_id, requested_scope, message, status, requested_by, reviewed_by, reviewed_at, expires_at.
+- `organization_connections`: school_org_id, company_org_id, status, approved_by, approved_at, revoked_by, revoked_at, scope/version, created_at.
+- `connection_resource_grants`: connection_id, resource_type, resource_id, permission, granted_by, revoked_at. Only explicitly shared resources are accessible.
+- `student_opportunity_consents`: student_user_id, school_org_id, company_org_id, opportunity_id, consent_scope, consent_version, granted_at, expires_at, withdrawn_at, guardian_consent reference where required.
+
+The final schema must avoid broad cross-organization joins that expose unrelated data. Test both directions: a connected school can read only granted company resources, and an unconnected school cannot read them.
+
+## 11. Required tests
+
+- Two concurrent activations competing for the final available seat: exactly one succeeds.
+- Cross-organization membership ID cannot consume another organization's capacity.
+- Pending invitation does not reserve a seat under the recommended initial policy.
+- Invite acceptance without available capacity fails without activating membership.
+- Duplicate provider webhook cannot grant duplicate seats.
+- Forged/unsigned webhook cannot change subscription or capacity.
+- Browser cannot change price, package, quantity, billing status, or entitlement.
+- Unauthorized manager cannot see billing details or purchase seats.
+- License usage viewer cannot modify subscription.
+- Offboarding releases exactly one seat and prevents duplicate release.
+- Failed processor revocation is retried and remains auditable.
+- Rehire does not silently restore membership or consume a seat without explicit authorization.
+- Candidate-only account does not consume employee capacity.
+- Schools, counselors, volunteers, and students are not charged and do not consume company employee seats.
+- A school can access company information only after that company approves its connection and only within the granted scope.
+- A revoked connection immediately blocks future access.
+- Student opportunity referrals require valid, scoped student consent and any required guardian consent.
+- Every read/write is organization scoped and protected by RLS plus server authorization.
+
+## 12. Release gate
 
 ## 11. Required tests
 
