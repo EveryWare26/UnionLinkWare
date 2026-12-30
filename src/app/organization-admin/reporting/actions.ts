@@ -24,7 +24,7 @@ function refreshReportingPages() {
 }
 
 async function validateReportingDetails(
-  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  supabase: Awaited<ReturnType<typeof getOrganizationContext>>["supabase"],
   organizationId: string,
   employeeId: string,
   managerId: string,
@@ -67,7 +67,7 @@ async function validateReportingDetails(
 }
 
 async function checkDuplicateRelationship(
-  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  supabase: Awaited<ReturnType<typeof getOrganizationContext>>["supabase"],
   organizationId: string,
   employeeId: string,
   excludeId?: string
