@@ -21,6 +21,21 @@ in schema public
 revoke maintain, truncate, trigger, references on tables
 from anon, authenticated;
 
+-- Trigger functions should not be directly callable by client roles.
+-- Their existing triggers remain attached and continue to invoke them.
+revoke execute on function public.handle_new_user()
+from public, anon, authenticated;
+
+revoke execute on function public.set_organizations_updated_at()
+from public, anon, authenticated;
+
+-- Prevent client roles from receiving EXECUTE on future public-schema
+-- functions created by supabase_admin.
+alter default privileges for role supabase_admin
+in schema public
+revoke execute on functions
+from public, anon, authenticated;
+
 create or replace function public.can_manage_membership(
   target_org uuid,
   target_user uuid,
