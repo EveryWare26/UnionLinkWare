@@ -31,6 +31,9 @@ export default function HireUSPartnersPage() {
     </section>
 
     <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-widest text-blue-700">School presentation resources</p><h2 className="mt-2 text-2xl font-semibold">Bring Hire US to your school.</h2><p className="mt-2 text-sm leading-6 text-slate-600">Open the school toolkit for a presentation outline, student handout, family overview and rollout checklist.</p></div><Link href="/hire-us/partners/toolkit" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white">Open school toolkit <ArrowRight size={15}/></Link></div>
+    </section>
+    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
       <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Bring Hire US to your school</p>
       <h2 className="mt-2 text-2xl font-semibold">A clear presentation for students and families.</h2>
       <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">Participating schools should be able to introduce Hire US during career days, senior meetings, advisory periods, parent nights and graduation-transition events. The school toolkit will include a presentation, family overview, student sign-up guidance, discussion prompts and a follow-up checklist.</p>
