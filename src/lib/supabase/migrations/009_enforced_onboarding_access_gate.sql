@@ -208,30 +208,51 @@ begin
       and a.user_id = target_user_id
   ) into has_any_assignment;
 
+  -- An assignment with zero required items is not treated as complete.
+  -- This prevents removing all required items from silently unlocking an employee.
   select exists (
     select 1
     from public.onboarding_assignments a
-    join public.onboarding_items i
-      on i.program_id = a.program_id
-     and i.organization_id = a.organization_id
     where a.organization_id = target_org_id
       and a.user_id = target_user_id
-      and i.required = true
-      and not exists (
-        select 1
-        from public.onboarding_item_completions c
-        where c.assignment_id = a.id
-          and c.item_id = i.id
-          and (
-            i.requires_verification = false
-            or c.verified_at is not null
-          )
+      and (
+        not exists (
+          select 1
+          from public.onboarding_items i
+          where i.program_id = a.program_id
+            and i.organization_id = a.organization_id
+            and i.required = true
+        )
+        or exists (
+          select 1
+          from public.onboarding_items i
+          where i.program_id = a.program_id
+            and i.organization_id = a.organization_id
+            and i.required = true
+            and not exists (
+              select 1
+              from public.onboarding_item_completions c
+              where c.assignment_id = a.id
+                and c.item_id = i.id
+                and (
+                  i.requires_verification = false
+                  or c.verified_at is not null
+                )
+            )
+        )
       )
   ) into has_incomplete;
 
   update public.onboarding_assignments a
   set completed_at = case
-    when not exists (
+    when exists (
+      select 1
+      from public.onboarding_items i
+      where i.program_id = a.program_id
+        and i.organization_id = a.organization_id
+        and i.required = true
+    )
+    and not exists (
       select 1
       from public.onboarding_items i
       where i.program_id = a.program_id
@@ -250,7 +271,14 @@ begin
   where a.organization_id = target_org_id
     and a.user_id = target_user_id
     and a.completed_at is distinct from case
-      when not exists (
+      when exists (
+        select 1
+        from public.onboarding_items i
+        where i.program_id = a.program_id
+          and i.organization_id = a.organization_id
+          and i.required = true
+      )
+      and not exists (
         select 1
         from public.onboarding_items i
         where i.program_id = a.program_id
@@ -320,28 +348,41 @@ security definer
 set search_path = ''
 as $$
 declare
-  target_program uuid;
-  target_org uuid;
   assignment_row record;
 begin
-  if tg_op = 'DELETE' then
-    target_program := old.program_id;
-    target_org := old.organization_id;
-  else
-    target_program := new.program_id;
-    target_org := new.organization_id;
+  -- Refresh assignments from the old program when an item is moved or deleted.
+  if tg_op = 'DELETE' or (
+    tg_op = 'UPDATE'
+    and (
+      old.organization_id is distinct from new.organization_id
+      or old.program_id is distinct from new.program_id
+    )
+  ) then
+    for assignment_row in
+      select a.organization_id, a.user_id
+      from public.onboarding_assignments a
+      where a.organization_id = old.organization_id
+        and a.program_id = old.program_id
+    loop
+      perform public.refresh_employee_onboarding_state(
+        assignment_row.organization_id, assignment_row.user_id
+      );
+    end loop;
   end if;
 
-  for assignment_row in
-    select a.organization_id, a.user_id
-    from public.onboarding_assignments a
-    where a.organization_id = target_org
-      and a.program_id = target_program
-  loop
-    perform public.refresh_employee_onboarding_state(
-      assignment_row.organization_id, assignment_row.user_id
-    );
-  end loop;
+  -- Refresh assignments from the new/current program after insert or update.
+  if tg_op <> 'DELETE' then
+    for assignment_row in
+      select a.organization_id, a.user_id
+      from public.onboarding_assignments a
+      where a.organization_id = new.organization_id
+        and a.program_id = new.program_id
+    loop
+      perform public.refresh_employee_onboarding_state(
+        assignment_row.organization_id, assignment_row.user_id
+      );
+    end loop;
+  end if;
 
   if tg_op = 'DELETE' then return old; end if;
   return new;
