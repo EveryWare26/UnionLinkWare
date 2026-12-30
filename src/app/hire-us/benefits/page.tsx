@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BadgeCheck, BookOpen, BriefcaseBusiness, GraduationCap, Hammer, Laptop, ShieldCheck, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, BookOpen, BriefcaseBusiness, GraduationCap, Hammer, Laptop, ShieldCheck, Wrench } from "lucide-react";
 
-const benefitTypes: { title: string; detail: string; icon: LucideIcon }[] = [
+const benefitTypes = [
   { title: "Paid apprenticeships", detail: "Earn wages while receiving supervised, structured training in a trade or occupation.", icon: Hammer },
   { title: "Certification & license support", detail: "Employer-paid or employer-sponsored preparation, exam fees, licenses and credentials.", icon: BadgeCheck },
   { title: "Job-related training", detail: "Structured onboarding, technical instruction, continuing education and skill development.", icon: BookOpen },
