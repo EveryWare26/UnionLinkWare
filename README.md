@@ -1,6 +1,6 @@
 # UnionLinkWare
 
-**Everyone. Everywhere. Connected.**
+**Connecting Companies to Communities.**
 
 A production-oriented foundation for UnionLinkWare, with EveryWare AI as its integrated assistant.
 
