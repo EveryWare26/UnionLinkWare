@@ -59,15 +59,10 @@ export default async function OrganizationAdminPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-const { data: sessionData } = await supabase.auth.getSession();
 
-console.log("AUTH USER:", user?.id ?? "NO USER");
-console.log("AUTH SESSION:", !!sessionData.session);
-  
-  
   if (!user) redirect("/");
 
-  const { data: actor, error: membershipError } = await supabase
+  const { data: actor } = await supabase
     .from("organization_memberships")
     .select("organization_id, role, active")
     .eq("user_id", user.id)
