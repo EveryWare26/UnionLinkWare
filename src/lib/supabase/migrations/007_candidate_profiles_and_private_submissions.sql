@@ -192,3 +192,60 @@ drop trigger if exists candidate_application_require_hire_workflow on public.can
 create trigger candidate_application_require_hire_workflow
 before update of status on public.candidate_applications
 for each row execute function public.prevent_unmanaged_candidate_hire();
+
+
+-- Applying to a participating company's posting requires an accepted invitation
+-- from an employee/member of that same company.
+drop policy if exists candidate_applications_applicant_insert on public.candidate_applications;
+create policy candidate_applications_applicant_insert
+on public.candidate_applications for insert to authenticated
+with check (
+  applicant_user_id = (select auth.uid())
+  and exists (
+    select 1
+    from public.candidate_postings p
+    where p.id = posting_id
+      and p.organization_id = candidate_applications.organization_id
+      and p.active = true
+      and p.published_at is not null
+  )
+  and exists (
+    select 1
+    from public.candidate_portal_invitations invite
+    where invite.organization_id = candidate_applications.organization_id
+      and invite.accepted_by = (select auth.uid())
+      and invite.accepted_at is not null
+      and invite.revoked_at is null
+      and invite.expires_at > now()
+  )
+);
+
+-- Preserve the current hiring review action's required columns. The trigger
+-- below prevents a hiring user from attributing their review to another user.
+revoke update on public.candidate_applications from authenticated;
+grant update (status, reviewed_by, reviewed_at, updated_at)
+on public.candidate_applications to authenticated;
+
+create or replace function public.guard_candidate_application_review_fields()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if new.reviewed_by is distinct from (select auth.uid()) then
+    raise exception 'Review actor must be the authenticated hiring user';
+  end if;
+  if new.reviewed_at is null then
+    raise exception 'Review timestamp is required';
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+revoke all on function public.guard_candidate_application_review_fields() from public, anon, authenticated;
+drop trigger if exists candidate_application_review_actor_guard on public.candidate_applications;
+create trigger candidate_application_review_actor_guard
+before update of status, reviewed_by, reviewed_at, updated_at
+on public.candidate_applications
+for each row execute function public.guard_candidate_application_review_fields();
