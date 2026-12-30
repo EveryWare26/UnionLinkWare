@@ -259,7 +259,7 @@ export default async function ReportingManagementPage({
               Active Reporting Relationships
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              Review and update current reporting assignments.
+              Change a current assignment by archiving it and creating a new live relationship. History is retained.
             </p>
           </div>
 
@@ -360,7 +360,7 @@ export default async function ReportingManagementPage({
                     type="submit"
                     className="w-fit rounded-xl border border-cyan-500/50 px-4 py-2 text-sm text-cyan-300 hover:bg-cyan-500/10"
                   >
-                    Save Changes
+                    Archive Current & Create New Active Relationship
                   </button>
                 </form>
 
@@ -416,25 +416,7 @@ export default async function ReportingManagementPage({
                   </p>
                 </div>
 
-                <form action={setReportingRelationshipStatus}>
-                  <input
-                    type="hidden"
-                    name="relationship_id"
-                    value={relationship.id}
-                  />
-                  <input
-                    type="hidden"
-                    name="employee_user_id"
-                    value={relationship.employee_user_id}
-                  />
-                  <input type="hidden" name="active" value="true" />
-                  <button
-                    type="submit"
-                    className="rounded-xl border border-emerald-500/40 px-4 py-2 text-sm text-emerald-300 hover:bg-emerald-500/10"
-                  >
-                    Reactivate Assignment
-                  </button>
-                </form>
+                <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-400">Historical · Read only</span>         </form>
               </article>
             ))
           )}
