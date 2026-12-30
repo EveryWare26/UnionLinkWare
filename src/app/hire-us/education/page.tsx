@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, CalendarCheck, Grad
 const benefits = [
   ["Paid apprenticeships", "Earn wages while learning a trade or occupation through structured, supervised training."],
   ["Certifications & licenses", "Support for industry credentials, exam fees, required materials and continuing education."],
-  ["College while working", "Explore employers whose benefits may support community college, technical school or eligible degree programs."]
+  ["Employer-offered education assistance", "Explore employers that independently offer support for eligible college, technical-school or career education programs."]
 ];
 
 const development = [
@@ -21,7 +21,7 @@ export default function HireUSEducationPage() {
       <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-blue-300"><GraduationCap size={16}/> Hire US · Student & family center</div>
       <h1 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight md:text-4xl">Build a career now. Keep learning for what comes next.</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300">Students and parents can explore employers that invest in education, compare work-and-learn pathways and build a practical career-development plan. College can be part of the journey now, later or alongside work.</p>
-      <div className="mt-6 flex flex-wrap gap-3"><Link href="/careers" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white">Explore opportunities <ArrowRight size={15}/></Link><Link href="/hire-us/matching" className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white">Explore career paths</Link></div>
+      <div className="mt-6 flex flex-wrap gap-3"><Link href="/hire-us/benefits" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white">Explore employer benefits <ArrowRight size={15}/></Link><Link href="/careers" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white">Explore opportunities <ArrowRight size={15}/></Link><Link href="/hire-us/matching" className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white">Explore career paths</Link></div>
     </section>
     <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
       <div className="flex items-center gap-2"><BookOpen className="text-blue-700" size={22}/><h2 className="text-xl font-semibold">Discover employer-sponsored learning benefits</h2></div>
