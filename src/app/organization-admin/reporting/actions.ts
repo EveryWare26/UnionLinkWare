@@ -180,7 +180,7 @@ export async function setReportingRelationshipStatus(formData: FormData) {
 
   if (
     !relationshipId ||
-    !["true", "false"].includes(activeValue)
+    activeValue !== "false"
   ) {
     redirect("/organization-admin/reporting?error=invalid-status");
   }
@@ -196,20 +196,6 @@ export async function setReportingRelationshipStatus(formData: FormData) {
     redirect("/organization-admin/reporting?error=relationship-not-found");
   }
 
-  if (activeValue === "true") {
-    const { data: existing } = await supabase
-      .from("employee_reporting_relationships")
-      .select("id")
-      .eq("organization_id", membership.organization_id)
-      .eq("employee_user_id", String(formData.get("employee_user_id") ?? ""))
-      .eq("active", true)
-      .neq("id", relationshipId)
-      .maybeSingle();
-
-    if (existing) {
-      redirect("/organization-admin/reporting?error=employee-already-assigned");
-    }
-  }
 
   const { error } = await supabase
     .from("employee_reporting_relationships")
