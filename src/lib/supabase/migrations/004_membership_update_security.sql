@@ -429,6 +429,11 @@ set search_path = ''
 as $
 begin
   if tg_op = 'DELETE' then
+    -- Permit referential cascades (for example, account/org deletion), but
+    -- reject direct client/admin deletion of retained history.
+    if pg_trigger_depth() > 1 then
+      return old;
+    end if;
     raise exception 'Reporting history cannot be deleted';
   end if;
 
