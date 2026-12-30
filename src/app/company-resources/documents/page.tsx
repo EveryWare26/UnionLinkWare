@@ -95,6 +95,16 @@ export default async function DocumentManagementPage() {
               </div>
             </section>
 
+            {["owner", "admin", "manager"].includes(membership?.role ?? "") && (
+              <section className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="font-semibold text-slate-950">Administrator assignment & review</h2>
+                  <p className="mt-1 text-sm text-slate-600">Prepare required reading assignments and review completion workflows.</p>
+                </div>
+                <Link href="/company-resources/documents/manage" className="inline-flex shrink-0 items-center justify-center rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Open Assignment Center</Link>
+              </section>
+            )}
+
             <section className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="font-semibold text-slate-950">Employee policy acknowledgments</h2>
