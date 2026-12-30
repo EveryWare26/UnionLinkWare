@@ -108,6 +108,32 @@ export default async function DocumentManagementPage() {
               </div>
             </section>
 
+            <section className="mt-8 grid gap-4 lg:grid-cols-2">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
+                <div className="flex items-center gap-2"><ShieldCheck size={19} className="text-blue-700"/><h2 className="font-semibold text-slate-950">Role-based document access</h2></div>
+                <p className="mt-2 text-sm leading-6 text-slate-600">Your current organization role is <strong className="capitalize">{membership?.role ?? "unassigned"}</strong>. Final access will be checked on every server request against the active organization membership and the document’s audience rules.</p>
+                <div className="mt-4 space-y-2 text-xs text-slate-600">
+                  <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"><span>Owner / Admin</span><span className="font-semibold">Manage library</span></div>
+                  <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"><span>Manager</span><span className="font-semibold">Assigned management</span></div>
+                  <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"><span>Employee / Student / Viewer</span><span className="font-semibold">Authorized content only</span></div>
+                  <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"><span>Employer / Counselor</span><span className="font-semibold">Scoped resources only</span></div>
+                </div>
+                <p className="mt-3 text-xs text-slate-500">This is the planned permission model, not an active grant of access. Department-level rules and server-side policies still need implementation and testing.</p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
+                <div className="flex items-center gap-2"><CheckCircle2 size={19} className="text-blue-700"/><h2 className="font-semibold text-slate-950">Required acknowledgments</h2></div>
+                <p className="mt-2 text-sm leading-6 text-slate-600">When a published policy requires acknowledgment, the system will assign it to the applicable employees and track each response against the exact document version.</p>
+                <ul className="mt-4 space-y-3 text-xs text-slate-600">
+                  <li className="flex gap-2"><CheckCircle2 size={15} className="shrink-0 text-slate-400"/> Employee confirms they reviewed the assigned version.</li>
+                  <li className="flex gap-2"><CheckCircle2 size={15} className="shrink-0 text-slate-400"/> Completion time and version are recorded.</li>
+                  <li className="flex gap-2"><CheckCircle2 size={15} className="shrink-0 text-slate-400"/> Managers see completion status only within their authorized scope.</li>
+                  <li className="flex gap-2"><CheckCircle2 size={15} className="shrink-0 text-slate-400"/> Re-published material can trigger a new acknowledgment when required.</li>
+                </ul>
+                <p className="mt-3 text-xs text-slate-500">Acknowledgment records and reminders are not active yet.</p>
+              </div>
+            </section>
+
             <section className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 md:p-6">
               <div className="flex items-start gap-3">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-amber-700"><LockKeyhole size={19}/></div>
