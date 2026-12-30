@@ -216,7 +216,6 @@ with check (
       and invite.accepted_by = (select auth.uid())
       and invite.accepted_at is not null
       and invite.revoked_at is null
-      and invite.expires_at > now()
   )
 );
 
