@@ -10,17 +10,12 @@ export default async function SubscriptionPage() {
 
   const [{ data: subscription, error: subscriptionError }, { data: assignments, error: assignmentsError }] = await Promise.all([
     supabase.from("organization_subscriptions").select("id,status,included_seats,additional_seats,current_period_end,cancel_at_period_end,subscription_plans(name,billing_interval,price)").eq("organization_id", actor.organization_id).maybeSingle(),
-    supabase.from("organization_license_assignments").select("id,user_id,status,assigned_at,released_at").eq("organization_id", actor.organization_id),
+    supabase.from("organization_license_assignments").select("id,user_id,status,assigned_at,released_at,member_display_name,member_work_email,member_job_title").eq("organization_id", actor.organization_id),
   ]);
   if (subscriptionError) throw new Error(subscriptionError.message);
   if (assignmentsError) throw new Error(assignmentsError.message);
 
-  const assignmentUserIds = [...new Set((assignments ?? []).map((item) => item.user_id))];
-  const { data: profiles, error: profilesError } = assignmentUserIds.length
-    ? await supabase.from("profiles").select("id,full_name,work_email,job_title").in("id", assignmentUserIds)
-    : { data: [], error: null };
-  if (profilesError) throw new Error(profilesError.message);
-  const profileMap = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+
 
   const active = (assignments ?? []).filter((item) => item.status === "assigned").length;
   const purchased = subscription ? subscription.included_seats + subscription.additional_seats : 0;
@@ -59,8 +54,8 @@ export default async function SubscriptionPage() {
               <p className="mt-1 text-sm text-slate-400">Released assignments remain visible for audit history.</p>
               <div className="mt-4 space-y-3">
                 {(assignments ?? []).length ? assignments!.map((item) => {
-                  const profile = profileMap.get(item.user_id);
-                  return <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 p-4"><div><p className="text-sm font-medium">{profile?.full_name || profile?.work_email || "Member record"}</p><p className="mt-1 text-xs text-slate-400">{profile?.work_email || "No work email provided"}{profile?.job_title ? " · " + profile.job_title : ""}</p><p className="mt-1 text-xs text-slate-500">Assigned {new Date(item.assigned_at).toLocaleDateString()}{item.released_at ? " · Released " + new Date(item.released_at).toLocaleDateString() : ""}</p></div><span className={item.status === "assigned" ? "text-sm text-emerald-300" : "text-sm text-slate-400"}>{item.status}</span></div>;
+                  
+                  return <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 p-4"><div><p className="text-sm font-medium">{item.member_display_name || item.member_work_email || "Member record"}</p><p className="mt-1 text-xs text-slate-400">{item.member_work_email || "No work email provided"}{item.member_job_title ? " · " + item.member_job_title : ""}</p><p className="mt-1 text-xs text-slate-500">Assigned {new Date(item.assigned_at).toLocaleDateString()}{item.released_at ? " · Released " + new Date(item.released_at).toLocaleDateString() : ""}</p></div><span className={item.status === "assigned" ? "text-sm text-emerald-300" : "text-sm text-slate-400"}>{item.status}</span></div>;
                 }) : <p className="text-sm text-slate-400">No license assignments have been recorded.</p>}
               </div>
             </section>
