@@ -418,6 +418,17 @@ create unique index if not exists reporting_employee_active_unique
 on public.employee_reporting_relationships (organization_id, employee_user_id)
 where active = true;
 
+-- Preserve organization_id when a department is deleted. PostgreSQL 17
+-- supports a column list for ON DELETE SET NULL, so only department_id clears.
+alter table public.employee_reporting_relationships
+drop constraint if exists reporting_department_same_org;
+
+alter table public.employee_reporting_relationships
+add constraint reporting_department_same_org
+foreign key (department_id, organization_id)
+references public.organization_departments (id, organization_id)
+on delete set null (department_id);
+
 -- Enforce append-only reporting history at the database layer.
 -- The only permitted update is archiving an active row without changing its
 -- identity, employee, manager, department, organization, creator, or creation time.
