@@ -190,21 +190,22 @@ export async function setReportingRelationshipStatus(formData: FormData) {
     .select("id")
     .eq("id", relationshipId)
     .eq("organization_id", membership.organization_id)
+    .eq("active", true)
     .maybeSingle();
 
   if (!relationship) {
     redirect("/organization-admin/reporting?error=relationship-not-found");
   }
 
-
   const { error } = await supabase
     .from("employee_reporting_relationships")
     .update({
-      active: activeValue === "true",
+      active: false,
       updated_at: new Date().toISOString(),
     })
     .eq("id", relationshipId)
-    .eq("organization_id", membership.organization_id);
+    .eq("organization_id", membership.organization_id)
+    .eq("active", true);
 
   if (error) {
     redirect(
