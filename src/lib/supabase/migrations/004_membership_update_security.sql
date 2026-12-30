@@ -148,3 +148,183 @@ revoke update on table public.approval_requests from authenticated;
 grant update (status, decided_by, decision_note, decided_at)
 on table public.approval_requests
 to authenticated;
+
+
+-- Reporting relationships and departments: split broad ALL policies
+-- Preserve organization-member reads, but make management operations explicit.
+-- Active reporting relationships must reference active members in the same
+-- organization; inactive relationships may be retained during offboarding.
+drop policy if exists "reporting_admin_manage"
+on public.employee_reporting_relationships;
+
+drop policy if exists "reporting_admin_insert"
+on public.employee_reporting_relationships;
+
+drop policy if exists "reporting_admin_update"
+on public.employee_reporting_relationships;
+
+drop policy if exists "reporting_admin_delete"
+on public.employee_reporting_relationships;
+
+create policy "reporting_admin_insert"
+on public.employee_reporting_relationships
+for insert
+to authenticated
+with check (
+  public.has_org_role(
+    organization_id,
+    array['owner','admin']::public.membership_role[]
+  )
+  and exists (
+    select 1
+    from public.organization_memberships employee_membership
+    where employee_membership.organization_id = organization_id
+      and employee_membership.user_id = employee_user_id
+      and employee_membership.active = true
+  )
+  and exists (
+    select 1
+    from public.organization_memberships manager_membership
+    where manager_membership.organization_id = organization_id
+      and manager_membership.user_id = manager_user_id
+      and manager_membership.active = true
+  )
+  and (
+    department_id is null
+    or exists (
+      select 1
+      from public.organization_departments department
+      where department.id = department_id
+        and department.organization_id = organization_id
+        and department.active = true
+    )
+  )
+);
+
+create policy "reporting_admin_update"
+on public.employee_reporting_relationships
+for update
+to authenticated
+using (
+  public.has_org_role(
+    organization_id,
+    array['owner','admin']::public.membership_role[]
+  )
+)
+with check (
+  public.has_org_role(
+    organization_id,
+    array['owner','admin']::public.membership_role[]
+  )
+  and (
+    active = false
+    or (
+      exists (
+        select 1
+        from public.organization_memberships employee_membership
+        where employee_membership.organization_id = organization_id
+          and employee_membership.user_id = employee_user_id
+          and employee_membership.active = true
+      )
+      and exists (
+        select 1
+        from public.organization_memberships manager_membership
+        where manager_membership.organization_id = organization_id
+          and manager_membership.user_id = manager_user_id
+          and manager_membership.active = true
+      )
+      and (
+        department_id is null
+        or exists (
+          select 1
+          from public.organization_departments department
+          where department.id = department_id
+            and department.organization_id = organization_id
+            and department.active = true
+        )
+      )
+    )
+  )
+);
+
+create policy "reporting_admin_delete"
+on public.employee_reporting_relationships
+for delete
+to authenticated
+using (
+  public.has_org_role(
+    organization_id,
+    array['owner','admin']::public.membership_role[]
+  )
+);
+
+drop policy if exists "departments_admin_manage"
+on public.organization_departments;
+
+drop policy if exists "departments_admin_insert"
+on public.organization_departments;
+
+drop policy if exists "departments_admin_update"
+on public.organization_departments;
+
+drop policy if exists "departments_admin_delete"
+on public.organization_departments;
+
+create policy "departments_admin_insert"
+on public.organization_departments
+for insert
+to authenticated
+with check (
+  public.has_org_role(
+    organization_id,
+    array['owner','admin']::public.membership_role[]
+  )
+  and (
+    department_head_user_id is null
+    or exists (
+      select 1
+      from public.organization_memberships head_membership
+      where head_membership.organization_id = organization_id
+        and head_membership.user_id = department_head_user_id
+        and head_membership.active = true
+    )
+  )
+);
+
+create policy "departments_admin_update"
+on public.organization_departments
+for update
+to authenticated
+using (
+  public.has_org_role(
+    organization_id,
+    array['owner','admin']::public.membership_role[]
+  )
+)
+with check (
+  public.has_org_role(
+    organization_id,
+    array['owner','admin']::public.membership_role[]
+  )
+  and (
+    department_head_user_id is null
+    or exists (
+      select 1
+      from public.organization_memberships head_membership
+      where head_membership.organization_id = organization_id
+        and head_membership.user_id = department_head_user_id
+        and head_membership.active = true
+    )
+  )
+);
+
+create policy "departments_admin_delete"
+on public.organization_departments
+for delete
+to authenticated
+using (
+  public.has_org_role(
+    organization_id,
+    array['owner','admin']::public.membership_role[]
+  )
+);
