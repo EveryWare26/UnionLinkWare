@@ -17,31 +17,13 @@ import { getOrganizationContext } from "../../lib/supabase/organization-context"
 import { updateOrganizationProfile } from "./actions";
 
 const sections = [
-  {
-    title: "Leadership & Structure",
-    description: "Executive leadership, departments, management and reporting hierarchy.",
-    icon: Users
-  },
-  {
-    title: "Company Locations",
-    description: "Office locations, operating regions and organizational addresses.",
-    icon: MapPin
-  },
-  {
-    title: "Policies & Governance",
-    description: "Company policies, permissions, approval rules and operating procedures.",
-    icon: ShieldCheck
-  },
-  {
-    title: "Platform Configuration",
-    description: "Manage organizational settings and enabled UnionLinkWare modules.",
-    icon: Settings2
-  },
-  {
-    title: "Company Specifications",
-    description: "Centralized company documentation and platform requirements.",
-    icon: FileText
-  }
+  { title: "Leadership & Structure", description: "Departments, leadership and reporting relationships.", href: "/leadership", icon: Users },
+  { title: "Management Center", description: "Organization-wide administration and controls.", href: "/organization-admin", icon: Settings2 },
+  { title: "Employee Directory & Accounts", description: "View employees, manage roles and account access.", href: "/organization-admin/members", icon: Users },
+  { title: "Employee Onboarding", description: "Review onboarding programs and employee completion.", href: "/organization-admin/onboarding", icon: FileText },
+  { title: "Invitations", description: "Invite people and manage organization invitations.", href: "/organization-admin/invitations", icon: ShieldCheck },
+  { title: "Subscription & Licenses", description: "View company subscription and seat allocation.", href: "/organization-admin/subscription", icon: Layers3 },
+  { title: "Company Card Controls", description: "Open company card administration.", href: "/organization-admin/cards", icon: ShieldCheck }
 ];
 
 function showValue(value: string | null | undefined) {
@@ -168,7 +150,26 @@ export default async function CompanyOverview({
                 Your organization name and details belong to your company.
               </p>
 
-              <form action={updateOrganizationProfile} className="mt-6 space-y-5">
+              <div className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/60 p-5" id="organization-profile">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">Saved company information</p>
+                    <h3 className="mt-1 text-xl font-semibold text-slate-950">{showValue(organization.name)}</h3>
+                    <p className="mt-1 text-sm text-slate-600">{showValue(organization.description)}</p>
+                  </div>
+                  {canEdit && <a href="#edit-company-profile" className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Edit profile</a>}
+                </div>
+                <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                  <p><span className="text-slate-500">Legal name</span><br/><strong>{showValue(organization.legal_name)}</strong></p>
+                  <p><span className="text-slate-500">Business type</span><br/><strong>{showValue(organization.business_type)}</strong></p>
+                  <p><span className="text-slate-500">Business email</span><br/><strong>{showValue(organization.email)}</strong></p>
+                  <p><span className="text-slate-500">Business phone</span><br/><strong>{showValue(organization.phone)}</strong></p>
+                  <p><span className="text-slate-500">Website</span><br/><strong>{showValue(organization.website)}</strong></p>
+                  <p><span className="text-slate-500">Address</span><br/><strong>{showValue(address)}</strong></p>
+                </div>
+                <p className="mt-4 text-sm"><span className="font-semibold text-slate-700">Mission:</span> <span className="text-slate-600">{showValue(organization.mission)}</span></p>
+              </div>
+              <form id="edit-company-profile" action={updateOrganizationProfile} className="mt-6 space-y-5">
 
                 <div className="border-b border-slate-100 pb-3">
                   <h3 className="font-semibold text-slate-900">
@@ -295,28 +296,20 @@ export default async function CompanyOverview({
             Organization Management
           </h2>
 
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-  {sections.map(({ title, description, icon: Icon }) => {
-    const isLeadership = title === "Leadership & Structure";
-
-    return (
-      <Link
-        key={title}
-        href={isLeadership ? "/leadership" : "#"}
-        className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-400 hover:shadow-sm"
-      >
-        <div className="flex items-center gap-3">
-          <Icon size={20} className="text-blue-700" />
-          <h3 className="font-semibold text-slate-900">{title}</h3>
-        </div>
-        <p className="mt-3 text-sm text-slate-500">{description}</p>
-        <p className="mt-4 text-xs font-semibold uppercase text-slate-400">
-          {isLeadership ? "Open Leadership & Structure →" : "Configuration pending"}
-        </p>
-      </Link>
-    );
-  })}
-</div>
+          <p className="mt-2 text-sm text-slate-500">Direct access to the company's working areas. These links open each function separately instead of nesting everything inside this overview.</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {sections.map(({ title, description, href, icon: Icon }) => (
+              <Link key={href} href={href} className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md">
+                <div className="flex items-center justify-between">
+                  <Icon size={21} className="text-blue-700" />
+                  <span className="text-blue-700 transition group-hover:translate-x-1">→</span>
+                </div>
+                <h3 className="mt-4 font-semibold text-slate-900">{title}</h3>
+                <p className="mt-2 text-sm leading-5 text-slate-500">{description}</p>
+                <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-blue-700">Open function →</p>
+              </Link>
+            ))}
+          </div>
         </section>
 
         <footer className="mt-10 border-t border-slate-200 py-6 text-xs text-slate-400">
