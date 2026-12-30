@@ -420,6 +420,8 @@ where active = true;
 
 -- Retain department references in reporting history. Departments are
 -- soft-deactivated; hard deletion must not erase historical department links.
+-- Deferred NO ACTION also permits an organization-wide cascade to remove both
+-- reporting rows and departments in the same transaction.
 alter table public.employee_reporting_relationships
 drop constraint if exists reporting_department_same_org;
 
@@ -427,7 +429,8 @@ alter table public.employee_reporting_relationships
 add constraint reporting_department_same_org
 foreign key (department_id, organization_id)
 references public.organization_departments (id, organization_id)
-on delete restrict;
+on delete no action
+deferrable initially deferred;
 
 -- Enforce append-only reporting history at the database layer.
 -- The only permitted update is archiving an active row without changing its
