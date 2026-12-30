@@ -369,7 +369,7 @@ revoke update (
 on table public.employee_reporting_relationships
 from authenticated;
 grant update (
-  employee_user_id, manager_user_id, department_id, active, updated_at
+  employee_user_id, manager_user_id, department_id, active, ended_at, updated_at
 )
 on table public.employee_reporting_relationships
 to authenticated;
@@ -429,8 +429,36 @@ alter table public.employee_reporting_relationships
 add constraint reporting_department_same_org
 foreign key (department_id, organization_id)
 references public.organization_departments (id, organization_id)
-on delete no action
+on delete set null (department_id)
 deferrable initially deferred;
+
+-- Keep historical manager IDs when available, but do not let deleting a former
+-- manager erase their employee's retained reporting history.
+alter table public.employee_reporting_relationships
+  alter column manager_user_id drop not null;
+
+alter table public.employee_reporting_relationships
+  drop constraint if exists employee_reporting_relationships_manager_user_id_fkey;
+
+alter table public.employee_reporting_relationships
+  add constraint employee_reporting_relationships_manager_user_id_fkey
+  foreign key (manager_user_id)
+  references public.profiles(id)
+  on delete set null;
+
+alter table public.employee_reporting_relationships
+  drop constraint if exists reporting_employee_not_manager;
+
+alter table public.employee_reporting_relationships
+  add constraint reporting_employee_not_manager
+  check (manager_user_id is null or employee_user_id <> manager_user_id);
+
+alter table public.employee_reporting_relationships
+  drop constraint if exists reporting_active_requires_manager;
+
+alter table public.employee_reporting_relationships
+  add constraint reporting_active_requires_manager
+  check (active = false or manager_user_id is not null);
 
 -- Persist names in each relationship so history remains readable even
 -- after a manager, employee, or department is no longer active.
