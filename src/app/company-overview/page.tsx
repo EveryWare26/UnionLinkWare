@@ -17,11 +17,17 @@ import { getOrganizationContext } from "../../lib/supabase/organization-context"
 import { updateOrganizationProfile } from "./actions";
 
 const sections = [
-  { title: "Leadership & Structure", description: "Departments, leadership and reporting relationships.", href: "/leadership", icon: Users },
+  { title: "Leadership & Structure", description: "Executive leadership and reporting overview.", href: "/leadership", icon: Users },
   { title: "Management Center", description: "Organization-wide administration and controls.", href: "/organization-admin", icon: Settings2 },
   { title: "Employee Directory & Accounts", description: "View employees, manage roles and account access.", href: "/organization-admin/members", icon: Users },
+  { title: "Administrator Access", description: "Review organization owners and administrator assignments.", href: "/organization-admin/administrators", icon: ShieldCheck },
+  { title: "Permissions & Roles", description: "Review organization roles and access permissions.", href: "/organization-admin/permissions", icon: ShieldCheck },
+  { title: "Department Management", description: "Manage departments and department heads.", href: "/organization-admin/departments", icon: Building2 },
+  { title: "Reporting Structure", description: "Manage supervisors and employee reporting relationships.", href: "/organization-admin/reporting", icon: Users },
   { title: "Employee Onboarding", description: "Review onboarding programs and employee completion.", href: "/organization-admin/onboarding", icon: FileText },
   { title: "Invitations", description: "Invite people and manage organization invitations.", href: "/organization-admin/invitations", icon: ShieldCheck },
+  { title: "Candidate Center", description: "Publish job opportunities and manage applicant pipelines.", href: "/organization-admin/candidates", icon: Users },
+  { title: "Public Careers Board", description: "View published opportunities available to applicants.", href: "/careers", icon: FileText },
   { title: "Subscription & Licenses", description: "View company subscription and seat allocation.", href: "/organization-admin/subscription", icon: Layers3 },
   { title: "Company Card Controls", description: "Open company card administration.", href: "/organization-admin/cards", icon: ShieldCheck }
 ];
