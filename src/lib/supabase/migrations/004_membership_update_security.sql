@@ -328,7 +328,9 @@ using (
 -- Remove client REFERENCES grants on every column.
 revoke references (
   id, organization_id, employee_user_id, manager_user_id,
-  department_id, active, created_by, created_at, updated_at
+  department_id, active, created_by, created_at, updated_at,
+  employee_name_snapshot, manager_name_snapshot,
+  department_name_snapshot, ended_at
 )
 on table public.employee_reporting_relationships
 from anon, authenticated;
