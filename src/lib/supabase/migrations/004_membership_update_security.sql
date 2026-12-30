@@ -178,15 +178,15 @@ with check (
   and exists (
     select 1
     from public.organization_memberships employee_membership
-    where employee_membership.organization_id = organization_id
-      and employee_membership.user_id = employee_user_id
+    where employee_membership.organization_id = employee_reporting_relationships.organization_id
+      and employee_membership.user_id = employee_reporting_relationships.employee_user_id
       and employee_membership.active = true
   )
   and exists (
     select 1
     from public.organization_memberships manager_membership
-    where manager_membership.organization_id = organization_id
-      and manager_membership.user_id = manager_user_id
+    where manager_membership.organization_id = employee_reporting_relationships.organization_id
+      and manager_membership.user_id = employee_reporting_relationships.manager_user_id
       and manager_membership.active = true
   )
   and (
@@ -194,8 +194,8 @@ with check (
     or exists (
       select 1
       from public.organization_departments department
-      where department.id = department_id
-        and department.organization_id = organization_id
+      where department.id = employee_reporting_relationships.department_id
+        and department.organization_id = employee_reporting_relationships.organization_id
         and department.active = true
     )
   )
@@ -222,15 +222,15 @@ with check (
       exists (
         select 1
         from public.organization_memberships employee_membership
-        where employee_membership.organization_id = organization_id
-          and employee_membership.user_id = employee_user_id
+        where employee_membership.organization_id = employee_reporting_relationships.organization_id
+          and employee_membership.user_id = employee_reporting_relationships.employee_user_id
           and employee_membership.active = true
       )
       and exists (
         select 1
         from public.organization_memberships manager_membership
-        where manager_membership.organization_id = organization_id
-          and manager_membership.user_id = manager_user_id
+        where manager_membership.organization_id = employee_reporting_relationships.organization_id
+          and manager_membership.user_id = employee_reporting_relationships.manager_user_id
           and manager_membership.active = true
       )
       and (
@@ -238,8 +238,8 @@ with check (
         or exists (
           select 1
           from public.organization_departments department
-          where department.id = department_id
-            and department.organization_id = organization_id
+          where department.id = employee_reporting_relationships.department_id
+            and department.organization_id = employee_reporting_relationships.organization_id
             and department.active = true
         )
       )
@@ -284,8 +284,8 @@ with check (
     or exists (
       select 1
       from public.organization_memberships head_membership
-      where head_membership.organization_id = organization_id
-        and head_membership.user_id = department_head_user_id
+      where head_membership.organization_id = organization_departments.organization_id
+        and head_membership.user_id = organization_departments.department_head_user_id
         and head_membership.active = true
     )
   )
@@ -311,8 +311,8 @@ with check (
     or exists (
       select 1
       from public.organization_memberships head_membership
-      where head_membership.organization_id = organization_id
-        and head_membership.user_id = department_head_user_id
+      where head_membership.organization_id = organization_departments.organization_id
+        and head_membership.user_id = organization_departments.department_head_user_id
         and head_membership.active = true
     )
   )
