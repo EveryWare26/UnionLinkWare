@@ -163,7 +163,9 @@ for insert to authenticated with check (
     where a.id = assignment_id and a.organization_id = onboarding_item_completions.organization_id
       and a.user_id = (select auth.uid()))
   and exists (select 1 from public.onboarding_items i
-    where i.id = item_id and i.organization_id = onboarding_item_completions.organization_id)
+    join public.onboarding_assignments a on a.id = assignment_id
+    where i.id = item_id and i.organization_id = onboarding_item_completions.organization_id
+      and i.program_id = a.program_id)
 );
 
 create policy candidate_applications_applicant_read on public.candidate_applications
@@ -172,7 +174,7 @@ create policy candidate_applications_applicant_insert on public.candidate_applic
 for insert to authenticated with check (applicant_user_id = (select auth.uid()));
 create policy candidate_applications_hiring_read on public.candidate_applications
 for select to authenticated using (
-  public.has_org_role(organization_id, array['owner','admin','manager','employer']::public.membership_role[]))
+  public.has_org_role(organization_id, array['owner','admin','manager','employer']::public.membership_role[]));
 create policy candidate_applications_hiring_update on public.candidate_applications
 for update to authenticated
 using (public.has_org_role(organization_id, array['owner','admin','manager','employer']::public.membership_role[]))
@@ -180,7 +182,7 @@ with check (public.has_org_role(organization_id, array['owner','admin','manager'
 
 create policy company_payment_cards_admin_read on public.company_payment_cards
 for select to authenticated using (
-  public.has_org_role(organization_id, array['owner','admin']::public.membership_role[]))
+  public.has_org_role(organization_id, array['owner','admin']::public.membership_role[]));
 create policy company_payment_cards_cardholder_read on public.company_payment_cards
 for select to authenticated using (cardholder_user_id = (select auth.uid())
   and public.is_org_member(organization_id));
@@ -188,68 +190,80 @@ for select to authenticated using (cardholder_user_id = (select auth.uid())
 drop policy if exists financial_transactions_admin_read on public.financial_transactions;
 create policy financial_transactions_admin_read on public.financial_transactions
 for select to authenticated using (
-  public.has_org_role(organization_id, array['owner','admin']::public.membership_role[]))
+  public.has_org_role(organization_id, array['owner','admin']::public.membership_role[]));
 create policy financial_transactions_cardholder_read on public.financial_transactions
 for select to authenticated using (
   authorized_cardholder_user_id = (select auth.uid())
   and public.is_org_member(organization_id));
 
--- Assigning onboarding makes the organization profile unavailable until the
--- employee completes every required item. The personal ULW identity remains active.
-create or replace function public.mark_onboarding_required()
+-- Keep onboarding gate state synchronized across every assignment for an employee.
+create or replace function public.refresh_employee_onboarding_state(
+  target_org_id uuid, target_user_id uuid
+) returns void language plpgsql security definer set search_path = '' as $$
+declare
+  has_incomplete boolean;
+begin
+  select exists (
+    select 1 from public.onboarding_assignments a
+    where a.organization_id = target_org_id and a.user_id = target_user_id
+      and exists (
+        select 1 from public.onboarding_items i
+        where i.program_id = a.program_id and i.organization_id = a.organization_id
+          and i.required = true
+          and not exists (select 1 from public.onboarding_item_completions c
+            where c.assignment_id = a.id and c.item_id = i.id)
+      )
+  ) into has_incomplete;
+  update public.organization_memberships
+  set onboarding_required = has_incomplete,
+      onboarding_completed_at = case when has_incomplete then null else now() end
+  where organization_id = target_org_id and user_id = target_user_id and active = true;
+end;
+$$;
+revoke all on function public.refresh_employee_onboarding_state(uuid, uuid) from public, anon, authenticated;
+
+create or replace function public.sync_onboarding_assignment()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  update public.organization_memberships
-  set onboarding_required = true, onboarding_completed_at = null
-  where organization_id = new.organization_id and user_id = new.user_id and active = true;
+  perform public.refresh_employee_onboarding_state(new.organization_id, new.user_id);
   return new;
 end;
 $$;
-revoke all on function public.mark_onboarding_required() from public, anon, authenticated;
+revoke all on function public.sync_onboarding_assignment() from public, anon, authenticated;
 drop trigger if exists onboarding_assignment_requires_completion on public.onboarding_assignments;
 create trigger onboarding_assignment_requires_completion
-after insert on public.onboarding_assignments
-for each row execute function public.mark_onboarding_required();
+after insert or update on public.onboarding_assignments
+for each row execute function public.sync_onboarding_assignment();
 
-create or replace function public.refresh_onboarding_completion()
+create or replace function public.sync_onboarding_item_completion()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare
-  target_assignment_id uuid;
   target_org_id uuid;
   target_user_id uuid;
 begin
-  target_assignment_id := new.assignment_id;
   select a.organization_id, a.user_id into target_org_id, target_user_id
-  from public.onboarding_assignments a where a.id = target_assignment_id;
-  if not exists (
-    select 1 from public.onboarding_items i
-    where i.program_id = (select a.program_id from public.onboarding_assignments a where a.id = target_assignment_id)
-      and i.organization_id = target_org_id and i.required = true
-      and not exists (select 1 from public.onboarding_item_completions c
-        where c.assignment_id = target_assignment_id and c.item_id = i.id)
-  ) then
-    update public.onboarding_assignments set completed_at = now() where id = target_assignment_id;
-    update public.organization_memberships set onboarding_completed_at = now()
-    where organization_id = target_org_id and user_id = target_user_id and active = true;
+  from public.onboarding_assignments a where a.id = new.assignment_id;
+  if target_user_id is not null then
+    perform public.refresh_employee_onboarding_state(target_org_id, target_user_id);
   end if;
   return new;
 end;
 $$;
-revoke all on function public.refresh_onboarding_completion() from public, anon, authenticated;
+revoke all on function public.sync_onboarding_item_completion() from public, anon, authenticated;
 drop trigger if exists onboarding_completion_progress on public.onboarding_item_completions;
 create trigger onboarding_completion_progress
 after insert on public.onboarding_item_completions
-for each row execute function public.refresh_onboarding_completion();
+for each row execute function public.sync_onboarding_item_completion();
 
--- Offboarding revokes card access and invalidates processor payment-method references
--- from the employee-facing card record. Company transaction/audit history is retained.
+-- Offboarding revokes employee access to company card records. The payment
+-- processor must also receive a server-side revoke request; this trigger alone
+-- does not contact the processor. Preserve its reference for company audit/reconciliation.
 create or replace function public.revoke_company_cards_on_membership_exit()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if old.active = true and new.active = false then
     update public.company_payment_cards
-    set status = 'revoked', revoked_at = coalesce(revoked_at, now()),
-        processor_payment_method_ref = 'revoked:' || id::text
+    set status = 'revoked', revoked_at = coalesce(revoked_at, now())
     where organization_id = new.organization_id
       and cardholder_user_id = new.user_id and status <> 'revoked';
     update public.organization_memberships
@@ -267,7 +281,6 @@ create trigger membership_revoke_company_cards
 after update of active on public.organization_memberships
 for each row when (old.active is distinct from new.active)
 execute function public.revoke_company_cards_on_membership_exit();
-
 -- Clients may read permitted records only. Sensitive writes (card provisioning,
 -- transaction ingestion, application status changes) must use trusted server workflows.
 revoke all on public.company_payment_cards from anon, authenticated;
