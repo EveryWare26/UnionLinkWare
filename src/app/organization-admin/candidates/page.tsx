@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getOrganizationContext } from "../../../lib/supabase/organization-context";
 import { createCandidatePosting, updateCandidateApplicationStatus } from "./actions";
+import { createCandidatePortalInvitation } from "../../candidate-invitations/actions";
 
 const statuses = ["submitted", "under_review", "interview", "offer", "hired", "declined"];
 
@@ -33,6 +34,18 @@ export default async function CandidateAdminPage() {
     <p className="mt-3 text-slate-600">Publish opportunities and manage your organization’s applicant pipeline.</p>
 
     {(postingsError || applicationsError) && <p role="alert" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Candidate database tables or permissions are not available. Review migration 005 before using these tools.</p>}
+
+    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 className="text-lg font-semibold">Invite a candidate to your company portal</h2>
+      <p className="mt-1 text-sm text-slate-500">Any active employee, manager, or administrator can invite a candidate by email. The candidate must create a personal ULW account or sign in with the invited email before access is granted.</p>
+      <form action={createCandidatePortalInvitation} className="mt-4 flex flex-col gap-3 sm:flex-row">
+        <label className="flex-1 text-sm font-medium">Candidate email address
+          <input type="email" name="email" required maxLength={320} placeholder="candidate@example.com" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal"/>
+        </label>
+        <div className="sm:self-end"><button className="w-full rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white">Send candidate invitation</button></div>
+      </form>
+      <p className="mt-3 text-xs text-slate-400">Invitation links expire after seven days. Candidate access does not create an employee account or grant company employee permissions.</p>
+    </section>
 
     <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
       <h2 className="text-lg font-semibold">Publish a job opportunity</h2>
