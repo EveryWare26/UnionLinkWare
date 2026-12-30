@@ -40,6 +40,18 @@ const modules = [
     icon: "⚙️",
   },
   {
+    title: "Employee Onboarding",
+    description: "Create training programs, required checklists, and employee assignments.",
+    href: "/organization-admin/onboarding",
+    icon: "🎓",
+  },
+  {
+    title: "Candidate Center",
+    description: "Publish job opportunities and manage the candidate pipeline.",
+    href: "/organization-admin/candidates",
+    icon: "🧑‍💼",
+  },
+  {
     title: "Usage & Reports",
     description: "Review organization activity and management reports.",
     href: "/organization-admin/reports",
