@@ -35,7 +35,7 @@ export default async function ReportingManagementPage({
     supabase
       .from("employee_reporting_relationships")
       .select(
-        "id, employee_user_id, manager_user_id, department_id, active, created_at"
+        "id, employee_user_id, manager_user_id, department_id, active, created_at, employee_name_snapshot, manager_name_snapshot, department_name_snapshot"
       )
       .eq("organization_id", organizationId)
       .order("created_at", { ascending: false }),
@@ -399,11 +399,18 @@ export default async function ReportingManagementPage({
               >
                 <div>
                   <h3 className="font-semibold">
-                    {getMemberName(relationship.employee_user_id)}
+                    {relationship.employee_name_snapshot || getMemberName(relationship.employee_user_id)}
                   </h3>
                   <p className="mt-1 text-sm text-slate-400">
                     Previous manager:{" "}
-                    {getMemberName(relationship.manager_user_id)}
+                    {relationship.manager_name_snapshot || getMemberName(relationship.manager_user_id)}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-400">
+                    Previous department:{" "}
+                    {relationship.department_name_snapshot || "Not assigned"}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Recorded {new Date(relationship.created_at).toLocaleDateString()}
                   </p>
                 </div>
 
