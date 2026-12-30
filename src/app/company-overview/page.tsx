@@ -169,6 +169,7 @@ export default async function CompanyOverview({
                 </div>
                 <p className="mt-4 text-sm"><span className="font-semibold text-slate-700">Mission:</span> <span className="text-slate-600">{showValue(organization.mission)}</span></p>
               </div>
+              {canEdit ? (
               <form id="edit-company-profile" action={updateOrganizationProfile} className="mt-6 space-y-5">
 
                 <div className="border-b border-slate-100 pb-3">
@@ -257,6 +258,9 @@ export default async function CompanyOverview({
                 </button>
 
               </form>
+              ) : (
+                <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">You have read-only access to this company profile. Contact an organization owner or administrator to request an update.</p>
+              )}
             </section>
 
             <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
