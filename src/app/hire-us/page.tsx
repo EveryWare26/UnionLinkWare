@@ -68,6 +68,21 @@ export default function HireUsPage() {
           </div>
         </section>
 
+        <section className="mt-8 grid gap-4 md:grid-cols-2">
+          <Link href="/hire-us/talent" className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-200 hover:shadow-sm">
+            <GraduationCap size={23} className="text-blue-700"/>
+            <h2 className="mt-3 text-lg font-semibold">I’m looking for an opportunity</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Explore the young adult talent profile, skills, interests, resume and introduction-video pathway.</p>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">Open Talent Center <ArrowRight size={15}/></span>
+          </Link>
+          <Link href="/hire-us/employers" className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-200 hover:shadow-sm">
+            <Building2 size={23} className="text-blue-700"/>
+            <h2 className="mt-3 text-lg font-semibold">I’m an employer</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Review business verification, local hiring and responsible youth-opportunity standards.</p>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">Open Employer Center <ArrowRight size={15}/></span>
+          </Link>
+        </section>
+
         <section id="employers" className="mt-12 rounded-3xl border border-slate-200 bg-white p-6 md:p-8">
           <div className="grid gap-8 lg:grid-cols-2">
             <div>
