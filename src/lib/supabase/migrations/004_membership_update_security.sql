@@ -426,7 +426,7 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $$
 begin
   if tg_op = 'DELETE' then
     -- Permit referential cascades (for example, account/org deletion), but
@@ -454,7 +454,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.enforce_reporting_history_immutability()
 from public, anon, authenticated;
