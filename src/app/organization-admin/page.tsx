@@ -58,6 +58,12 @@ const modules = [
     icon: "📊",
   },
   {
+    title: "Subscription & Licenses",
+    description: "Review company subscription status and purchased, assigned, and available licenses.",
+    href: "/organization-admin/subscription",
+    icon: "💳",
+  },
+  {
     title: "Organization Settings",
     description: "Manage organization-wide administrative settings.",
     href: "/organization-admin/settings",
