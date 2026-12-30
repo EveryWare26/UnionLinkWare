@@ -52,10 +52,10 @@ const modules = [
     icon: "🧑‍💼",
   },
   {
-    title: "Usage & Reports",
-    description: "Review organization activity and management reports.",
-    href: "/organization-admin/reports",
-    icon: "📊",
+    title: "Company Cards",
+    description: "Open the company's card administration area.",
+    href: "/organization-admin/cards",
+    icon: "💳",
   },
   {
     title: "Subscription & Licenses",
@@ -64,10 +64,10 @@ const modules = [
     icon: "💳",
   },
   {
-    title: "Organization Settings",
-    description: "Manage organization-wide administrative settings.",
-    href: "/organization-admin/settings",
-    icon: "🔧",
+    title: "Company Profile",
+    description: "View and update saved company identity and contact information.",
+    href: "/company-overview",
+    icon: "🏢",
   },
 ];
 
