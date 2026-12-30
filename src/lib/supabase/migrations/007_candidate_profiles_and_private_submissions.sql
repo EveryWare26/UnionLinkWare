@@ -132,3 +132,63 @@ using (
 
 comment on table public.candidate_profiles is
   'Reusable private ULW candidate profile. It is visible only to its owner; employers receive only application-specific information and submitted files.';
+
+
+-- Application file paths must be owned by the applicant. This prevents a
+-- candidate from attaching another user's storage object to their application.
+create or replace function public.validate_candidate_application_files()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if new.resume_storage_path is null
+     or split_part(new.resume_storage_path, '/', 1) <> new.applicant_user_id::text
+     or split_part(new.resume_storage_path, '/', 2) = ''
+     or new.resume_storage_path like '%..%' then
+    raise exception 'Resume file must be stored in the applicant private folder';
+  end if;
+
+  if new.video_storage_path is not null and (
+     split_part(new.video_storage_path, '/', 1) <> new.applicant_user_id::text
+     or split_part(new.video_storage_path, '/', 2) = ''
+     or new.video_storage_path like '%..%'
+  ) then
+    raise exception 'Video file must be stored in the applicant private folder';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.validate_candidate_application_files() from public, anon, authenticated;
+drop trigger if exists candidate_application_validate_files on public.candidate_applications;
+create trigger candidate_application_validate_files
+before insert or update of applicant_user_id, resume_storage_path, video_storage_path
+on public.candidate_applications
+for each row execute function public.validate_candidate_application_files();
+
+-- Audit fields are server-owned. A future transactional hire workflow will be
+-- the only route allowed to transition an application to hired.
+revoke update on public.candidate_applications from authenticated;
+grant update (status) on public.candidate_applications to authenticated;
+
+create or replace function public.prevent_unmanaged_candidate_hire()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if new.status = 'hired'
+     and old.status is distinct from 'hired'
+     and current_setting('app.ulw_hire_workflow', true) is distinct from 'on' then
+    raise exception 'Use the authorized hire workflow to hire a candidate';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.prevent_unmanaged_candidate_hire() from public, anon, authenticated;
+drop trigger if exists candidate_application_require_hire_workflow on public.candidate_applications;
+create trigger candidate_application_require_hire_workflow
+before update of status on public.candidate_applications
+for each row execute function public.prevent_unmanaged_candidate_hire();
