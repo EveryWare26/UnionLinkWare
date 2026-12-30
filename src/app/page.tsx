@@ -17,6 +17,7 @@ const nav = [
   { label: "Financial Security", icon: LockKeyhole, href: "/organization-admin/cards" },
   { label: "Reservations & Meetings", icon: CalendarDays, href: null },
   { label: "Career Pathways", icon: Workflow, href: "/careers" },
+  { label: "Hire US", icon: Users, href: "/hire-us" },
   { label: "User Guide & Tutorials", icon: LifeBuoy, href: "/user-guide" }
 ] as const;
 
@@ -27,7 +28,8 @@ const modules = [
   {title:"Approval Center",desc:"Review requests, delegated authority and auditable decisions.",icon:CheckCircle2,tag:"Governance",href:null},
   {title:"Financial Security",desc:"Transaction oversight, receipts, expenses and payment controls.",icon:ShieldCheck,tag:"Finance",href:"/organization-admin/cards"},
   {title:"Reservations & Meetings",desc:"Coordinate schedules, travel plans, attendees and updates.",icon:CalendarDays,tag:"Operations",href:null},
-  {title:"ULW Career Pathways",desc:"Connect students, schools and employers with career opportunities.",icon:Workflow,tag:"Community",href:"/careers"}
+  {title:"ULW Career Pathways",desc:"Connect students, schools and employers with career opportunities.",icon:Workflow,tag:"Community",href:"/careers"},
+  {title:"Hire US",desc:"Connect local employers with graduating young adults, local talent, paid work and apprenticeships.",icon:Users,tag:"Community impact",href:"/hire-us"}
 ];
 
 function Metric({label,value,note,icon:Icon}:{label:string;value:string;note:string;icon:any}) {
