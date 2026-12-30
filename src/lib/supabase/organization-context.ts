@@ -31,24 +31,44 @@ export async function getOrganizationContext() {
   }
 
   const activeMemberships = memberships ?? [];
+  const organizationIds = activeMemberships.map((item) => item.organization_id);
+  const { data: organizations, error: organizationError } = organizationIds.length
+    ? await supabase
+        .from("organizations")
+        .select("id, name")
+        .in("id", organizationIds)
+    : { data: [], error: null };
+
+  if (organizationError) {
+    throw new Error("Unable to load organization names.");
+  }
+
+  const organizationNames = new Map(
+    (organizations ?? []).map((organization) => [organization.id, organization.name])
+  );
+  const membershipsWithNames = activeMemberships.map((item) => ({
+    ...item,
+    organization_name: organizationNames.get(item.organization_id) ?? "Organization",
+  }));
+
   const cookieStore = await cookies();
   const selectedOrganizationId = cookieStore.get("ulw-organization-id")?.value;
 
   const selectedMembership = selectedOrganizationId
-    ? activeMemberships.find(
+    ? membershipsWithNames.find(
         (item) => item.organization_id === selectedOrganizationId
       ) ?? null
     : null;
 
   const membership =
     selectedMembership ??
-    (activeMemberships.length === 1 ? activeMemberships[0] : null);
+    (membershipsWithNames.length === 1 ? membershipsWithNames[0] : null);
 
   return {
     supabase,
     user,
-    memberships: activeMemberships,
+    memberships: membershipsWithNames,
     membership,
-    requiresSelection: activeMemberships.length > 1 && !membership,
+    requiresSelection: membershipsWithNames.length > 1 && !membership,
   };
 }
