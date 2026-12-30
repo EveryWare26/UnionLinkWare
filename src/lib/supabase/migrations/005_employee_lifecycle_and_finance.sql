@@ -62,9 +62,25 @@ create table if not exists public.onboarding_item_completions (
   unique (assignment_id, item_id)
 );
 
+create table if not exists public.candidate_postings (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  title text not null,
+  description text,
+  department text,
+  location text,
+  employment_type text,
+  active boolean not null default true,
+  published_at timestamptz,
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  unique (id, organization_id)
+);
+
 create table if not exists public.candidate_applications (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
+  posting_id uuid not null,
   applicant_user_id uuid not null references public.profiles(id) on delete cascade,
   position_title text not null,
   written_introduction text,
@@ -75,7 +91,10 @@ create table if not exists public.candidate_applications (
   reviewed_by uuid references public.profiles(id) on delete set null,
   reviewed_at timestamptz,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint candidate_application_posting_org_fk
+    foreign key (posting_id, organization_id)
+    references public.candidate_postings(id, organization_id) on delete cascade
 );
 
 create table if not exists public.company_payment_cards (
@@ -105,6 +124,8 @@ alter table public.financial_transactions
 
 create index if not exists onboarding_assignments_user_org_idx
   on public.onboarding_assignments (organization_id, user_id);
+create index if not exists candidate_postings_org_active_idx
+  on public.candidate_postings (organization_id, active, published_at desc);
 create index if not exists candidate_applications_org_status_idx
   on public.candidate_applications (organization_id, status, created_at desc);
 create index if not exists company_payment_cards_org_cardholder_idx
@@ -116,6 +137,7 @@ alter table public.onboarding_programs enable row level security;
 alter table public.onboarding_items enable row level security;
 alter table public.onboarding_assignments enable row level security;
 alter table public.onboarding_item_completions enable row level security;
+alter table public.candidate_postings enable row level security;
 alter table public.candidate_applications enable row level security;
 alter table public.company_payment_cards enable row level security;
 
@@ -168,10 +190,22 @@ for insert to authenticated with check (
       and i.program_id = a.program_id)
 );
 
+create policy candidate_postings_public_read on public.candidate_postings
+for select to authenticated using (active = true and published_at is not null);
+create policy candidate_postings_admin_manage on public.candidate_postings
+for all to authenticated
+using (public.has_org_role(organization_id, array['owner','admin','manager','employer']::public.membership_role[]))
+with check (public.has_org_role(organization_id, array['owner','admin','manager','employer']::public.membership_role[]));
+
 create policy candidate_applications_applicant_read on public.candidate_applications
 for select to authenticated using (applicant_user_id = (select auth.uid()));
 create policy candidate_applications_applicant_insert on public.candidate_applications
-for insert to authenticated with check (applicant_user_id = (select auth.uid()));
+for insert to authenticated with check (
+  applicant_user_id = (select auth.uid())
+  and exists (select 1 from public.candidate_postings p
+    where p.id = posting_id and p.organization_id = candidate_applications.organization_id
+      and p.active = true and p.published_at is not null)
+);
 create policy candidate_applications_hiring_read on public.candidate_applications
 for select to authenticated using (
   public.has_org_role(organization_id, array['owner','admin','manager','employer']::public.membership_role[]));
@@ -288,6 +322,8 @@ grant select on public.company_payment_cards to authenticated;
 revoke insert, update, delete on public.financial_transactions from anon, authenticated;
 revoke insert, update, delete on public.candidate_applications from anon, authenticated;
 grant select, insert on public.candidate_applications to authenticated;
+grant select on public.candidate_postings to authenticated;
+grant insert, update, delete on public.candidate_postings to authenticated;
 grant update (status, reviewed_by, reviewed_at, updated_at) on public.candidate_applications to authenticated;
 revoke insert, update, delete on public.onboarding_programs, public.onboarding_items,
   public.onboarding_assignments, public.onboarding_item_completions from anon, authenticated;
