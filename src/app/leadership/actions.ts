@@ -2,16 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createSupabaseServerClient } from "../../lib/supabase/server";
+import { getOrganizationContext } from "../../lib/supabase/organization-context";
 
 export async function createDepartment(formData: FormData) {
-  const supabase = await createSupabaseServerClient();
+  const { supabase, user, membership } = await getOrganizationContext();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) redirect("/");
+  if (!user) redirect("/login");
+  if (!membership) redirect("/");
 
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -19,14 +16,6 @@ export async function createDepartment(formData: FormData) {
   if (!name) {
     redirect("/leadership?error=department-name-required");
   }
-
-  const { data: membership } = await supabase
-    .from("organization_memberships")
-    .select("organization_id, role")
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
 
   if (!membership || !["owner", "admin"].includes(membership.role)) {
     redirect("/leadership?error=not-authorized");
@@ -52,13 +41,10 @@ export async function createDepartment(formData: FormData) {
 
   redirect("/leadership?department=created");
 }export async function assignDepartmentHead(formData: FormData) {
-  const supabase = await createSupabaseServerClient();
+  const { supabase, user, membership } = await getOrganizationContext();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) redirect("/");
+  if (!user) redirect("/login");
+  if (!membership) redirect("/");
 
   const departmentId = String(formData.get("department_id") ?? "");
   const headUserId = String(formData.get("head_user_id") ?? "");
@@ -66,14 +52,6 @@ export async function createDepartment(formData: FormData) {
   if (!departmentId) {
     redirect("/leadership?error=department-required");
   }
-
-  const { data: membership } = await supabase
-    .from("organization_memberships")
-    .select("organization_id, role")
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
 
   if (!membership || !["owner", "admin"].includes(membership.role)) {
     redirect("/leadership?error=not-authorized");
