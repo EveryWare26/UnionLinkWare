@@ -33,10 +33,14 @@ This is a starter foundation, not a production-ready deployment. Real authentica
    npm install
    ```
 4. Copy `.env.example` to `.env.local` and fill in your Supabase project URL and publishable key.
-5. In Supabase SQL Editor, run `supabase/migrations/001_initial_schema.sql`.
-6. Then run `supabase/migrations/002_auth_and_rls_policies.sql`.
-7. In Supabase Authentication settings, configure the site URL and allowed redirect URLs for your local and deployed app. Enable email confirmation for account registration.
-8. Start locally:
+5. For a **new, empty development Supabase project only**, review and apply the SQL files in this order from `src/lib/supabase/migrations/`:
+   - `001_initial_schema.sql`
+   - `002_auth_and_rls_policies.sql`
+   - `003_organization_profile.sql`
+
+   **Do not run these baseline migrations against an existing or production database without first comparing its schema and migration history.** The live UnionLinkWare database currently contains additional objects that are not yet represented in this repository's migration files.
+6. In Supabase Authentication settings, configure the site URL and allowed redirect URLs for your local and deployed app. Enable email confirmation for account registration.
+7. Start locally:
    ```bash
    npm run dev
    ```
