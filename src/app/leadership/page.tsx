@@ -77,6 +77,23 @@ export default async function LeadershipPage() {
     role.charAt(0).toUpperCase() + role.slice(1);
 
   const canManage = ["owner", "admin"].includes(membership.role);
+  const { data: myReportingHistory } = await supabase
+    .from("employee_reporting_relationships")
+    .select("id, manager_user_id, department_id, active, created_at")
+    .eq("organization_id", organizationId)
+    .eq("employee_user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  const historyManagerIds = [...new Set((myReportingHistory ?? []).map((row) => row.manager_user_id))];
+  const { data: historyManagers } = historyManagerIds.length
+    ? await supabase.from("profiles").select("id, full_name, work_email").in("id", historyManagerIds)
+    : { data: [] };
+  const historyManagerMap = new Map((historyManagers ?? []).map((profile) => [profile.id, profile]));
+
+  const { data: historyDepartments } = await supabase
+    .from("organization_departments").select("id, name").eq("organization_id", organizationId);
+  const historyDepartmentMap = new Map((historyDepartments ?? []).map((department) => [department.id, department.name]));
+
 
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-8 text-white">
@@ -268,6 +285,26 @@ export default async function LeadershipPage() {
               No active members found.
             </p>
           )}
+        </section>
+
+        <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+          <h2 className="text-xl font-semibold">My Reporting Relationship History</h2>
+          <p className="mt-1 text-sm text-slate-400">Your current assignment and previous reporting relationships. Historical entries are read-only and do not grant access to former departments or managers' resources.</p>
+          {myReportingHistory?.length ? (
+            <div className="mt-5 space-y-3">
+              {myReportingHistory.map((item) => (
+                <div key={item.id} className="rounded-xl border border-slate-800 bg-slate-950 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-medium">{item.active ? "Current reporting relationship" : "Previous reporting relationship"}</p>
+                    <span className={item.active ? "rounded-full bg-emerald-500/10 px-3 py-1 text-xs text-emerald-300" : "rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-400"}>{item.active ? "Active" : "Historical · Read only"}</span>
+                  </div>
+                  <p className="mt-2 text-sm text-slate-300">Manager: {historyManagerMap.get(item.manager_user_id)?.full_name || historyManagerMap.get(item.manager_user_id)?.work_email || "Former manager"}</p>
+                  <p className="mt-1 text-sm text-slate-400">Department: {item.department_id ? historyDepartmentMap.get(item.department_id) || "Former department" : "Not assigned"}</p>
+                  <p className="mt-2 text-xs text-slate-500">Recorded {new Date(item.created_at).toLocaleDateString()}</p>
+                </div>
+              ))}
+            </div>
+          ) : <p className="mt-5 text-sm text-slate-400">No reporting relationship history is available yet.</p>}
         </section>
 
         <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
