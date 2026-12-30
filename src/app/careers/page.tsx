@@ -18,7 +18,7 @@ export default async function CareersPage() {
       <p className="text-xs font-semibold text-blue-700">{names.get(posting.organization_id) ?? "ULW organization"}</p><h2 className="mt-1 text-lg font-semibold">{posting.title}</h2>
       <p className="mt-2 text-sm text-slate-600">{posting.description ?? "Position details available from the hiring organization."}</p>
       <p className="mt-3 text-xs text-slate-500">{[posting.department, posting.location, posting.employment_type].filter(Boolean).join(" · ")}</p>
-      <p className="mt-4 text-sm">{user ? "Sign-in is ready for the candidate application workflow." : "Sign in or create a ULW account to apply."}</p>
+      <Link href={`/careers/${posting.id}`} className="mt-4 inline-block text-sm font-semibold text-blue-700">View opportunity and application requirements →</Link>
     </article>)}
     {!postings?.length && <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No published opportunities are available right now.</div>}</div>
     <p className="mt-7 text-xs text-slate-400">Resume and video submissions will use private, access-controlled storage. This page currently displays published openings only.</p>
