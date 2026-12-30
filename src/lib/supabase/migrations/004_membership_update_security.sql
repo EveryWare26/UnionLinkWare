@@ -439,6 +439,20 @@ alter table public.employee_reporting_relationships
   add column if not exists manager_name_snapshot text,
   add column if not exists department_name_snapshot text;
 
+alter table public.employee_reporting_relationships
+  add column if not exists ended_at timestamptz;
+
+update public.employee_reporting_relationships
+set ended_at = coalesce(updated_at, created_at, now())
+where active = false and ended_at is null;
+
+alter table public.employee_reporting_relationships
+  add constraint reporting_history_end_state_check
+  check (
+    (active = true and ended_at is null)
+    or (active = false and ended_at is not null)
+  );
+
 -- Backfill existing history before immutability is enabled.
 update public.employee_reporting_relationships r
 set
@@ -534,6 +548,8 @@ begin
   end if;
 
   if new.active is distinct from false
+     or old.ended_at is not null
+     or new.ended_at is null
      or new.id is distinct from old.id
      or new.organization_id is distinct from old.organization_id
      or new.employee_user_id is distinct from old.employee_user_id
@@ -641,7 +657,7 @@ begin
   end if;
 
   update public.employee_reporting_relationships
-  set active = false, updated_at = now()
+  set active = false, ended_at = now(), updated_at = now()
   where id = old_relationship.id;
 
   insert into public.employee_reporting_relationships (
