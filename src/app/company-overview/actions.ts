@@ -4,28 +4,15 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createSupabaseServerClient } from "../../lib/supabase/server";
+import { getOrganizationContext } from "../../lib/supabase/organization-context";
 
 export async function updateOrganizationProfile(formData: FormData) {
-  const supabase = await createSupabaseServerClient();
+  const { supabase, user, membership } = await getOrganizationContext();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  if (!membership) redirect("/");
 
-  if (!user) {
-    redirect("/login");
-  }
-
-  const { data: membership, error: membershipError } = await supabase
-    .from("organization_memberships")
-    .select("organization_id, role")
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
-
-  if (membershipError || !membership) {
+  if (!membership) {
     redirect("/company-overview?error=membership");
   }
 
@@ -72,13 +59,9 @@ export async function updateOrganizationProfile(formData: FormData) {
 }
 
 export async function assignDepartmentHead(formData: FormData) {
-  const supabase = await createSupabaseServerClient();
+  const { supabase, user, membership } = await getOrganizationContext();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) redirect("/");
+  if (!user) redirect("/login");
 
   const departmentId = String(formData.get("department_id") ?? "");
   const headUserId = String(formData.get("head_user_id") ?? "");
@@ -87,13 +70,7 @@ export async function assignDepartmentHead(formData: FormData) {
     redirect("/leadership?error=department-required");
   }
 
-  const { data: membership } = await supabase
-    .from("organization_memberships")
-    .select("organization_id, role")
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
+
 
   if (!membership || !["owner", "admin"].includes(membership.role)) {
     redirect("/leadership?error=not-authorized");
