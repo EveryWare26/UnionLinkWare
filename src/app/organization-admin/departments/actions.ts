@@ -25,7 +25,7 @@ function refreshDepartmentPages() {
 }
 
 async function departmentNameExists(
-  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  supabase: Awaited<ReturnType<typeof getOrganizationContext>>["supabase"],
   organizationId: string,
   name: string,
   excludeId?: string
