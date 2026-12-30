@@ -14,6 +14,7 @@ async function requireAdmin() {
 
 export async function createOnboardingProgram(formData: FormData) {
   const { supabase, user, membership } = await requireAdmin();
+  if (!membership) throw new Error("An active organization is required.");
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   if (!title) throw new Error("A program title is required.");
@@ -29,6 +30,7 @@ export async function createOnboardingProgram(formData: FormData) {
 
 export async function createOnboardingItem(formData: FormData) {
   const { supabase, membership } = await requireAdmin();
+  if (!membership) throw new Error("An active organization is required.");
   const programId = String(formData.get("program_id") ?? "");
   const title = String(formData.get("title") ?? "").trim();
   const instructions = String(formData.get("instructions") ?? "").trim();
@@ -52,6 +54,7 @@ export async function createOnboardingItem(formData: FormData) {
 
 export async function assignOnboardingProgram(formData: FormData) {
   const { supabase, user, membership } = await requireAdmin();
+  if (!membership) throw new Error("An active organization is required.");
   const programId = String(formData.get("program_id") ?? "");
   const employeeId = String(formData.get("user_id") ?? "");
   const dueValue = String(formData.get("due_at") ?? "");
