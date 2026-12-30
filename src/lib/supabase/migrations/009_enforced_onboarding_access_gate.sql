@@ -24,6 +24,31 @@ $$;
 revoke all on function public.is_org_member(uuid) from public, anon;
 grant execute on function public.is_org_member(uuid) to authenticated;
 
+-- Role-based RLS policies must honor the same onboarding restriction.
+create or replace function public.has_org_role(
+  target_org uuid,
+  allowed_roles public.membership_role[]
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.organization_memberships m
+    where m.organization_id = target_org
+      and m.user_id = (select auth.uid())
+      and m.active = true
+      and coalesce(m.onboarding_required, false) = false
+      and m.role = any(allowed_roles)
+  );
+$;
+
+revoke all on function public.has_org_role(uuid, public.membership_role[]) from public, anon;
+grant execute on function public.has_org_role(uuid, public.membership_role[]) to authenticated;
+
 drop policy if exists memberships_select_org_member on public.organization_memberships;
 create policy memberships_select_org_member
 on public.organization_memberships
