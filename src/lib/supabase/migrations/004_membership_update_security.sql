@@ -75,3 +75,43 @@ revoke update on table public.organization_memberships from authenticated;
 grant update (role, active, department)
 on table public.organization_memberships
 to authenticated;
+
+
+-- Approval decisions: prevent managers/admins from rewriting the request,
+-- moving it to another organization, changing its requester, or approving
+-- their own request. Only decision fields are writable from authenticated clients.
+drop policy if exists "approvals_admin_decide"
+on public.approval_requests;
+
+drop policy if exists "approvals_admin_decide_pending"
+on public.approval_requests;
+
+create policy "approvals_admin_decide_pending"
+on public.approval_requests
+for update
+to authenticated
+using (
+  requester_id <> (select auth.uid())
+  and status = 'pending'::public.approval_status
+  and public.has_org_role(
+    organization_id,
+    array['owner','admin','manager']::public.membership_role[]
+  )
+)
+with check (
+  requester_id <> (select auth.uid())
+  and status in (
+    'approved'::public.approval_status,
+    'denied'::public.approval_status,
+    'needs_clarification'::public.approval_status
+  )
+  and public.has_org_role(
+    organization_id,
+    array['owner','admin','manager']::public.membership_role[]
+  )
+);
+
+revoke update on table public.approval_requests from authenticated;
+grant update (status, decided_by, decision_note, decided_at)
+on table public.approval_requests
+to authenticated;
