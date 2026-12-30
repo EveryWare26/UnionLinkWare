@@ -573,6 +573,13 @@ begin
     raise exception 'Reporting history cannot be deleted';
   end if;
 
+  -- Allow nested referential actions (for example, SET NULL when a
+  -- former manager or department is deleted). Direct client updates run at
+  -- trigger depth 1 and remain subject to the immutability checks below.
+  if pg_trigger_depth() > 1 then
+    return new;
+  end if;
+
   if old.active = false then
     raise exception 'Historical reporting relationships are immutable';
   end if;
