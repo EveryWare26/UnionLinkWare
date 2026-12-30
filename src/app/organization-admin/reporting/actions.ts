@@ -3,24 +3,12 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createSupabaseServerClient } from "../../../lib/supabase/server";
+import { getOrganizationContext } from "../../../lib/supabase/organization-context";
 
 async function getAuthorizedContext() {
-  const supabase = await createSupabaseServerClient();
+  const { supabase, user, membership } = await getOrganizationContext();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) redirect("/");
-
-  const { data: membership } = await supabase
-    .from("organization_memberships")
-    .select("organization_id, role")
-    .eq("user_id", user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
+  if (!user) redirect("/login");
 
   if (!membership || !["owner", "admin"].includes(membership.role)) {
     redirect("/organization-admin?error=not-authorized");
