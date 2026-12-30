@@ -39,6 +39,7 @@ export default function HireUsPage() {
               <Link href="/careers" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500">Explore opportunities <ArrowRight size={16}/></Link>
               <Link href="/hire-us/matching" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Explore career paths <ArrowRight size={16}/></Link>
               <Link href="/hire-us/education" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Education & career support <ArrowRight size={16}/></Link>
+              <Link href="/hire-us/student-dashboard" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Student opportunity dashboard <ArrowRight size={16}/></Link>
               <a href="#employers" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">I’m an employer</a>
             </div>
           </div>
