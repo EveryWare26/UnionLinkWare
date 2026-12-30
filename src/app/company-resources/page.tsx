@@ -108,6 +108,14 @@ export default async function CompanyResourcesPage() {
               </div>
             </section>
 
+            <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="font-semibold text-slate-950">Manage company documents</h2>
+                <p className="mt-1 text-sm text-slate-600">Open the document library foundation for categories, versioning and acknowledgment workflows.</p>
+              </div>
+              <Link href="/company-resources/documents" className="inline-flex shrink-0 items-center justify-center rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Open Document Center</Link>
+            </div>
+
             <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-slate-950">Resource collections</h2>
