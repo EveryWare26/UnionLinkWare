@@ -323,6 +323,13 @@ using (
 );
 
 
+-- Add the history columns before column-level grants reference them.
+alter table public.employee_reporting_relationships
+  add column if not exists employee_name_snapshot text,
+  add column if not exists manager_name_snapshot text,
+  add column if not exists department_name_snapshot text,
+  add column if not exists ended_at timestamptz;
+
 -- Tighten column-level grants for reporting and department tables.
 -- Table-level REVOKE does not remove separately granted column privileges.
 -- Remove client REFERENCES grants on every column.
@@ -420,10 +427,8 @@ create unique index if not exists reporting_employee_active_unique
 on public.employee_reporting_relationships (organization_id, employee_user_id)
 where active = true;
 
--- Retain department references in reporting history. Departments are
--- soft-deactivated; hard deletion must not erase historical department links.
--- Deferred NO ACTION also permits an organization-wide cascade to remove both
--- reporting rows and departments in the same transaction.
+-- Retain department names in reporting history. If a department is hard-deleted,
+-- the FK clears only department_id while department_name_snapshot remains.
 alter table public.employee_reporting_relationships
 drop constraint if exists reporting_department_same_org;
 
