@@ -62,7 +62,6 @@ export async function submitCandidateApplication(formData: FormData) {
   }
 
   const { error: applicationError } = await supabase.from("candidate_applications").insert({
-    id: applicationId,
     organization_id: posting.organization_id,
     posting_id: posting.id,
     applicant_user_id: user.id,
