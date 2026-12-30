@@ -37,7 +37,7 @@ export default async function Home() {
   if (!user) redirect("/login");
   return <main className="min-h-screen">
     <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white px-5 py-6 lg:flex">
-      <div className="mb-9 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-700 text-white"><Command size={21}/></div><div><div className="font-bold tracking-tight">UnionLinkWare</div><div className="text-[10px] tracking-[.16em] text-slate-400">CONNECTED WORKSPACE</div></div></div>
+      <div className="mb-9 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-700 text-white"><Command size={21}/></div><div><div className="font-bold tracking-tight">UnionLinkWare</div><div className="text-[10px] tracking-[.16em] text-slate-400">CONNECTING COMPANIES TO COMMUNITIES</div></div></div>
       <div className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">Workspace</div>
       
 <nav className="space-y-1">
@@ -153,7 +153,7 @@ export default async function Home() {
             <div className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2"><LockKeyhole size={17} className="text-blue-700"/><h3 className="text-sm font-semibold">Security by design</h3></div><ul className="mt-4 space-y-3 text-xs text-slate-600"><li className="flex gap-2"><ShieldCheck size={15} className="shrink-0 text-emerald-600"/> Role-aware access planned for sensitive records</li><li className="flex gap-2"><FileText size={15} className="shrink-0 text-emerald-600"/> Auditable approval and change history</li><li className="flex gap-2"><CircleDollarSign size={15} className="shrink-0 text-emerald-600"/> Tokenized processor-based payment handling</li><li className="flex gap-2"><Settings2 size={15} className="shrink-0 text-emerald-600"/> Organization-configurable policies</li></ul></div>
           </section>
         </div>
-        <footer className="mt-10 border-t border-slate-200 py-6 text-xs text-slate-400">UnionLinkWare · Everyone. Everywhere. Connected. <span className="float-right">Milestone 1 · Foundation</span></footer>
+        <footer className="mt-10 border-t border-slate-200 py-6 text-xs text-slate-400">UnionLinkWare · Connecting Companies to Communities. <span className="float-right">Milestone 1 · Foundation</span></footer>
       </div>
     </section>
   </main>;
