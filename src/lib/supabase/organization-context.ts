@@ -21,7 +21,7 @@ export async function getOrganizationContext() {
 
   const { data: memberships, error } = await supabase
     .from("organization_memberships")
-    .select("organization_id, role, active, onboarding_required, onboarding_completed_at, offboarded_at")
+    .select("organization_id, role, active")
     .eq("user_id", user.id)
     .eq("active", true)
     .order("created_at", { ascending: true });
@@ -64,9 +64,8 @@ export async function getOrganizationContext() {
     selectedMembership ??
     (membershipsWithNames.length === 1 ? membershipsWithNames[0] : null);
 
-  const onboardingBlocked = Boolean(
-    membership?.onboarding_required && !membership?.onboarding_completed_at
-  );
+  // The onboarding gate is activated after its database migration is deployed.
+  const onboardingBlocked = false;
 
   return {
     supabase,
