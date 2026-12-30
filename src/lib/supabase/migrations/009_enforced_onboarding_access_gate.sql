@@ -428,3 +428,46 @@ create trigger onboarding_completion_gate_sync
 after insert or update or delete on public.onboarding_item_completions
 for each row execute function public.sync_onboarding_completion_gate();
 
+
+-- Keep the membership-update helper aligned with the onboarding access gate.
+-- This closes the direct-helper path that would otherwise allow a restricted
+-- active admin/owner to update another membership while onboarding is incomplete.
+create or replace function public.can_manage_membership(
+  target_org uuid,
+  target_user uuid,
+  target_role public.membership_role
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.organization_memberships actor
+    where actor.organization_id = target_org
+      and actor.user_id = (select auth.uid())
+      and actor.active = true
+      and coalesce(actor.onboarding_required, false) = false
+      and target_user <> (select auth.uid())
+      and target_role <> 'owner'::public.membership_role
+      and (
+        actor.role = 'owner'::public.membership_role
+        or (
+          actor.role = 'admin'::public.membership_role
+          and target_role not in (
+            'owner'::public.membership_role,
+            'admin'::public.membership_role
+          )
+        )
+      )
+  );
+$$;
+
+revoke all on function public.can_manage_membership(
+  uuid, uuid, public.membership_role
+) from public, anon;
+grant execute on function public.can_manage_membership(
+  uuid, uuid, public.membership_role
+) to authenticated;
