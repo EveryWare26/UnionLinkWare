@@ -153,9 +153,15 @@ begin
       released_by = null,
       release_reason = null,
       updated_at = now()
-  where organization_id = p_organization_id
-    and membership_id = p_membership_id
-    and status = 'released'
+  where id = (
+    select id
+    from public.organization_license_assignments
+    where organization_id = p_organization_id
+      and membership_id = p_membership_id
+      and status = 'released'
+    order by released_at desc nulls last, created_at desc
+    limit 1
+  )
   returning id into v_assignment_id;
 
   if v_assignment_id is null then
