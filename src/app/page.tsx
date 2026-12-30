@@ -87,7 +87,7 @@ export default async function Home() {
               <option value="" disabled>Choose organization</option>
               {memberships.map((item) => (
                 <option key={item.organization_id} value={item.organization_id}>
-                  {item.organization_id}
+                  {item.organization_name}
                 </option>
               ))}
             </select>
