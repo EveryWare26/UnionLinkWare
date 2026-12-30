@@ -14,6 +14,13 @@ revoke truncate, trigger, references
 on all tables in schema public
 from public, anon, authenticated;
 
+-- Prevent the same unnecessary privileges from being assigned to future
+-- tables created by Supabase's public-schema table creator.
+alter default privileges for role supabase_admin
+in schema public
+revoke truncate, trigger, references on tables
+from anon, authenticated;
+
 -- Remove any column-level REFERENCES grants that may exist independently
 -- of table-level grants.
 revoke references (
