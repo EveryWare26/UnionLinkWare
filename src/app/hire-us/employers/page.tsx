@@ -1,0 +1,19 @@
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Building2, ClipboardCheck, FileCheck2, LockKeyhole, MapPin, ShieldCheck, Users } from "lucide-react";
+
+const requirements = [
+  ["Organization verification", "Confirm the legal business identity, authorized representative and business contact details."],
+  ["Opportunity transparency", "Provide job duties, pay range, schedule, worksite, qualifications and training details."],
+  ["Youth-safe workplace", "Identify supervisors, safety procedures, age restrictions and any required permits or guardian consent."],
+  ["Fair hiring practices", "Use consistent criteria, accessible applications and documented, job-related decisions."]
+];
+
+export default function HireUsEmployerPage() {
+  return <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-900 md:px-10"><div className="mx-auto max-w-4xl">
+    <Link href="/hire-us" className="inline-flex items-center gap-2 text-sm font-medium text-blue-700"><ArrowLeft size={16}/> Hire US</Link>
+    <div className="mt-8 rounded-3xl bg-slate-950 p-7 text-white md:p-9"><div className="text-xs font-semibold uppercase tracking-widest text-blue-300">Hire US · Employer pathway</div><h1 className="mt-3 text-3xl font-semibold">Build your team. Build your community.</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Connect with local talent, create meaningful first-job opportunities and help young people build skills that strengthen your workforce.</p><Link href="/careers" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white">View published opportunities <ArrowRight size={16}/></Link></div>
+    <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-6"><h2 className="text-lg font-semibold">Employer onboarding standards</h2><p className="mt-2 text-sm leading-6 text-slate-600">Hire US is designed for responsible employers who are ready to offer clear opportunities and support new workers.</p><div className="mt-5 space-y-4">{requirements.map(([title,detail],i)=><div key={title} className="flex gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700">{[Building2,FileCheck2,ShieldCheck,ClipboardCheck][i] && (()=>{const I=[Building2,FileCheck2,ShieldCheck,ClipboardCheck][i];return <I size={17}/>})()}</span><div><h3 className="text-sm font-semibold">{title}</h3><p className="mt-1 text-sm leading-5 text-slate-600">{detail}</p></div></div>)}</div></section>
+    <section className="mt-6 grid gap-4 sm:grid-cols-2"><div className="rounded-2xl border border-slate-200 bg-white p-5"><Users className="text-blue-700"/><h3 className="mt-3 font-semibold">Local talent pipeline</h3><p className="mt-2 text-sm leading-5 text-slate-600">Work with schools and community partners to connect with emerging talent and support career exploration.</p></div><div className="rounded-2xl border border-slate-200 bg-white p-5"><MapPin className="text-blue-700"/><h3 className="mt-3 font-semibold">Neighborhood opportunity</h3><p className="mt-2 text-sm leading-5 text-slate-600">Promote accessible local jobs, paid training and clear paths to advancement.</p></div></section>
+    <section className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5"><div className="flex items-center gap-2 font-semibold text-amber-950"><LockKeyhole size={18}/> Employer registration is not enabled yet</div><p className="mt-2 text-sm leading-6 text-amber-900/80">Business verification, opportunity publishing, applicant messaging and hiring decisions are not active on this page. They require verified organization accounts, scoped permissions, audit records and youth-protection checks before launch.</p></section>
+  </div></main>;
+}
