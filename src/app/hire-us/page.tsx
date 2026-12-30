@@ -38,6 +38,7 @@ export default function HireUsPage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/careers" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500">Explore opportunities <ArrowRight size={16}/></Link>
               <Link href="/hire-us/matching" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Explore career paths <ArrowRight size={16}/></Link>
+              <Link href="/hire-us/education" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Education & career support <ArrowRight size={16}/></Link>
               <a href="#employers" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">I’m an employer</a>
             </div>
           </div>
@@ -70,6 +71,12 @@ export default function HireUsPage() {
         </section>
 
         <section className="mt-8 grid gap-4 md:grid-cols-2">
+          <Link href="/hire-us/education" className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-200 hover:shadow-sm">
+            <GraduationCap size={23} className="text-blue-700"/>
+            <h2 className="mt-3 text-lg font-semibold">For students & parents</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Explore employers with education benefits, career-development tools, training and future college options.</p>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">Open Education & Career Center <ArrowRight size={15}/></span>
+          </Link>
           <Link href="/hire-us/talent" className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-200 hover:shadow-sm">
             <GraduationCap size={23} className="text-blue-700"/>
             <h2 className="mt-3 text-lg font-semibold">I’m looking for an opportunity</h2>
