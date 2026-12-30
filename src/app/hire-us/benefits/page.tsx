@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BadgeCheck, BookOpen, BriefcaseBusiness, GraduationCap, Hammer, Laptop, ShieldCheck, Wrench } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, BookOpen, BriefcaseBusiness, GraduationCap, Hammer, Laptop, ShieldCheck, Wrench, type LucideIcon } from "lucide-react";
 
-const benefitTypes = [
-  ["Paid apprenticeships", "Earn wages while receiving supervised, structured training in a trade or occupation.", Hammer],
-  ["Certification & license support", "Employer-paid or employer-sponsored preparation, exam fees, licenses and credentials.", BadgeCheck],
-  ["Job-related training", "Structured onboarding, technical instruction, continuing education and skill development.", BookOpen],
-  ["Education assistance", "Tuition or education assistance when an employer independently offers it under its own plan.", GraduationCap]
+const benefitTypes: { title: string; detail: string; icon: LucideIcon }[] = [
+  { title: "Paid apprenticeships", detail: "Earn wages while receiving supervised, structured training in a trade or occupation.", icon: Hammer },
+  { title: "Certification & license support", detail: "Employer-paid or employer-sponsored preparation, exam fees, licenses and credentials.", icon: BadgeCheck },
+  { title: "Job-related training", detail: "Structured onboarding, technical instruction, continuing education and skill development.", icon: BookOpen },
+  { title: "Education assistance", detail: "Education assistance when an employer independently offers it under its own plan.", icon: GraduationCap }
 ];
 
 const fields = [
@@ -36,7 +36,7 @@ export default function HireUSBenefitsDirectoryPage() {
 
     <section className="mt-8">
       <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Explore benefit categories</p><h2 className="mt-2 text-2xl font-semibold">Different employers invest in different ways.</h2><p className="mt-2 text-sm leading-6 text-slate-600">Compare the type of support an employer advertises, then review the details for the specific job you are considering.</p></div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">{benefitTypes.map(([title,detail,Icon])=><article key={title as string} className="rounded-2xl border border-slate-200 bg-white p-5"><Icon className="text-blue-700" size={22}/><h3 className="mt-3 font-semibold">{title as string}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{detail as string}</p></article>)}</div>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">{benefitTypes.map(({title,detail,icon:Icon})=><article key={title} className="rounded-2xl border border-slate-200 bg-white p-5"><Icon className="text-blue-700" size={22}/><h3 className="mt-3 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{detail}</p></article>)}</div>
     </section>
 
     <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
