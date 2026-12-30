@@ -54,53 +54,36 @@ export default async function CompanyOverview({
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const params = await searchParams;
-  const supabase = await createSupabaseServerClient();
-
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
+  const { supabase, user, membership } = await getOrganizationContext();
 
   let organization: any = null;
   let ownerName = "";
   let loadError = "";
 
-  if (user) {
-    const { data: membership, error: membershipError } =
-      await supabase
-        .from("organization_memberships")
-        .select("organization_id, role")
-        .eq("user_id", user.id)
-        .eq("active", true)
-        .limit(1)
-        .maybeSingle();
+  if (user && membership) {
+    const { data, error } = await supabase
+      .from("organizations")
+      .select("*")
+      .eq("id", membership.organization_id)
+      .maybeSingle();
 
-    if (membershipError) {
-      loadError = "Unable to verify organization membership.";
-    } else if (membership) {
-      const { data, error } = await supabase
-        .from("organizations")
-        .select("*")
-        .eq("id", membership.organization_id)
-        .maybeSingle();
-
-      if (error) {
-        loadError = "Unable to load company information.";
-      } else {
-        organization = data;
-      }
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      ownerName = profile?.full_name || "";
+    if (error) {
+      loadError = "Unable to load company information.";
     } else {
-      loadError = "No active organization membership was found.";
+      organization = data;
     }
-  } else {
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    ownerName = profile?.full_name || "";
+  } else if (!user) {
     loadError = "Please sign in to view your organization.";
+  } else {
+    loadError = "Choose an organization from your workspace dashboard.";
   }
 
   const address = organization
