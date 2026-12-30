@@ -432,6 +432,73 @@ references public.organization_departments (id, organization_id)
 on delete no action
 deferrable initially deferred;
 
+-- Persist names in each relationship so history remains readable even
+-- after a manager, employee, or department is no longer active.
+alter table public.employee_reporting_relationships
+  add column if not exists employee_name_snapshot text,
+  add column if not exists manager_name_snapshot text,
+  add column if not exists department_name_snapshot text;
+
+-- Backfill existing history before immutability is enabled.
+update public.employee_reporting_relationships r
+set
+  employee_name_snapshot = coalesce(r.employee_name_snapshot, employee.full_name),
+  manager_name_snapshot = coalesce(r.manager_name_snapshot, manager.full_name),
+  department_name_snapshot = coalesce(r.department_name_snapshot, department.name)
+from public.profiles employee
+join public.profiles manager on true
+left join public.organization_departments department
+  on department.id = r.department_id
+ and department.organization_id = r.organization_id
+where employee.id = r.employee_user_id
+  and manager.id = r.manager_user_id;
+
+-- Populate snapshots for every newly created relationship from authoritative
+-- organization records; clients cannot supply or rewrite these values.
+create or replace function public.set_reporting_history_snapshots()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $
+begin
+  select p.full_name into new.employee_name_snapshot
+  from public.profiles p
+  where p.id = new.employee_user_id;
+
+  select p.full_name into new.manager_name_snapshot
+  from public.profiles p
+  where p.id = new.manager_user_id;
+
+  if new.department_id is not null then
+    select d.name into new.department_name_snapshot
+    from public.organization_departments d
+    where d.id = new.department_id
+      and d.organization_id = new.organization_id;
+  else
+    new.department_name_snapshot := null;
+  end if;
+
+  if new.employee_name_snapshot is null or new.manager_name_snapshot is null then
+    raise exception 'Employee and manager names must be available to create reporting history';
+  end if;
+
+  return new;
+end;
+$;
+
+revoke all on function public.set_reporting_history_snapshots()
+from public, anon, authenticated;
+
+drop trigger if exists reporting_history_snapshot_insert
+on public.employee_reporting_relationships;
+
+create trigger reporting_history_snapshot_insert
+before insert
+on public.employee_reporting_relationships
+for each row
+execute function public.set_reporting_history_snapshots();
+
 -- Enforce append-only reporting history at the database layer.
 -- The only permitted update is archiving an active row without changing its
 -- identity, employee, manager, department, organization, creator, or creation time.
