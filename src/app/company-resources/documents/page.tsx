@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowLeft, Archive, BookOpen, CheckCircle2, Clock3, FileCheck2,
+  ArrowLeft, Archive, CheckCircle2, Clock3, FileCheck2,
   FileText, FolderOpen, LockKeyhole, ShieldCheck, Upload, Users
 } from "lucide-react";
 import { getOrganizationContext } from "@/lib/supabase/organization-context";
