@@ -97,7 +97,7 @@ export default async function CompanyOverview({
       ].filter(Boolean).join(", ")
     : "";
 
-  const canEdit = user !== null;
+  const canEdit = Boolean(user && membership && ["owner", "admin"].includes(membership.role));
 
   return (
     <main className="min-h-screen bg-slate-50">
