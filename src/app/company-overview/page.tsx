@@ -13,7 +13,7 @@ import {
   Layers3,
   Save
 } from "lucide-react";
-import { createSupabaseServerClient } from "../../lib/supabase/server";
+import { getOrganizationContext } from "../../lib/supabase/organization-context";
 import { updateOrganizationProfile } from "./actions";
 
 const sections = [
