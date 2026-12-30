@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getOrganizationContext } from "../../../../lib/supabase/organization-context";
+import { getOrganizationContext } from "../../../lib/supabase/organization-context";
 import { saveCandidateProfile } from "./actions";
 
 export default async function CandidateProfilePage() {
