@@ -248,7 +248,24 @@ begin
     else null
   end
   where a.organization_id = target_org_id
-    and a.user_id = target_user_id;
+    and a.user_id = target_user_id
+    and a.completed_at is distinct from case
+      when not exists (
+        select 1
+        from public.onboarding_items i
+        where i.program_id = a.program_id
+          and i.organization_id = a.organization_id
+          and i.required = true
+          and not exists (
+            select 1
+            from public.onboarding_item_completions c
+            where c.assignment_id = a.id
+              and c.item_id = i.id
+              and (i.requires_verification = false or c.verified_at is not null)
+          )
+      ) then coalesce(a.completed_at, now())
+      else null
+    end;
 
   update public.organization_memberships m
   set onboarding_required = case
