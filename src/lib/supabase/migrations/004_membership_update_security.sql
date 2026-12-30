@@ -100,6 +100,7 @@ using (
 )
 with check (
   requester_id <> (select auth.uid())
+  and decided_by = (select auth.uid())
   and status in (
     'approved'::public.approval_status,
     'denied'::public.approval_status,
