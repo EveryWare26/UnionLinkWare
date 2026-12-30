@@ -412,3 +412,110 @@ grant update (
 )
 on table public.organization_departments
 to authenticated;
+
+
+-- Preserve reporting history while allowing one live assignment per employee.
+drop index if exists public.reporting_employee_unique;
+create unique index if not exists reporting_employee_active_unique
+on public.employee_reporting_relationships (organization_id, employee_user_id)
+where active = true;
+
+-- Employees see their own history; managers see active direct reports;
+-- owners/admins retain organization-wide visibility.
+drop policy if exists "reporting_select_members"
+on public.employee_reporting_relationships;
+create policy "reporting_select_scoped"
+on public.employee_reporting_relationships
+for select to authenticated
+using (
+  employee_user_id = (select auth.uid())
+  or (active = true and manager_user_id = (select auth.uid()))
+  or public.has_org_role(
+    organization_id,
+    array['owner','admin']::public.membership_role[]
+  )
+);
+
+-- Atomic reassignment: archive the prior row and insert a new active row.
+create or replace function public.replace_reporting_relationship(
+  target_relationship_id uuid,
+  new_manager_user_id uuid,
+  new_department_id uuid default null
+)
+returns uuid
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  old_relationship public.employee_reporting_relationships%rowtype;
+  new_relationship_id uuid;
+begin
+  if (select auth.uid()) is null then
+    raise exception 'Authentication required';
+  end if;
+
+  select * into old_relationship
+  from public.employee_reporting_relationships
+  where id = target_relationship_id and active = true
+  for update;
+
+  if not found then
+    raise exception 'Active reporting relationship not found';
+  end if;
+
+  if not public.has_org_role(
+    old_relationship.organization_id,
+    array['owner','admin']::public.membership_role[]
+  ) then
+    raise exception 'Not authorized to change reporting relationships';
+  end if;
+
+  if new_manager_user_id is null
+     or new_manager_user_id = old_relationship.employee_user_id then
+    raise exception 'Choose a different active manager';
+  end if;
+
+  if not exists (
+    select 1 from public.organization_memberships m
+    where m.organization_id = old_relationship.organization_id
+      and m.user_id = old_relationship.employee_user_id and m.active = true
+  ) or not exists (
+    select 1 from public.organization_memberships m
+    where m.organization_id = old_relationship.organization_id
+      and m.user_id = new_manager_user_id and m.active = true
+  ) then
+    raise exception 'Employee and manager must be active members of this organization';
+  end if;
+
+  if new_department_id is not null and not exists (
+    select 1 from public.organization_departments d
+    where d.id = new_department_id
+      and d.organization_id = old_relationship.organization_id
+      and d.active = true
+  ) then
+    raise exception 'Department must be active in this organization';
+  end if;
+
+  update public.employee_reporting_relationships
+  set active = false, updated_at = now()
+  where id = old_relationship.id;
+
+  insert into public.employee_reporting_relationships (
+    organization_id, employee_user_id, manager_user_id,
+    department_id, active, created_by
+  )
+  values (
+    old_relationship.organization_id, old_relationship.employee_user_id,
+    new_manager_user_id, new_department_id, true, (select auth.uid())
+  )
+  returning id into new_relationship_id;
+
+  return new_relationship_id;
+end;
+$$;
+
+revoke all on function public.replace_reporting_relationship(uuid, uuid, uuid)
+from public, anon;
+grant execute on function public.replace_reporting_relationship(uuid, uuid, uuid)
+to authenticated;
