@@ -18,9 +18,10 @@ type Item = {
   instructions: string | null;
   item_type: string;
   required: boolean;
+  requires_verification: boolean;
   position: number;
 };
-type Completion = { assignment_id: string; item_id: string };
+type Completion = { assignment_id: string; item_id: string; verified_at: string | null };
 
 export default async function OnboardingPage() {
   const { supabase, user, membership } = await getOrganizationContext();
@@ -47,19 +48,23 @@ export default async function OnboardingPage() {
       ? supabase.from("onboarding_programs").select("id, title, description").in("id", programIds)
       : Promise.resolve({ data: [] }),
     programIds.length
-      ? supabase.from("onboarding_items").select("id, program_id, title, instructions, item_type, required, position").in("program_id", programIds).order("position", { ascending: true })
+      ? supabase.from("onboarding_items").select("id, program_id, title, instructions, item_type, required, requires_verification, position").in("program_id", programIds).order("position", { ascending: true })
       : Promise.resolve({ data: [] }),
     assignmentIds.length
-      ? supabase.from("onboarding_item_completions").select("assignment_id, item_id").in("assignment_id", assignmentIds).eq("completed_by", user.id)
+      ? supabase.from("onboarding_item_completions").select("assignment_id, item_id, verified_at").in("assignment_id", assignmentIds).eq("completed_by", user.id)
       : Promise.resolve({ data: [], error: null }),
   ]);
 
   const programRows = (programs ?? []) as Program[];
   const itemRows = (items ?? []) as Item[];
   const completionRows = (completions ?? []) as Completion[];
-  const completedKeys = new Set(completionRows.map((completion) => completion.assignment_id + ":" + completion.item_id));
+  const completionByKey = new Map(completionRows.map((completion) => [completion.assignment_id + ":" + completion.item_id, completion]));
+  const isComplete = (assignmentId: string, item: Item) => {
+    const completion = completionByKey.get(assignmentId + ":" + item.id);
+    return Boolean(completion && (!item.requires_verification || completion.verified_at));
+  };
   const requiredTotal = rows.reduce((total, assignment) => total + itemRows.filter((item) => item.program_id === assignment.program_id && item.required).length, 0);
-  const requiredDone = rows.reduce((total, assignment) => total + itemRows.filter((item) => item.program_id === assignment.program_id && item.required && completedKeys.has(assignment.id + ":" + item.id)).length, 0);
+  const requiredDone = rows.reduce((total, assignment) => total + itemRows.filter((item) => item.program_id === assignment.program_id && item.required && isComplete(assignment.id, item)).length, 0);
   const percent = requiredTotal ? Math.round(requiredDone / requiredTotal * 100) : 0;
 
   return (
@@ -93,12 +98,14 @@ export default async function OnboardingPage() {
                 {assignment.due_at && <p className="mt-3 text-xs text-slate-500">Due {new Date(assignment.due_at).toLocaleDateString()}</p>}
                 <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
                   {programItems.map((item) => {
-                    const done = completedKeys.has(assignment.id + ":" + item.id);
+                    const completion = completionByKey.get(assignment.id + ":" + item.id);
+                    const done = isComplete(assignment.id, item);
+                    const awaitingVerification = Boolean(completion && item.requires_verification && !completion.verified_at);
                     return <div key={item.id} className="rounded-xl border border-slate-100 p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">{item.title}</h3><span className="text-xs text-slate-500">{item.required ? "Required" : "Optional"} · {item.item_type.replaceAll("_", " ")}</span></div>
+                      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">{item.title}</h3><span className="text-xs text-slate-500">{item.required ? "Required" : "Optional"} · {item.item_type.replaceAll("_", " ")}{item.requires_verification ? " · Manager verification" : ""}</span></div>
                       {item.instructions && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{item.instructions}</p>}
                       {item.item_type === "document" || item.item_type === "presentation" || item.item_type === "training_video" ? <p className="mt-2 text-xs text-slate-400">Training media is not attached yet. Contact your administrator if this item requires a file or video.</p> : null}
-                      {done ? <p className="mt-3 text-sm font-semibold text-emerald-700">✓ Completion recorded</p> : <form action={completeOnboardingItem} className="mt-3"><input type="hidden" name="assignment_id" value={assignment.id}/><input type="hidden" name="item_id" value={item.id}/><button className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Mark complete</button></form>}
+                      {done ? <p className="mt-3 text-sm font-semibold text-emerald-700">✓ {item.requires_verification ? "Verified by your manager" : "Completion recorded"}</p> : awaitingVerification ? <p className="mt-3 text-sm font-semibold text-amber-700">Submitted · awaiting manager verification</p> : <form action={completeOnboardingItem} className="mt-3"><input type="hidden" name="assignment_id" value={assignment.id}/><input type="hidden" name="item_id" value={item.id}/><button className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Submit completion</button></form>}
                     </div>;
                   })}
                   {!programItems.length && <p className="text-sm text-slate-500">No requirements have been added to this program yet. Contact your administrator.</p>}
