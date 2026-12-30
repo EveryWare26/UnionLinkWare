@@ -88,7 +88,7 @@ export default async function OnboardingPage() {
             const program = programRows.find((row) => row.id === assignment.program_id);
             const programItems = itemRows.filter((item) => item.program_id === assignment.program_id);
             const requiredItems = programItems.filter((item) => item.required);
-            const allRequiredDone = requiredItems.every((item) => completedKeys.has(assignment.id + ":" + item.id));
+            const allRequiredDone = requiredItems.every((item) => isComplete(assignment.id, item));
             return (
               <section key={assignment.id} className="rounded-2xl border border-slate-200 bg-white p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
