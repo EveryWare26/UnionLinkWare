@@ -37,6 +37,7 @@ export default function HireUsPage() {
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300">A bridge between local employers and the next generation of talent. Hire US helps graduating young adults discover paid work, apprenticeships, internships and career paths that do not require a four-year college degree.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/careers" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500">Explore opportunities <ArrowRight size={16}/></Link>
+              <Link href="/hire-us/matching" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Explore career paths <ArrowRight size={16}/></Link>
               <a href="#employers" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">I’m an employer</a>
             </div>
           </div>
