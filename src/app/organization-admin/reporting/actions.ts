@@ -201,6 +201,7 @@ export async function setReportingRelationshipStatus(formData: FormData) {
     .from("employee_reporting_relationships")
     .update({
       active: false,
+      ended_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     })
     .eq("id", relationshipId)
