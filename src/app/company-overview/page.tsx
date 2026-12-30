@@ -51,9 +51,10 @@ function showValue(value: string | null | undefined) {
 export default async function CompanyOverview({
   searchParams
 }: {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; edit?: string }>;
 }) {
   const params = await searchParams;
+  const isEditing = params.edit === "1";
   const { supabase, user, membership } = await getOrganizationContext();
 
   let organization: any = null;
@@ -168,6 +169,7 @@ export default async function CompanyOverview({
                 Your organization name and details belong to your company.
               </p>
 
+              {isEditing && canEdit ? (
               <form action={updateOrganizationProfile} className="mt-6 space-y-5">
 
                 <div className="border-b border-slate-100 pb-3">
@@ -256,27 +258,41 @@ export default async function CompanyOverview({
                 </button>
 
               </form>
+              ) : null}
             </section>
 
             <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-slate-950">
-                Company Information Preview
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-950">Company Information</h2>
+                  <p className="mt-1 text-sm text-slate-500">Saved information for the currently selected organization.</p>
+                </div>
+                {canEdit && !isEditing && (
+                  <Link href="/company-overview?edit=1" className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
+                    <Settings2 size={16} /> Edit Company Information
+                  </Link>
+                )}
+                {canEdit && isEditing && (
+                  <Link href="/company-overview" className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel editing</Link>
+                )}
+              </div>
 
-              <h3 className="mt-4 text-xl font-semibold">
-                {showValue(organization.name)}
-              </h3>
+              <h3 className="mt-4 text-xl font-semibold">{showValue(organization.name)}</h3>
+              <p className="mt-1 text-sm text-slate-500">{showValue(organization.legal_name)}</p>
 
               <p className="mt-2 text-sm text-slate-600">
                 {showValue(organization.description)}
               </p>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2 text-sm">
-                <p><strong>Owner:</strong> {showValue(ownerName)}</p>
+                <p><strong>Primary contact:</strong> {showValue(ownerName)}</p>
+                <p><strong>Legal business name:</strong> {showValue(organization.legal_name)}</p>
                 <p><strong>Business type:</strong> {showValue(organization.business_type)}</p>
                 <p><strong>Email:</strong> {showValue(organization.email)}</p>
                 <p><strong>Phone:</strong> {showValue(organization.phone)}</p>
                 <p><strong>Website:</strong> {showValue(organization.website)}</p>
+                <p><strong>Business type:</strong> {showValue(organization.business_type)}</p>
+                <p><strong>Country:</strong> {showValue(organization.country)}</p>
                 <p><strong>Address:</strong> {showValue(address)}</p>
               </div>
 
@@ -286,6 +302,9 @@ export default async function CompanyOverview({
                   {showValue(organization.mission)}
                 </p>
               </div>
+              {isEditing && !canEdit && (
+                <p className="mt-4 text-sm text-amber-700">Only organization owners and administrators can edit company information.</p>
+              )}
             </section>
           </>
         ) : null}
