@@ -75,10 +75,6 @@ console.log("AUTH SESSION:", !!sessionData.session);
     .limit(1)
     .maybeSingle();
 
-  console.log("ADMIN USER:", user.id);
-  console.log("ADMIN MEMBERSHIP:", actor);
-  console.log("MEMBERSHIP ERROR:", membershipError);
-
   if (!actor || !["owner", "admin"].includes(actor.role)) {
     redirect("/leadership");
   }
