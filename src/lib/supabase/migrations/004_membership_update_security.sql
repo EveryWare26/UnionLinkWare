@@ -631,7 +631,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if old.active = true and new.active = false then
     update public.employee_reporting_relationships
@@ -654,7 +654,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.handle_membership_reporting_offboarding()
 from public, anon, authenticated;
