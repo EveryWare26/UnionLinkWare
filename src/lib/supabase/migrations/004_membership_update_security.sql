@@ -23,6 +23,7 @@ as $$
       and actor.user_id = (select auth.uid())
       and actor.active = true
       and target_user <> (select auth.uid())
+      and target_role <> 'owner'::public.membership_role
       and (
         actor.role = 'owner'::public.membership_role
         or (
