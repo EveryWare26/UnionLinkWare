@@ -15,6 +15,13 @@ export default async function SubscriptionPage() {
   if (subscriptionError) throw new Error(subscriptionError.message);
   if (assignmentsError) throw new Error(assignmentsError.message);
 
+  const assignmentUserIds = [...new Set((assignments ?? []).map((item) => item.user_id))];
+  const { data: profiles, error: profilesError } = assignmentUserIds.length
+    ? await supabase.from("profiles").select("id,full_name,work_email,job_title").in("id", assignmentUserIds)
+    : { data: [], error: null };
+  if (profilesError) throw new Error(profilesError.message);
+  const profileMap = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+
   const active = (assignments ?? []).filter((item) => item.status === "assigned").length;
   const purchased = subscription ? subscription.included_seats + subscription.additional_seats : 0;
   const plan = Array.isArray(subscription?.subscription_plans) ? subscription.subscription_plans[0] : subscription?.subscription_plans;
@@ -51,7 +58,10 @@ export default async function SubscriptionPage() {
               <h2 className="text-lg font-semibold">License assignment history</h2>
               <p className="mt-1 text-sm text-slate-400">Released assignments remain visible for audit history.</p>
               <div className="mt-4 space-y-3">
-                {(assignments ?? []).length ? assignments!.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 p-4"><div><p className="text-sm font-medium">Member {item.user_id.slice(0, 8)}</p><p className="mt-1 text-xs text-slate-500">Assigned {new Date(item.assigned_at).toLocaleDateString()}{item.released_at ? " · Released " + new Date(item.released_at).toLocaleDateString() : ""}</p></div><span className={item.status === "assigned" ? "text-sm text-emerald-300" : "text-sm text-slate-400"}>{item.status}</span></div>) : <p className="text-sm text-slate-400">No license assignments have been recorded.</p>}
+                {(assignments ?? []).length ? assignments!.map((item) => {
+                  const profile = profileMap.get(item.user_id);
+                  return <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 p-4"><div><p className="text-sm font-medium">{profile?.full_name || profile?.work_email || "Member record"}</p><p className="mt-1 text-xs text-slate-400">{profile?.work_email || "No work email provided"}{profile?.job_title ? " · " + profile.job_title : ""}</p><p className="mt-1 text-xs text-slate-500">Assigned {new Date(item.assigned_at).toLocaleDateString()}{item.released_at ? " · Released " + new Date(item.released_at).toLocaleDateString() : ""}</p></div><span className={item.status === "assigned" ? "text-sm text-emerald-300" : "text-sm text-slate-400"}>{item.status}</span></div>;
+                }) : <p className="text-sm text-slate-400">No license assignments have been recorded.</p>}
               </div>
             </section>
           </>
