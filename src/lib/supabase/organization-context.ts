@@ -21,7 +21,7 @@ export async function getOrganizationContext() {
 
   const { data: memberships, error } = await supabase
     .from("organization_memberships")
-    .select("organization_id, role, active")
+    .select("organization_id, role, active, onboarding_required, onboarding_completed_at, offboarded_at")
     .eq("user_id", user.id)
     .eq("active", true)
     .order("created_at", { ascending: true });
@@ -64,11 +64,16 @@ export async function getOrganizationContext() {
     selectedMembership ??
     (membershipsWithNames.length === 1 ? membershipsWithNames[0] : null);
 
+  const onboardingBlocked = Boolean(
+    membership?.onboarding_required && !membership?.onboarding_completed_at
+  );
+
   return {
     supabase,
     user,
     memberships: membershipsWithNames,
     membership,
     requiresSelection: membershipsWithNames.length > 1 && !membership,
+    onboardingBlocked,
   };
 }
