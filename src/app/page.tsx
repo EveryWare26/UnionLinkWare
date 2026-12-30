@@ -9,19 +9,23 @@ import {
 } from "lucide-react";
 
 const nav = [
-  ["Dashboard", LayoutDashboard], ["Company Overview", Building2],
-  ["Employee Directory", Users], ["Approval Center", CheckCircle2],
-  ["Financial Security", LockKeyhole], ["Reservations & Meetings", CalendarDays],
-  ["Career Pathways", Workflow], ["User Guide & Tutorials", LifeBuoy]
+  { label: "Dashboard", icon: LayoutDashboard, href: "/" },
+  { label: "Company Overview", icon: Building2, href: "/company-overview" },
+  { label: "Employee Directory", icon: Users, href: "/organization-admin/members" },
+  { label: "Approval Center", icon: CheckCircle2, href: null },
+  { label: "Financial Security", icon: LockKeyhole, href: "/organization-admin/cards" },
+  { label: "Reservations & Meetings", icon: CalendarDays, href: null },
+  { label: "Career Pathways", icon: Workflow, href: "/careers" },
+  { label: "User Guide & Tutorials", icon: LifeBuoy, href: "/user-guide" }
 ] as const;
 
 const modules = [
-  {title:"Company Overview",desc:"Organization profile, structure, locations, policies and platform specifications.",icon:Building2,tag:"Organization"},
-  {title:"Employee Directory",desc:"People, roles, work contact details and permission-aware profiles.",icon:Users,tag:"People"},
-  {title:"Approval Center",desc:"Review requests, delegated authority and auditable decisions.",icon:CheckCircle2,tag:"Governance"},
-  {title:"Financial Security",desc:"Transaction oversight, receipts, expenses and payment controls.",icon:ShieldCheck,tag:"Finance"},
-  {title:"Reservations & Meetings",desc:"Coordinate schedules, travel plans, attendees and updates.",icon:CalendarDays,tag:"Operations"},
-  {title:"ULW Career Pathways",desc:"Connect students, schools and employers with career opportunities.",icon:Workflow,tag:"Community"}
+  {title:"Company Overview",desc:"Organization profile, structure, locations, policies and platform specifications.",icon:Building2,tag:"Organization",href:"/company-overview"},
+  {title:"Employee Directory",desc:"People, roles, work contact details and permission-aware profiles.",icon:Users,tag:"People",href:"/organization-admin/members"},
+  {title:"Approval Center",desc:"Review requests, delegated authority and auditable decisions.",icon:CheckCircle2,tag:"Governance",href:null},
+  {title:"Financial Security",desc:"Transaction oversight, receipts, expenses and payment controls.",icon:ShieldCheck,tag:"Finance",href:"/organization-admin/cards"},
+  {title:"Reservations & Meetings",desc:"Coordinate schedules, travel plans, attendees and updates.",icon:CalendarDays,tag:"Operations",href:null},
+  {title:"ULW Career Pathways",desc:"Connect students, schools and employers with career opportunities.",icon:Workflow,tag:"Community",href:"/careers"}
 ];
 
 function Metric({label,value,note,icon:Icon}:{label:string;value:string;note:string;icon:any}) {
@@ -41,29 +45,13 @@ export default async function Home() {
       <div className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">Workspace</div>
       
 <nav className="space-y-1">
-  {nav.map(([name, Icon], i) => (
-    <a
-      key={name}
-      href={
-        i === 0
-          ? "/"
-          : name === "Company Overview"
-            ? "/company-overview"
-            : `#${name.toLowerCase().replaceAll(" ", "-")}`
-      }
-      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${
-        i === 0
-          ? "bg-blue-50 font-semibold text-blue-700"
-          : "text-slate-600 hover:bg-slate-50"
-      }`}
-    >
-      <Icon size={17} />
-      {name}
-      {i === 0 && (
-        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-600" />
-      )}
-    </a>
-  ))}
+  {nav.map(({ label, icon: Icon, href }, i) => {
+    const className = `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${
+      i === 0 ? "bg-blue-50 font-semibold text-blue-700" : href ? "text-slate-600 hover:bg-slate-50" : "cursor-not-allowed text-slate-400"
+    }`;
+    const content = <><Icon size={17}/>{label}{i === 0 && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-600"/>}{!href && <span className="ml-auto text-[9px] font-semibold uppercase tracking-wide">Soon</span>}</>;
+    return href ? <a key={label} href={href} className={className}>{content}</a> : <div key={label} className={className} aria-disabled="true" title="This workspace is still in development">{content}</div>;
+  })}
 </nav>
 
       <div className="mt-auto rounded-2xl bg-slate-900 p-4 text-white"><div className="text-xs font-semibold">EveryWare AI</div><p className="mt-2 text-xs leading-5 text-slate-300">Your connected assistant for finding information and coordinating approved work.</p><a href="#everyware-ai" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-blue-300">Open assistant <ArrowUpRight size={13}/></a></div>
@@ -96,7 +84,7 @@ export default async function Home() {
             </button>
           </form>
         ) : (
-          <button className="inline-flex w-fit items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm"><Command size={16}/> Ask EveryWare AI</button>
+          <a href="#everyware-ai" className="inline-flex w-fit items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm"><Command size={16}/> View EveryWare AI</a>
         )}</div>
         {requiresSelection && (
           <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
@@ -120,31 +108,10 @@ export default async function Home() {
   </div>
 
   <div className="grid gap-3 md:grid-cols-2">
-    {modules.map(({ title, desc, icon: Icon, tag }) => (
-      <a
-        id={title.toLowerCase().replaceAll(" ", "-")}
-        key={title}
-        href={
-          title === "Company Overview"
-            ? "/company-overview"
-            : `#${title.toLowerCase().replaceAll(" ", "-")}`
-        }
-        className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
-      >
-        <div className="flex items-start justify-between">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-700">
-            <Icon size={19} />
-          </div>
-          <ArrowUpRight size={16} className="text-slate-300 group-hover:text-blue-700" />
-        </div>
-
-        <div className="mt-4 text-sm font-semibold">{title}</div>
-        <p className="mt-1.5 text-xs leading-5 text-slate-500">{desc}</p>
-        <div className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-          {tag}
-        </div>
-      </a>
-    ))}
+    {modules.map(({ title, desc, icon: Icon, tag, href }) => {
+      const card = <><div className="flex items-start justify-between"><div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-700"><Icon size={19}/></div>{href ? <ArrowUpRight size={16} className="text-slate-300 group-hover:text-blue-700"/> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold uppercase tracking-wide text-slate-500">Coming soon</span>}</div><div className="mt-4 text-sm font-semibold">{title}</div><p className="mt-1.5 text-xs leading-5 text-slate-500">{desc}</p><div className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{tag}</div></>;
+      return href ? <a id={title.toLowerCase().replaceAll(" ", "-")} key={title} href={href} className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">{card}</a> : <div id={title.toLowerCase().replaceAll(" ", "-")} key={title} className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-5" aria-disabled="true">{card}</div>;
+    })}
   </div>
 </section>
 
