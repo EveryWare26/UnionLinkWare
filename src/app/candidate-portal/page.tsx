@@ -22,6 +22,7 @@ export default async function CandidatePortalPage() {
   return <main className="min-h-screen bg-slate-50 px-5 py-10 text-slate-900"><div className="mx-auto max-w-4xl">
     <Link href="/" className="text-sm text-blue-700">← ULW workspace</Link>
     <p className="mt-8 text-xs font-semibold uppercase tracking-[.18em] text-blue-700">UnionLinkWare · Candidate access</p>
+    <p className="mt-2 text-xs font-semibold tracking-[.16em] text-blue-700">Everyone. Everywhere. Connected.</p>
     <h1 className="mt-2 text-3xl font-semibold">Your Candidate Portal</h1>
     <p className="mt-3 text-slate-600">Opportunities from companies that invited you to their candidate portal.</p>
     <div className="mt-5 flex flex-wrap gap-3"><Link href="/candidate-portal/profile" className="inline-flex rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800">Edit my ULW candidate profile</Link><Link href="/candidate-portal/invite" className="inline-flex rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Invite a candidate for my company</Link></div>
