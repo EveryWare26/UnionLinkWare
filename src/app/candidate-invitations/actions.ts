@@ -107,14 +107,15 @@ export async function acceptCandidatePortalInvitation(token: string, fullName: s
     return { success: false, error: "This invitation is no longer active." };
   }
 
-  const { error: updateError } = await admin.from("candidate_portal_invitations").update({
-    accepted_by: user.id,
-    accepted_at: new Date().toISOString(),
-  }).eq("id", invitation.id).is("accepted_at", null).is("revoked_at", null);
-  if (updateError) return { success: false, error: "The invitation could not be accepted. Please try again." };
-
   const { error: profileError } = await admin.from("profiles").upsert({ id: user.id, full_name: cleanName, work_email: user.email.toLowerCase() }, { onConflict: "id" });
   if (profileError) return { success: false, error: "Your account profile could not be initialized. Contact support." };
+
+  const { data: accepted, error: updateError } = await admin.from("candidate_portal_invitations").update({
+    accepted_by: user.id,
+    accepted_at: new Date().toISOString(),
+  }).eq("id", invitation.id).is("accepted_at", null).is("revoked_at", null)
+    .gt("expires_at", new Date().toISOString()).select("id").maybeSingle();
+  if (updateError || !accepted) return { success: false, error: "This invitation has already been accepted or is no longer active. Refresh and verify its status." };
 
   revalidatePath("/candidate-portal");
   redirect("/candidate-portal");
