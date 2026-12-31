@@ -73,7 +73,7 @@ export default async function Home() {
               <div className="mt-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-blue-200"><Globe2 size={14} className="text-amber-300"/> Connecting Companies to Communities.</div>
             </div>
             <div className="relative min-h-[300px] w-full overflow-hidden rounded-2xl border border-white/15 shadow-[0_18px_48px_rgba(0,0,0,.32)] sm:min-h-[380px] lg:min-h-[440px]">
-              <img src="/images/ulw-community-team.webp" alt="Five smiling professionals connecting and collaborating in a modern workplace" className="absolute inset-0 h-full w-full object-cover"/>
+              <img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1600" alt="Professionals sharing ideas and collaborating in a modern workplace" className="absolute inset-0 h-full w-full object-cover"/>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row xl:flex-col">
               {memberships.length > 1 ? <form action={selectOrganization} className="flex flex-col gap-2 sm:flex-row xl:flex-col">
