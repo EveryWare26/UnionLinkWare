@@ -133,7 +133,7 @@ export default async function CompanyOverview({
                 </div>
               </div>
               <div className="relative min-h-[220px] overflow-hidden lg:min-h-[340px]">
-                <img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1800" alt="Colleagues connecting in a modern workplace" className="absolute inset-0 h-full w-full object-cover"/>
+                <img src="https://actiucdn.net/cdn-cgi/image/width%3D9999%2Cheight%3D800%2Cfit%3Dcontain%2Cformat%3Dauto%2Cquality%3D95/uploads/images/proyectos/OCAGLOBAL_06.jpg" alt="Bright contemporary corporate headquarters atrium with glass meeting rooms and open workspaces" className="absolute inset-0 h-full w-full object-cover"/>
                 <div className="absolute inset-0 bg-gradient-to-r from-[#1b3764]/80 via-[#1b3764]/15 to-transparent lg:bg-gradient-to-r"/>
                 <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#101d3a]/65 to-transparent"/>
                 <div className="absolute bottom-5 right-5 rounded-2xl border border-white/20 bg-white/15 px-4 py-3 text-right shadow-lg backdrop-blur-md">
