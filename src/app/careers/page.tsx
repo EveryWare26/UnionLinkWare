@@ -13,7 +13,7 @@ export default async function CareersPage() {
     <Link href="/" className="text-sm text-blue-700">← ULW workspace</Link>
     <p className="mt-8 text-xs font-semibold uppercase tracking-[.2em] text-blue-700">UnionLinkWare · Career opportunities</p>
     <h1 className="mt-2 text-3xl font-semibold">Candidate Center</h1>
-    <p className="mt-3 text-slate-600">Explore opportunities from companies using UnionLinkWare. Candidate submissions are private to the applicant and authorized hiring team. The more companies that participate, the more people and young people we can impact—building stronger communities and a brighter future for everyone.</p>
+    <p className="mt-3 text-slate-600">Explore opportunities shared by companies using UnionLinkWare. Applications are available to candidates invited by a current member of the hiring company. Candidate submissions remain private to the applicant and that company’s authorized hiring team.</p>
     <div className="mt-7 space-y-3">{(postings ?? []).map((posting: any) => <article key={posting.id} className="rounded-2xl border border-slate-200 bg-white p-5">
       <p className="text-xs font-semibold text-blue-700">{names.get(posting.organization_id) ?? "ULW organization"}</p><h2 className="mt-1 text-lg font-semibold">{posting.title}</h2>
       <p className="mt-2 text-sm text-slate-600">{posting.description ?? "Position details available from the hiring organization."}</p>
@@ -21,6 +21,6 @@ export default async function CareersPage() {
       <Link href={`/careers/${posting.id}`} className="mt-4 inline-block text-sm font-semibold text-blue-700">View opportunity and application requirements →</Link>
     </article>)}
     {!postings?.length && <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No published opportunities are available right now.</div>}</div>
-    <p className="mt-7 text-xs text-slate-400">Resume and video submissions will use private, access-controlled storage. This page currently displays published openings only.</p>
+    <p className="mt-7 text-xs text-slate-400">Published openings are visible here; applying requires an invitation from a current member of the hiring company. Resumes and video introductions are stored privately and shared only with the authorized hiring team.</p>
   </div></main>;
 }
