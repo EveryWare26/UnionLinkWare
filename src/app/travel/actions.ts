@@ -9,10 +9,18 @@ export async function createTravelChangeRequest(formData: FormData) {
   if (!user) redirect("/login");
   if (!membership) redirect("/");
   const reservationId = String(formData.get("reservationId") || "");
-  const preferredDate = String(formData.get("preferredDate") || "");
+  const preferredDate = String(formData.get("preferredDate") || "").trim();
+  const preferredEndDate = String(formData.get("preferredEndDate") || "").trim();
+  const preferredTimeWindow = String(formData.get("preferredTimeWindow") || "").trim().slice(0, 160);
   const details = String(formData.get("details") || "").trim();
-  const reason = String(formData.get("reason") || "").trim();
-  if (!reservationId || !preferredDate || !details) throw new Error("Choose a reservation, date, and requested change details.");
+  const reason = String(formData.get("reason") || "").trim().slice(0, 1000);
+  const isValidDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+  if (!reservationId || !isValidDate(preferredDate) || !details || details.length > 2000) {
+    throw new Error("Choose a reservation and a valid preferred date, then describe the requested change (up to 2,000 characters).");
+  }
+  if (preferredEndDate && (!isValidDate(preferredEndDate) || preferredEndDate < preferredDate)) {
+    throw new Error("The return or check-out date must be valid and on or after the preferred start date.");
+  }
   const { data: reservation, error: reservationError } = await supabase
     .from("travel_reservations").select("id,reservation_type,traveler_user_id")
     .eq("id", reservationId).eq("organization_id", membership.organization_id).eq("traveler_user_id", user.id).eq("status","confirmed").maybeSingle();
@@ -23,7 +31,12 @@ export async function createTravelChangeRequest(formData: FormData) {
     requester_id: user.id,
     traveler_user_id: user.id,
     change_type: reservation.reservation_type,
-    requested_changes: { preferred_date: preferredDate, details },
+    requested_changes: {
+      preferred_date: preferredDate,
+      preferred_end_date: preferredEndDate || null,
+      preferred_time_window: preferredTimeWindow || null,
+      details,
+    },
     reason: reason || null,
     status: "pending"
   });
@@ -37,13 +50,23 @@ export async function decideTravelChangeRequest(formData: FormData) {
   if (!membership || !["owner","admin","manager"].includes(membership.role)) throw new Error("You are not authorized to decide travel requests.");
   const requestId = String(formData.get("requestId") || "");
   const decision = String(formData.get("decision") || "");
-  if (!requestId || !["approved","denied","needs_clarification"].includes(decision)) throw new Error("Invalid travel request decision.");
-  const { error } = await supabase.from("travel_change_requests").update({
+  const decisionNote = String(formData.get("decisionNote") || "").trim().slice(0, 1000);
+  if (!requestId || !["approved","denied","needs_clarification"].includes(decision)) {
+    throw new Error("Invalid travel request decision.");
+  }
+  if (["denied", "needs_clarification"].includes(decision) && !decisionNote) {
+    throw new Error("Add a short explanation when denying a request or asking for clarification.");
+  }
+  const { data: updated, error } = await supabase.from("travel_change_requests").update({
     status: decision,
     decided_by: user.id,
-    decided_at: new Date().toISOString()
-  }).eq("id",requestId).eq("organization_id",membership.organization_id).eq("status","pending");
+    decided_at: new Date().toISOString(),
+    decision_note: decisionNote || null,
+    updated_at: new Date().toISOString(),
+  }).eq("id", requestId).eq("organization_id", membership.organization_id).eq("status", "pending")
+    .select("id").maybeSingle();
   if (error) throw new Error("Unable to save the travel request decision.");
+  if (!updated) throw new Error("This request has already been handled or is no longer available.");
   revalidatePath("/travel");
 }
 
