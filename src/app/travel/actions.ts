@@ -25,22 +25,39 @@ export async function createTravelChangeRequest(formData: FormData) {
     .from("travel_reservations").select("id,reservation_type,traveler_user_id")
     .eq("id", reservationId).eq("organization_id", membership.organization_id).eq("traveler_user_id", user.id).eq("status","confirmed").maybeSingle();
   if (reservationError || !reservation) throw new Error("The selected reservation could not be verified for your account.");
-  const { error } = await supabase.from("travel_change_requests").insert({
-    organization_id: membership.organization_id,
-    reservation_id: reservation.id,
-    requester_id: user.id,
-    traveler_user_id: user.id,
-    change_type: reservation.reservation_type,
-    requested_changes: {
+  const { error } = await supabase.rpc("create_travel_change_request", {
+    p_reservation_id: reservation.id,
+    p_requested_changes: {
       preferred_date: preferredDate,
       preferred_end_date: preferredEndDate || null,
       preferred_time_window: preferredTimeWindow || null,
       details,
     },
-    reason: reason || null,
-    status: "pending"
+    p_reason: reason || null,
   });
-  if (error) throw new Error("Unable to submit the travel change request.");
+  if (error) throw new Error(error.message);
+  revalidatePath("/travel");
+}
+
+export async function createDirectTravelChange(formData: FormData) {
+  const { supabase, user, membership } = await getOrganizationContext();
+  if (!user) redirect("/login");
+  if (!membership) redirect("/");
+  const reservationId = String(formData.get("reservationId") || "");
+  const preferredDate = String(formData.get("preferredDate") || "").trim();
+  const preferredEndDate = String(formData.get("preferredEndDate") || "").trim();
+  const preferredTimeWindow = String(formData.get("preferredTimeWindow") || "").trim().slice(0, 160);
+  const details = String(formData.get("details") || "").trim();
+  const reason = String(formData.get("reason") || "").trim().slice(0, 1000);
+  const isValidDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+  if (!reservationId || !isValidDate(preferredDate) || !details || details.length > 2000) throw new Error("Choose a reservation and a valid preferred date, then describe the requested change.");
+  if (preferredEndDate && (!isValidDate(preferredEndDate) || preferredEndDate < preferredDate)) throw new Error("The return or check-out date must be valid and on or after the preferred start date.");
+  const { error } = await supabase.rpc("submit_direct_travel_change", {
+    p_reservation_id: reservationId,
+    p_requested_changes: { preferred_date: preferredDate, preferred_end_date: preferredEndDate || null, preferred_time_window: preferredTimeWindow || null, details },
+    p_reason: reason || null,
+  });
+  if (error) throw new Error(error.message);
   revalidatePath("/travel");
 }
 
