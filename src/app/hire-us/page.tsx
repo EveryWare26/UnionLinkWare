@@ -44,7 +44,7 @@ export default function HireUsPage() {
             </div>
           </div>
           <div className="relative min-h-[360px] overflow-hidden rounded-3xl border border-white/15 shadow-[0_24px_70px_rgba(0,0,0,.38)]">
-            <img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1800" alt="Young diverse professionals sharing ideas and smiling together at work" className="absolute inset-0 h-full w-full object-cover"/>
+            <img src="https://images.unsplash.com/photo-1790339773800-d6f5581bd740?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=85&w=2000" alt="A diverse group of students in graduation caps and gowns celebrating their academic milestone" className="absolute inset-0 h-full w-full object-cover"/>
             <div className="absolute inset-0 bg-gradient-to-t from-[#071326] via-[#071326]/15 to-transparent"/>
             <div className="absolute inset-x-0 bottom-0 p-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-slate-950/40 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-cyan-100 backdrop-blur"><Sparkles size={13}/> People make possibility</div>
@@ -70,7 +70,7 @@ export default function HireUsPage() {
         </section>
 
         <section className="mt-10 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,35,65,.08)] md:grid md:grid-cols-[.9fr_1.1fr]">
-          <div className="relative min-h-[250px]"><img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1800" alt="A welcoming group of young professionals building connections in a modern office" className="absolute inset-0 h-full w-full object-cover"/></div>
+          <div className="relative min-h-[300px]"><img src="https://images.unsplash.com/photo-1759852692971-a2abc6799cbd?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=85&w=1800" alt="A smiling young student carrying books and a backpack on campus" className="absolute inset-0 h-full w-full object-cover"/></div>
           <div className="flex flex-col justify-center p-7 md:p-9">
             <p className="text-xs font-bold uppercase tracking-[.2em] text-blue-700">A place to begin</p>
             <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-950">Your next chapter starts with a connection.</h2>
