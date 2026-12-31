@@ -17,31 +17,17 @@ import { getOrganizationContext } from "../../lib/supabase/organization-context"
 import { updateOrganizationProfile } from "./actions";
 
 const sections = [
-  {
-    title: "Leadership & Structure",
-    description: "Executive leadership, departments, management and reporting hierarchy.",
-    icon: Users
-  },
-  {
-    title: "Company Locations",
-    description: "Office locations, operating regions and organizational addresses.",
-    icon: MapPin
-  },
-  {
-    title: "Policies & Governance",
-    description: "Company policies, permissions, approval rules and operating procedures.",
-    icon: ShieldCheck
-  },
-  {
-    title: "Platform Configuration",
-    description: "Manage organizational settings and enabled UnionLinkWare modules.",
-    icon: Settings2
-  },
-  {
-    title: "Company Specifications",
-    description: "Centralized company documentation and platform requirements.",
-    icon: FileText
-  }
+  { title: "Leadership & Structure", description: "Executive leadership, departments, management and reporting hierarchy.", href: "/leadership", icon: Users },
+  { title: "Management Center", description: "Organization administration and controls.", href: "/organization-admin", icon: Settings2 },
+  { title: "Employee Directory", description: "Review employees, roles and organization accounts.", href: "/organization-admin/members", icon: Users },
+  { title: "Invitations", description: "Invite employees and manage organization invitations.", href: "/organization-admin/invitations", icon: ShieldCheck },
+  { title: "Employee Onboarding", description: "Manage onboarding programs and employee completion.", href: "/organization-admin/onboarding", icon: FileText },
+  { title: "Subscription & Licenses", description: "View company subscription and seat allocation.", href: "/organization-admin/subscription", icon: Layers3 },
+  { title: "Company Card Controls", description: "Review company card administration.", href: "/organization-admin/cards", icon: ShieldCheck },
+  { title: "Company Resources Hub", description: "Access company documents, policies and approved resources.", href: "/company-resources", icon: FileText },
+  { title: "Career Pathways & Hire US", description: "Connect students, schools and employers with career opportunities.", href: "/hire-us", icon: Users },
+  { title: "Company Locations", description: "Office locations and operating regions.", icon: MapPin },
+  { title: "Policies & Governance", description: "Company policies, approval rules and operating procedures.", icon: ShieldCheck }
 ];
 
 function showValue(value: string | null | undefined) {
@@ -51,9 +37,10 @@ function showValue(value: string | null | undefined) {
 export default async function CompanyOverview({
   searchParams
 }: {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; edit?: string }>;
 }) {
   const params = await searchParams;
+  const isEditing = params.edit === "1";
   const { supabase, user, membership } = await getOrganizationContext();
 
   let organization: any = null;
@@ -168,6 +155,7 @@ export default async function CompanyOverview({
                 Your organization name and details belong to your company.
               </p>
 
+              {isEditing && canEdit ? (
               <form action={updateOrganizationProfile} className="mt-6 space-y-5">
 
                 <div className="border-b border-slate-100 pb-3">
@@ -256,27 +244,41 @@ export default async function CompanyOverview({
                 </button>
 
               </form>
+              ) : null}
             </section>
 
             <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-slate-950">
-                Company Information Preview
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-950">Company Information</h2>
+                  <p className="mt-1 text-sm text-slate-500">Saved information for the currently selected organization.</p>
+                </div>
+                {canEdit && !isEditing && (
+                  <Link href="/company-overview?edit=1" className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
+                    <Settings2 size={16} /> Edit Company Information
+                  </Link>
+                )}
+                {canEdit && isEditing && (
+                  <Link href="/company-overview" className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel editing</Link>
+                )}
+              </div>
 
-              <h3 className="mt-4 text-xl font-semibold">
-                {showValue(organization.name)}
-              </h3>
+              <h3 className="mt-4 text-xl font-semibold">{showValue(organization.name)}</h3>
+              <p className="mt-1 text-sm text-slate-500">{showValue(organization.legal_name)}</p>
 
               <p className="mt-2 text-sm text-slate-600">
                 {showValue(organization.description)}
               </p>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2 text-sm">
-                <p><strong>Owner:</strong> {showValue(ownerName)}</p>
+                <p><strong>Primary contact:</strong> {showValue(ownerName)}</p>
+                <p><strong>Legal business name:</strong> {showValue(organization.legal_name)}</p>
                 <p><strong>Business type:</strong> {showValue(organization.business_type)}</p>
                 <p><strong>Email:</strong> {showValue(organization.email)}</p>
                 <p><strong>Phone:</strong> {showValue(organization.phone)}</p>
                 <p><strong>Website:</strong> {showValue(organization.website)}</p>
+                <p><strong>Business type:</strong> {showValue(organization.business_type)}</p>
+                <p><strong>Country:</strong> {showValue(organization.country)}</p>
                 <p><strong>Address:</strong> {showValue(address)}</p>
               </div>
 
@@ -286,37 +288,22 @@ export default async function CompanyOverview({
                   {showValue(organization.mission)}
                 </p>
               </div>
+              {isEditing && !canEdit && (
+                <p className="mt-4 text-sm text-amber-700">Only organization owners and administrators can edit company information.</p>
+              )}
             </section>
           </>
         ) : null}
 
         <section className="mt-10">
-          <h2 className="text-lg font-semibold text-slate-950">
-            Organization Management
-          </h2>
-
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-  {sections.map(({ title, description, icon: Icon }) => {
-    const isLeadership = title === "Leadership & Structure";
-
-    return (
-      <Link
-        key={title}
-        href={isLeadership ? "/leadership" : "#"}
-        className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-400 hover:shadow-sm"
-      >
-        <div className="flex items-center gap-3">
-          <Icon size={20} className="text-blue-700" />
-          <h3 className="font-semibold text-slate-900">{title}</h3>
-        </div>
-        <p className="mt-3 text-sm text-slate-500">{description}</p>
-        <p className="mt-4 text-xs font-semibold uppercase text-slate-400">
-          {isLeadership ? "Open Leadership & Structure →" : "Configuration pending"}
-        </p>
-      </Link>
-    );
-  })}
-</div>
+          <h2 className="text-lg font-semibold text-slate-950">Organization Management</h2>
+          <p className="mt-2 text-sm text-slate-500">Direct access to company workspaces. Items without an active route are clearly marked as under development.</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {sections.map(({ title, description, href, icon: Icon }) => {
+              const card = <><div className="flex items-center justify-between"><Icon size={20} className="text-blue-700"/>{href ? <span className="text-blue-700">→</span> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold uppercase text-slate-500">In development</span>}</div><h3 className="mt-4 font-semibold text-slate-900">{title}</h3><p className="mt-2 text-sm text-slate-500">{description}</p><p className="mt-4 text-xs font-semibold uppercase text-slate-400">{href ? "Open workspace →" : "Coming soon"}</p></>;
+              return href ? <Link key={title} href={href} className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-400 hover:shadow-sm">{card}</Link> : <div key={title} className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">{card}</div>;
+            })}
+          </div>
         </section>
 
         <footer className="mt-10 border-t border-slate-200 py-6 text-xs text-slate-400">
