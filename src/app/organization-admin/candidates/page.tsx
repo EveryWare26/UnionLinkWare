@@ -16,7 +16,7 @@ export default async function CandidateAdminPage() {
       .select("id,title,description,department,location,employment_type,active,published_at,created_at")
       .eq("organization_id", membership.organization_id).order("created_at", { ascending: false }),
     supabase.from("candidate_applications")
-      .select("id,posting_id,applicant_user_id,position_title,written_introduction,status,created_at,reviewed_at")
+      .select("id,posting_id,applicant_user_id,position_title,written_introduction,resume_storage_path,video_storage_path,status,created_at,reviewed_at")
       .eq("organization_id", membership.organization_id).order("created_at", { ascending: false }),
     supabase.from("onboarding_programs").select("id,title").eq("organization_id", membership.organization_id).eq("active", true).order("created_at", { ascending: false }),
   ]);
@@ -27,6 +27,25 @@ export default async function CandidateAdminPage() {
     : { data: [] };
   const profileNames = new Map((profiles ?? []).map((profile) => [profile.id, profile.full_name || "ULW applicant"]));
   const postingNames = new Map((postings ?? []).map((posting) => [posting.id, posting.title]));
+  // Signed links are generated only after the authenticated user's RLS-protected
+  // application query succeeds. Links expire after five minutes; raw storage paths
+  // are never rendered into the page.
+  const applicationFiles = await Promise.all((applications ?? []).map(async (application) => {
+    const [resumeResult, videoResult] = await Promise.all([
+      application.resume_storage_path
+        ? supabase.storage.from("candidate-submissions").createSignedUrl(application.resume_storage_path, 300)
+        : Promise.resolve({ data: null }),
+      application.video_storage_path
+        ? supabase.storage.from("candidate-submissions").createSignedUrl(application.video_storage_path, 300)
+        : Promise.resolve({ data: null }),
+    ]);
+    return {
+      id: application.id,
+      resumeUrl: resumeResult.data?.signedUrl ?? null,
+      videoUrl: videoResult.data?.signedUrl ?? null,
+    };
+  }));
+  const applicationFileLinks = new Map(applicationFiles.map((file) => [file.id, file]));
 
   return <main className="min-h-screen bg-slate-50 px-5 py-9 text-slate-900"><div className="mx-auto max-w-5xl">
     <Link href="/organization-admin" className="text-sm text-blue-700">← Management Center</Link>
@@ -34,7 +53,7 @@ export default async function CandidateAdminPage() {
     <h1 className="mt-2 text-3xl font-semibold">Candidate Center</h1>
     <p className="mt-3 text-slate-600">Publish opportunities and manage your organization’s applicant pipeline.</p>
 
-    {(postingsError || applicationsError) && <p role="alert" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Candidate database tables or permissions are not available. Review migration 005 before using these tools.</p>}
+    {(postingsError || applicationsError) && <p role="alert" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Candidate records could not be loaded. Confirm that the candidate portal migrations and your organization access are available, then refresh this page.</p>}
 
     <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
       <h2 className="text-lg font-semibold">Invite a candidate to your company portal</h2>
@@ -77,6 +96,11 @@ export default async function CandidateAdminPage() {
           <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold">{profileNames.get(application.applicant_user_id) ?? "ULW applicant"}</h3><p className="mt-1 text-sm text-slate-600">{postingNames.get(application.posting_id) ?? application.position_title}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{application.status.replaceAll("_", " ")}</span></div>
           {application.written_introduction && <p className="mt-3 whitespace-pre-wrap text-sm text-slate-600">{application.written_introduction}</p>}
           <p className="mt-3 text-xs text-slate-400">Received {new Date(application.created_at).toLocaleDateString()}</p>
+          <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold">
+            {applicationFileLinks.get(application.id)?.resumeUrl && <a href={applicationFileLinks.get(application.id)?.resumeUrl ?? undefined} target="_blank" rel="noopener noreferrer" className="text-blue-700">View resume ↗</a>}
+            {applicationFileLinks.get(application.id)?.videoUrl && <a href={applicationFileLinks.get(application.id)?.videoUrl ?? undefined} target="_blank" rel="noopener noreferrer" className="text-blue-700">View video cover letter ↗</a>}
+            {!applicationFileLinks.get(application.id)?.resumeUrl && !applicationFileLinks.get(application.id)?.videoUrl && <span className="text-slate-400">Application files are not currently available.</span>}
+          </div>
           {application.status !== "hired" && <form action={updateCandidateApplicationStatus} className="mt-4 flex flex-wrap items-end gap-3"><input type="hidden" name="application_id" value={application.id}/><label className="text-xs font-medium text-slate-600">Application status<select name="status" defaultValue={application.status} className="mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">{statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select></label><button className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Save status</button></form>}
           {application.status !== "hired" && <form action={hireCandidate} className="mt-3 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-3"><input type="hidden" name="application_id" value={application.id}/><label className="text-xs font-medium text-slate-600">Required onboarding program<select name="program_id" required className="mt-1 block min-w-56 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"><option value="">Choose program</option>{(onboardingPrograms ?? []).map((program) => <option key={program.id} value={program.id}>{program.title}</option>)}</select></label><button disabled={Boolean(programsError) || !onboardingPrograms?.length} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Hire & assign onboarding</button></form>}
           {application.status === "hired" && <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">Hired · Employee onboarding assigned</p>}
@@ -85,6 +109,6 @@ export default async function CandidateAdminPage() {
         {!applications?.length && <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No applications have been received yet.</div>}
       </div>
     </section>
-    <p className="mt-7 text-xs text-slate-400">Candidate file access will be added through short-lived signed links after application-level authorization is verified.</p>
+    <p className="mt-7 text-xs text-slate-400">Resume and video links are short-lived and are available only to authorized hiring-team members for applications belonging to this organization.</p>
   </div></main>;
 }
