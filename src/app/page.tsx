@@ -5,7 +5,7 @@ import { selectOrganization } from "./organization-actions";
 import {
   Activity, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ChevronRight, FolderOpen,
   CircleDollarSign, Command, FileText, LayoutDashboard, LifeBuoy, LockKeyhole,
-  MessageSquareText, Search, Settings2, ShieldCheck, Users, Workflow
+  MessageSquareText, Settings2, ShieldCheck, Users, Workflow, Sparkles, Globe2
 } from "lucide-react";
 
 const nav = [
@@ -22,109 +22,94 @@ const nav = [
 ] as const;
 
 const modules = [
-  {title:"Company Overview",desc:"Organization profile, structure, locations, policies and platform specifications.",icon:Building2,tag:"Organization",href:"/company-overview"},
-  {title:"Company Resources Hub",desc:"Company policies, employee resources, training, forms and operational guidance.",icon:FolderOpen,tag:"Resources",href:"/company-resources"},
-  {title:"Employee Directory",desc:"People, roles, work contact details and permission-aware profiles.",icon:Users,tag:"People",href:"/organization-admin/members"},
-  {title:"Approval Center",desc:"Review requests, delegated authority and auditable decisions.",icon:CheckCircle2,tag:"Governance",href:null},
-  {title:"Financial Security",desc:"Transaction oversight, receipts, expenses and payment controls.",icon:ShieldCheck,tag:"Finance",href:"/organization-admin/cards"},
-  {title:"Reservations & Travel",desc:"Review connected reservations and submit permission-controlled flight or hotel change requests.",icon:CalendarDays,tag:"Travel",href:"/travel"},
-  {title:"ULW Career Pathways",desc:"Connect students, schools and employers with career opportunities.",icon:Workflow,tag:"Community",href:"/careers"},
-  {title:"Hire US",desc:"Connect local employers with graduating young adults, local talent, paid work and apprenticeships.",icon:Users,tag:"Community impact",href:"/hire-us"}
+  {title:"Company Overview",desc:"Organization profile, structure, locations, policies and platform specifications.",icon:Building2,tag:"Organization",href:"/company-overview",tone:"blue"},
+  {title:"Company Resources Hub",desc:"Company policies, employee resources, training, forms and operational guidance.",icon:FolderOpen,tag:"Resources",href:"/company-resources",tone:"gold"},
+  {title:"Employee Directory",desc:"People, roles, work contact details and permission-aware profiles.",icon:Users,tag:"People",href:"/organization-admin/members",tone:"violet"},
+  {title:"Approval Center",desc:"Review requests, delegated authority and auditable decisions.",icon:CheckCircle2,tag:"Governance",href:null,tone:"cyan"},
+  {title:"Financial Security",desc:"Transaction oversight, receipts, expenses and payment controls.",icon:ShieldCheck,tag:"Finance",href:"/organization-admin/cards",tone:"emerald"},
+  {title:"Reservations & Travel",desc:"Review connected reservations and submit permission-controlled flight or hotel change requests.",icon:CalendarDays,tag:"Travel",href:"/travel",tone:"blue"},
+  {title:"ULW Career Pathways",desc:"Connect students, schools and employers with career opportunities.",icon:Workflow,tag:"Community",href:"/careers",tone:"gold"},
+  {title:"Hire US",desc:"Connect local employers with graduating young adults, local talent, paid work and apprenticeships.",icon:Users,tag:"Community impact",href:"/hire-us",tone:"violet"}
 ];
-
-function Metric({label,value,note,icon:Icon}:{label:string;value:string;note:string;icon:any}) {
-  return <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-    <div className="flex items-center justify-between"><span className="text-sm text-slate-500">{label}</span><Icon size={18} className="text-blue-600"/></div>
-    <div className="mt-3 text-2xl font-semibold tracking-tight">{value}</div>
-    <div className="mt-1 text-xs text-slate-500">{note}</div>
-  </div>;
-}
 
 export default async function Home() {
   const { user, memberships, membership, requiresSelection } = await getOrganizationContext();
   if (!user) redirect("/login");
-  return <main className="min-h-screen">
-    <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white px-5 py-6 lg:flex">
-      <div className="mb-9 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-700 text-white"><Command size={21}/></div><div><div className="font-bold tracking-tight">UnionLinkWare</div><div className="text-[10px] tracking-[.16em] text-slate-400">CONNECTING COMPANIES TO COMMUNITIES</div></div></div>
-      <div className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">Workspace</div>
-      
-<nav className="space-y-1">
-  {nav.map(({ label, icon: Icon, href }, i) => {
-    const className = `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${
-      i === 0 ? "bg-blue-50 font-semibold text-blue-700" : href ? "text-slate-600 hover:bg-slate-50" : "cursor-not-allowed text-slate-400"
-    }`;
-    const content = <><Icon size={17}/>{label}{i === 0 && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-600"/>}{!href && <span className="ml-auto text-[9px] font-semibold uppercase tracking-wide">Soon</span>}</>;
-    return href ? <a key={label} href={href} className={className}>{content}</a> : <div key={label} className={className} aria-disabled="true" title="This workspace is still in development">{content}</div>;
-  })}
-</nav>
-
-      <div className="mt-auto rounded-2xl bg-slate-900 p-4 text-white"><div className="text-xs font-semibold">EveryWare AI</div><p className="mt-2 text-xs leading-5 text-slate-300">Your connected assistant for finding information and coordinating approved work.</p><a href="#everyware-ai" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-blue-300">Open assistant <ArrowUpRight size={13}/></a></div>
+  return <main className="ulw-dashboard min-h-screen">
+    <aside className="ulw-sidebar fixed inset-y-0 left-0 z-20 hidden w-[274px] flex-col px-5 py-6 lg:flex">
+      <a href="/" className="brand-lockup mb-8 block rounded-2xl p-2" aria-label="UnionLinkWare dashboard">
+        <img src="/unionlinkware-brand.svg" alt="UnionLinkWare — Connecting Companies to Communities" className="w-full"/>
+      </a>
+      <div className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.22em] text-slate-500">Your workspace</div>
+      <nav className="space-y-1">
+        {nav.map(({ label, icon: Icon, href }, i) => {
+          const className = `ulw-nav-item flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition ${i === 0 ? "ulw-nav-active" : href ? "text-slate-300 hover:bg-white/[.06] hover:text-white" : "cursor-not-allowed text-slate-600"}`;
+          const content = <><Icon size={17}/><span>{label}</span>{i === 0 && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]"/>}{!href && <span className="ml-auto text-[8px] font-bold uppercase tracking-wider text-slate-600">Soon</span>}</>;
+          return href ? <a key={label} href={href} className={className}>{content}</a> : <div key={label} className={className} aria-disabled="true" title="This workspace is still in development">{content}</div>;
+        })}
+      </nav>
+      <div className="mt-auto rounded-2xl border border-cyan-300/15 bg-gradient-to-br from-blue-950/90 via-slate-900 to-slate-950 p-4 shadow-[0_12px_40px_rgba(0,0,0,.25)]">
+        <div className="flex items-center gap-2 text-cyan-200"><Sparkles size={15}/><span className="text-[11px] font-bold tracking-wider">EVERYWARE AI</span></div>
+        <p className="mt-2 text-xs leading-5 text-slate-400">Your connected assistant for finding information and coordinating approved work.</p>
+        <a href="#everyware-ai" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-cyan-300">Explore assistant <ArrowUpRight size={13}/></a>
+      </div>
+      <div className="mt-5 flex items-center gap-2 px-2 text-[10px] text-slate-600"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400"/> Secure workspace foundation</div>
     </aside>
-    <section className="lg:pl-64">
-      <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-5 backdrop-blur md:px-9">
-        <div className="flex items-center gap-2 text-sm text-slate-500"><span>Workspace</span><ChevronRight size={14}/><span className="font-semibold text-slate-800">Dashboard</span></div>
-        <div className="flex items-center gap-3"><div className="hidden max-w-48 truncate text-xs text-slate-500 sm:block">{user?.email ?? "Signed in"}</div><form action={signOut}><button className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Sign out</button></form></div>
+
+    <section className="lg:pl-[274px]">
+      <header className="ulw-topbar sticky top-0 z-10 flex h-[68px] items-center justify-between px-5 md:px-9">
+        <div className="flex items-center gap-2 text-xs text-slate-400"><span>Workspace</span><ChevronRight size={13}/><span className="font-semibold text-slate-100">Dashboard</span></div>
+        <div className="flex items-center gap-3"><div className="hidden max-w-48 truncate text-xs text-slate-400 sm:block">{user?.email ?? "Signed in"}</div><form action={signOut}><button className="ulw-ghost-button rounded-xl px-3.5 py-2 text-xs font-semibold">Sign out</button></form></div>
       </header>
-      <div className="mx-auto max-w-7xl px-5 py-8 md:px-9">
-        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><div className="text-xs font-semibold uppercase tracking-[.2em] text-blue-700">Organization workspace</div><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{membership?.organization_name ?? (requiresSelection ? "Select your organization" : "Your workspace")}</h1><p className="mt-2 text-sm text-slate-500">A clear view of your people, operations and connected services.</p><p className="mt-2 text-xs font-semibold tracking-[.16em] text-blue-700">Everyone. Everywhere. Connected.</p></div>{memberships.length > 1 ? (
-          <form action={selectOrganization} className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-            <label className="sr-only" htmlFor="workspace-organization">Active organization</label>
-            <select
-              id="workspace-organization"
-              name="organizationId"
-              required
-              defaultValue={membership?.organization_id ?? ""}
-              className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700"
-            >
-              <option value="" disabled>Choose organization</option>
-              {memberships.map((item) => (
-                <option key={item.organization_id} value={item.organization_id}>
-                  {item.organization_name}
-                </option>
-              ))}
-            </select>
-            <button type="submit" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-              Switch organization
-            </button>
-          </form>
-        ) : (
-          <a href="#everyware-ai" className="inline-flex w-fit items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm"><Command size={16}/> View EveryWare AI</a>
-        )}</div>
-        {requiresSelection && (
-          <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-            Choose an organization above before opening organization-specific workspaces. Access is checked against your active membership.
+
+      <div className="mx-auto max-w-[1450px] px-5 pb-12 pt-7 md:px-9 md:pt-10">
+        <section className="ulw-hero relative overflow-hidden rounded-[28px] px-6 py-8 md:px-9 md:py-10">
+          <div className="ulw-hero-orbit" aria-hidden="true"/>
+          <div className="relative z-[1] flex flex-col justify-between gap-7 xl:flex-row xl:items-end">
+            <div className="max-w-3xl">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-300/[.07] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-cyan-200"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_#67e8f9]"/> Connected enterprise workspace</div>
+              <h1 className="text-3xl font-semibold tracking-[-.04em] text-white md:text-[42px]">{membership?.organization_name ?? (requiresSelection ? "Select your organization" : "Your workspace")}</h1>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 md:text-[15px]">A connected command center for your people, operations and opportunities. Bring your organization’s work into one considered experience.</p>
+              <div className="mt-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-blue-200"><Globe2 size={14} className="text-amber-300"/> Connecting Companies to Communities.</div>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row xl:flex-col">
+              {memberships.length > 1 ? <form action={selectOrganization} className="flex flex-col gap-2 sm:flex-row xl:flex-col">
+                <label className="sr-only" htmlFor="workspace-organization">Active organization</label>
+                <select id="workspace-organization" name="organizationId" required defaultValue={membership?.organization_id ?? ""} className="ulw-select min-w-0 rounded-xl px-3 py-3 text-sm">
+                  <option value="" disabled>Choose organization</option>{memberships.map((item) => <option key={item.organization_id} value={item.organization_id}>{item.organization_name}</option>)}
+                </select>
+                <button type="submit" className="ulw-gold-button rounded-xl px-4 py-3 text-sm font-bold">Switch workspace</button>
+              </form> : <a href="#everyware-ai" className="ulw-gold-button inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold"><Command size={16}/> Explore EveryWare AI</a>}
+            </div>
           </div>
-        )}
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric label="Workspace status" value="Foundation" note="Initial build milestone" icon={Activity}/><Metric label="Core workspaces" value="08" note="Planned platform areas" icon={LayoutDashboard}/><Metric label="Security posture" value="In setup" note="Policies and controls pending" icon={ShieldCheck}/><Metric label="Connected services" value="01" note="Supabase project configured" icon={Workflow}/></div>
-        <div className="mt-9 grid gap-6 xl:grid-cols-[1.55fr_1fr]">
-          
-<section>
-  <div className="mb-4 flex items-center justify-between">
-    <div>
-      <h2 className="text-lg font-semibold">Platform workspaces</h2>
-      <p className="mt-1 text-xs text-slate-500">
-        Clear pathways to the core UnionLinkWare capabilities.
-      </p>
-    </div>
-    <a href="/company-overview" className="text-xs font-semibold text-blue-700">
-      View all modules
-    </a>
-  </div>
+          <div className="relative z-[1] mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400"><span>People</span><span className="text-amber-300">•</span><span>Operations</span><span className="text-amber-300">•</span><span>Opportunity</span><span className="ml-auto text-slate-500">Everyone. Everywhere. Connected.</span></div>
+        </section>
 
-  <div className="grid gap-3 md:grid-cols-2">
-    {modules.map(({ title, desc, icon: Icon, tag, href }) => {
-      const card = <><div className="flex items-start justify-between"><div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-700"><Icon size={19}/></div>{href ? <ArrowUpRight size={16} className="text-slate-300 group-hover:text-blue-700"/> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold uppercase tracking-wide text-slate-500">Coming soon</span>}</div><div className="mt-4 text-sm font-semibold">{title}</div><p className="mt-1.5 text-xs leading-5 text-slate-500">{desc}</p><div className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{tag}</div></>;
-      return href ? <a id={title.toLowerCase().replaceAll(" ", "-")} key={title} href={href} className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">{card}</a> : <div id={title.toLowerCase().replaceAll(" ", "-")} key={title} className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-5" aria-disabled="true">{card}</div>;
-    })}
-  </div>
-</section>
+        {requiresSelection && <div className="mt-5 rounded-xl border border-amber-300/30 bg-amber-300/10 p-4 text-sm text-amber-100">Choose an organization above before opening organization-specific workspaces. Access is checked against your active membership.</div>}
 
-          <section className="space-y-4">
-            <div id="everyware-ai" className="rounded-2xl bg-slate-950 p-6 text-white"><div className="flex items-center gap-2 text-blue-300"><MessageSquareText size={18}/><span className="text-xs font-semibold uppercase tracking-widest">EveryWare AI</span></div><h2 className="mt-4 text-xl font-semibold">One assistant. Connected workflows.</h2><p className="mt-1 text-xs font-semibold tracking-wider text-blue-200">Everyone. Everywhere. Connected.</p><p className="mt-2 text-sm leading-6 text-slate-300">Ask questions, locate records and prepare actions. Sensitive changes will require verified permissions, confirmation and approval where policy requires it.</p><div className="mt-5 rounded-xl border border-white/15 bg-white/5 p-3 text-xs text-slate-400">AI workspace foundation — actions are not yet connected.</div></div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2"><LockKeyhole size={17} className="text-blue-700"/><h3 className="text-sm font-semibold">Security by design</h3></div><ul className="mt-4 space-y-3 text-xs text-slate-600"><li className="flex gap-2"><ShieldCheck size={15} className="shrink-0 text-emerald-600"/> Role-aware access planned for sensitive records</li><li className="flex gap-2"><FileText size={15} className="shrink-0 text-emerald-600"/> Auditable approval and change history</li><li className="flex gap-2"><CircleDollarSign size={15} className="shrink-0 text-emerald-600"/> Tokenized processor-based payment handling</li><li className="flex gap-2"><Settings2 size={15} className="shrink-0 text-emerald-600"/> Organization-configurable policies</li></ul></div>
+        <div className="mt-9 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div><div className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-300">Explore your platform</div><h2 className="mt-2 text-xl font-semibold tracking-tight text-white md:text-2xl">A more connected way to work.</h2><p className="mt-1 text-xs text-slate-400">Purpose-built spaces for the work that moves your organization forward.</p></div>
+          <a href="/company-overview" className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-300 hover:text-white">Explore Company Overview <ArrowUpRight size={14}/></a>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+          {modules.map(({ title, desc, icon: Icon, tag, href, tone }, index) => {
+            const card = <><div className="flex items-start justify-between"><div className={`ulw-module-icon tone-${tone} grid h-11 w-11 place-items-center rounded-2xl`}><Icon size={19}/></div>{href ? <ArrowUpRight size={17} className="text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan-300"/> : <span className="rounded-full border border-white/10 px-2 py-1 text-[8px] font-bold uppercase tracking-wider text-slate-500">In development</span>}</div><div className="mt-5 text-[15px] font-semibold tracking-tight text-white">{title}</div><p className="mt-2 text-xs leading-[1.7] text-slate-400">{desc}</p><div className="mt-5 flex items-center justify-between border-t border-white/[.07] pt-3"><span className="text-[9px] font-bold uppercase tracking-[.18em] text-slate-500">{tag}</span>{href && <span className="text-[10px] font-semibold text-cyan-300">Open workspace</span>}</div></>;
+            return href ? <a key={title} href={href} className="ulw-module-card group rounded-2xl p-5 transition duration-200 hover:-translate-y-1">{card}</a> : <div key={title} className="ulw-module-card rounded-2xl p-5 opacity-75" aria-disabled="true">{card}</div>;
+          })}
+        </div>
+
+        <div className="mt-8 grid gap-5 xl:grid-cols-[1.35fr_.85fr]">
+          <section id="everyware-ai" className="ulw-ai-panel relative overflow-hidden rounded-[24px] p-6 md:p-7">
+            <div className="absolute -right-10 -top-16 h-56 w-56 rounded-full border border-cyan-300/10"/><div className="absolute -right-2 -top-8 h-40 w-40 rounded-full border border-amber-300/10"/>
+            <div className="relative"><div className="flex items-center gap-2 text-cyan-200"><Sparkles size={17}/><span className="text-[10px] font-bold uppercase tracking-[.22em]">The intelligence layer</span></div><h2 className="mt-4 text-2xl font-semibold tracking-tight text-white">EveryWare AI</h2><p className="mt-1 text-sm font-medium text-amber-200">One assistant. Connected workflows.</p><p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">Ask questions, locate records and prepare actions across your ULW workspace. Sensitive changes require verified permissions, confirmation and approval wherever policy requires it.</p><div className="mt-6 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-xs text-slate-400"><Activity size={14} className="text-cyan-300"/> Assistant foundation — interactive actions are being developed.</div></div>
+          </section>
+          <section className="ulw-trust-panel rounded-[24px] p-6">
+            <div className="flex items-center gap-2"><ShieldCheck size={17} className="text-amber-300"/><h3 className="text-sm font-semibold text-white">Built around trust</h3></div><p className="mt-2 text-xs leading-5 text-slate-400">A thoughtful foundation for connected organizations.</p>
+            <ul className="mt-5 space-y-4 text-xs text-slate-300"><li className="flex gap-3"><LockKeyhole size={15} className="shrink-0 text-cyan-300"/> Role-aware access to sensitive workspaces</li><li className="flex gap-3"><FileText size={15} className="shrink-0 text-cyan-300"/> Approval and change-history foundations</li><li className="flex gap-3"><CircleDollarSign size={15} className="shrink-0 text-cyan-300"/> Payment controls and financial oversight</li><li className="flex gap-3"><Settings2 size={15} className="shrink-0 text-cyan-300"/> Organization-configurable policies</li></ul>
           </section>
         </div>
-        <footer className="mt-10 border-t border-slate-200 py-6 text-xs text-slate-400">UnionLinkWare · Connecting Companies to Communities. <span className="float-right">Milestone 1 · Foundation</span></footer>
+        <footer className="mt-10 flex flex-col gap-2 border-t border-white/[.08] py-6 text-[10px] text-slate-500 sm:flex-row sm:items-center sm:justify-between"><span>© UnionLinkWare · Connecting Companies to Communities.</span><span>Everyone. Everywhere. Connected.</span></footer>
       </div>
     </section>
   </main>;
