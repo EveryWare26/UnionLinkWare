@@ -47,29 +47,18 @@ export async function createTravelChangeRequest(formData: FormData) {
 export async function decideTravelChangeRequest(formData: FormData) {
   const { supabase, user, membership } = await getOrganizationContext();
   if (!user) redirect("/login");
-  if (!membership || !["owner","admin","manager"].includes(membership.role)) throw new Error("You are not authorized to decide travel requests.");
+  if (!membership) redirect("/");
   const requestId = String(formData.get("requestId") || "");
   const decision = String(formData.get("decision") || "");
   const decisionNote = String(formData.get("decisionNote") || "").trim().slice(0, 1000);
-  if (!requestId || !["approved","denied","needs_clarification"].includes(decision)) {
-    throw new Error("Invalid travel request decision.");
-  }
-  if (["denied", "needs_clarification"].includes(decision) && !decisionNote) {
-    throw new Error("Add a short explanation when denying a request or asking for clarification.");
-  }
-  const { data: updated, error } = await supabase.from("travel_change_requests").update({
-    status: decision,
-    decided_by: user.id,
-    decided_at: new Date().toISOString(),
-    decision_note: decisionNote || null,
-    updated_at: new Date().toISOString(),
-  }).eq("id", requestId).eq("organization_id", membership.organization_id).eq("status", "pending")
-    .select("id").maybeSingle();
-  if (error) throw new Error("Unable to save the travel request decision.");
-  if (!updated) throw new Error("This request has already been handled or is no longer available.");
+  if (!requestId || !["approved", "denied", "needs_clarification"].includes(decision)) throw new Error("Invalid travel request decision.");
+  if (["denied", "needs_clarification"].includes(decision) && !decisionNote) throw new Error("Add a short explanation when denying a request or asking for clarification.");
+  const { error } = await supabase.rpc("decide_travel_change_request", {
+    p_request_id: requestId, p_decision: decision, p_decision_note: decisionNote || null,
+  });
+  if (error) throw new Error(error.message);
   revalidatePath("/travel");
 }
-
 
 export async function createTravelPlaceReview(formData: FormData) {
   const { supabase, user, membership } = await getOrganizationContext();

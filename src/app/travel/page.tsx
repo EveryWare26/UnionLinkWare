@@ -45,7 +45,12 @@ export default async function TravelPage() {
   if (reservationError || requestError || reviewError) return <main className="min-h-screen bg-[#081321] p-6 text-white"><div className="mx-auto max-w-5xl rounded-2xl border border-amber-300/25 bg-amber-300/10 p-5 text-sm text-amber-100">Travel request storage is not available yet. The travel database migration must be applied before reservations and requests can be loaded.</div></main>;
   const items = (reservations ?? []) as Reservation[];
   const changes = (requests ?? []) as ChangeRequest[];
-  const canDecide = ["owner", "admin", "manager"].includes(membership.role);
+  const { data: travelApproval, error: travelPermissionError } = await supabase
+    .from("organization_permissions").select("id")
+    .eq("organization_id", membership.organization_id).eq("user_id", user.id)
+    .eq("permission_key", "travel.approve").maybeSingle();
+  if (travelPermissionError) throw new Error("Unable to verify travel approval permissions.");
+  const canDecide = Boolean(travelApproval);
   const flights = items.filter((item) => item.reservation_type === "flight");
   const hotels = items.filter((item) => item.reservation_type === "hotel");
   const requestableItems = items.filter((item) => item.traveler_user_id === user.id);

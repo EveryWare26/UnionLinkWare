@@ -219,6 +219,12 @@ export default async function PermissionsPage() {
           </Link>
         </div>
 
+        <div className="mt-6">
+          <Link href="/organization-admin/travel-permissions" className="inline-flex rounded-lg border border-cyan-500/40 px-5 py-3 text-sm font-semibold text-cyan-300 hover:bg-cyan-500/10">
+            Manage Travel Permissions →
+          </Link>
+        </div>
+
       </div>
     </main>
   );
