@@ -104,7 +104,7 @@ export default async function CompanyOverview({
   const canEdit = Boolean(user && membership && ["owner", "admin"].includes(membership.role));
 
   return (
-    <main className="min-h-screen bg-[#f4f7fc] text-slate-950">
+    <main className="min-h-screen bg-[linear-gradient(180deg,#e8f1ff_0%,#edf0ff_30%,#e8f7fb_66%,#eeeaff_100%)] text-slate-950">
       <header className="relative overflow-hidden bg-[#101d3a] px-5 pb-8 pt-5 text-white md:px-10 md:pb-11">
         <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl"/>
         <div className="pointer-events-none absolute -bottom-36 left-1/3 h-80 w-80 rounded-full bg-violet-500/20 blur-3xl"/>
