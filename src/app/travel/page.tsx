@@ -45,17 +45,17 @@ export default async function TravelPage() {
   const canDecide = ["owner", "admin", "manager"].includes(membership.role);
   const flights = items.filter((item) => item.reservation_type === "flight");
   const hotels = items.filter((item) => item.reservation_type === "hotel");
-  const travelPhoto = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1900&q=85";
+  const travelPhoto = "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=2000&q=85";
   return <main className="min-h-screen bg-[#081321] px-4 py-6 text-slate-100 sm:px-6 lg:px-9">
     <div className="mx-auto max-w-6xl">
       <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-cyan-300 hover:text-white"><ArrowLeft size={16}/> Back to Workspace</Link>
       <header className="relative mt-6 overflow-hidden rounded-[28px] border border-white/10 bg-[#102b48] shadow-[0_24px_70px_rgba(0,0,0,.28)]">
-        <img src={travelPhoto} alt="Beautiful travel destination with a scenic coastal view and a welcoming journey atmosphere" className="absolute inset-0 h-full w-full object-cover"/>
+        <img src={travelPhoto} alt="Modern city skyline at dusk, representing business travel and arriving in a new city" className="absolute inset-0 h-full w-full object-cover"/>
         <div className="absolute inset-0 bg-gradient-to-r from-[#061426]/95 via-[#071a2e]/75 to-[#071a2e]/20"/>
         <div className="relative max-w-2xl px-6 py-10 sm:px-9 sm:py-12">
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-100/20 bg-slate-950/30 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-cyan-100 backdrop-blur"><Compass size={13}/> ULW travel & hospitality</div>
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Make every journey count.</h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-white/85">Your travel workspace for itineraries, stays, local discoveries and getting there—with your plans and company travel requests in one place.</p>
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Arrive ready for what’s next.</h1>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-white/85">From airport arrivals and city hotels to client meetings and the journey home, keep every business trip connected in one workspace.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#itinerary" className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#f3d38b] to-[#c89543] px-4 py-3 text-xs font-bold text-slate-950"><CalendarDays size={15}/> View my itinerary</a>
             <a href="#discover" className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-xs font-semibold text-white backdrop-blur"><MapPinned size={15}/> Explore nearby</a>
@@ -63,11 +63,32 @@ export default async function TravelPage() {
         </div>
       </header>
 
+      <section className="mt-5 grid gap-4 md:grid-cols-2">
+        <article className="group relative min-h-[220px] overflow-hidden rounded-2xl border border-white/10 shadow-lg">
+          <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=85" alt="Business professionals collaborating around a boardroom table" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"/>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#061426]/95 via-[#061426]/25 to-transparent"/>
+          <div className="absolute bottom-0 p-5"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-200">Meet with purpose</p><h2 className="mt-2 text-xl font-semibold text-white">Make the connection count.</h2><p className="mt-1 text-xs text-white/80">From boardrooms to new business opportunities.</p></div>
+        </article>
+        <article className="group relative min-h-[220px] overflow-hidden rounded-2xl border border-white/10 shadow-lg">
+          <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85" alt="Passenger aircraft departing above the clouds" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"/>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#061426]/95 via-[#061426]/15 to-transparent"/>
+          <div className="absolute bottom-0 p-5"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-200">On the move</p><h2 className="mt-2 text-xl font-semibold text-white">Your next destination awaits.</h2><p className="mt-1 text-xs text-white/80">Keep flights, stays and schedules together.</p></div>
+        </article>
+      </section>
+
       <section id="itinerary" className="mt-8 scroll-mt-24">
         <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-300">Your travel at a glance</p><h2 className="mt-2 text-2xl font-semibold text-white">Itinerary & reservations</h2><p className="mt-1 text-sm text-slate-400">Connected flight and hotel bookings visible to your organization role.</p></div><div className="flex gap-2 text-xs text-slate-400"><span className="rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5">{flights.length} flights</span><span className="rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5">{hotels.length} stays</span></div></div>
         {items.length ? <div className="mt-5 grid gap-4 lg:grid-cols-2">
           {items.map((item) => { const data = item.itinerary || {}; const from = field(data,"from","origin","departure_city","departure"); const to = field(data,"to","destination","arrival_city","arrival"); const date = field(data,"date","departure_date","check_in","start_date"); const end = field(data,"return_date","check_out","end_date"); const time = field(data,"time","departure_time","check_in_time"); const confirmation = item.booking_reference || field(data,"confirmation","confirmation_number") || "Reference not listed"; return <article key={item.id} className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#142b46] to-[#0d1d31] p-5 shadow-[0_14px_36px_rgba(0,0,0,.18)]"><div className="flex items-start justify-between gap-3"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl border border-cyan-200/10 bg-cyan-300/10 text-cyan-200">{item.reservation_type==="flight"?<Plane size={20}/>:<Hotel size={20}/>}</div><div><div className="text-[10px] font-bold uppercase tracking-[.18em] text-cyan-300">{item.reservation_type==="flight"?"Flight reservation":"Hotel reservation"}</div><h3 className="mt-1 font-semibold text-white">{item.provider_name || (item.reservation_type==="flight"?"Airline not listed":"Hotel not listed")}</h3></div></div><span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-200">Connected</span></div><div className="mt-5 rounded-xl border border-white/[.07] bg-slate-950/20 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] uppercase tracking-wider text-slate-500">{item.reservation_type==="flight"?"Route":"Stay location"}</p><p className="mt-1 text-lg font-semibold text-white">{from && to ? `${from} → ${to}` : to || from || "Details in booking"}</p></div><div className="text-right"><p className="text-[10px] uppercase tracking-wider text-slate-500">{item.reservation_type==="flight"?"Departure":"Check-in"}</p><p className="mt-1 text-sm font-semibold text-slate-200">{date || "Date not listed"}</p></div></div>{(time || end) && <p className="mt-3 text-xs text-slate-400">{time ? `Time: ${time}` : ""}{time && end ? " · " : ""}{end ? `Return / check-out: ${end}` : ""}</p>}<p className="mt-3 text-[10px] text-slate-500">Confirmation: {confirmation}</p></div><a href={mapSearch(to || from || "travel destination")} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-cyan-300 hover:text-white"><MapPin size={14}/> View location on map <ExternalLink size={12}/></a></article>; })}
         </div> : <div className="mt-5 rounded-2xl border border-dashed border-white/15 bg-white/[.025] p-7"><div className="flex items-center gap-3"><Luggage className="text-cyan-300" size={22}/><div><h3 className="font-semibold text-white">Your next journey starts here</h3><p className="mt-1 text-sm text-slate-400">No flight or hotel reservations are connected yet. When bookings are imported or connected, your itinerary will appear here.</p></div></div></div>}
+      </section>
+
+      <section className="mt-9">
+        <div className="mb-4"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-300">Your city, at a glance</p><h2 className="mt-2 text-2xl font-semibold text-white">Explore the area around you</h2><p className="mt-1 text-sm text-slate-400">Open the map to explore nearby business districts, hotels, restaurants, airports and transit connections.</p></div>
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#10243b] shadow-[0_18px_48px_rgba(0,0,0,.25)]">
+          <iframe title="Explore nearby business travel locations on Google Maps" src="https://maps.google.com/maps?q=business%20districts%20hotels%20restaurants%20and%20transit&output=embed" className="h-[320px] w-full border-0 sm:h-[390px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade"/>
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4"><div className="flex items-center gap-2 text-xs text-slate-300"><MapPinned size={16} className="text-cyan-300"/> Explore businesses and services around a selected destination</div><a href="https://www.google.com/maps/search/?api=1&query=business+districts+hotels+restaurants+transit+near+me" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-cyan-300/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-300/20">Open interactive map <ExternalLink size={13}/></a></div>
+        </div>
       </section>
 
       <section id="discover" className="mt-9 scroll-mt-24">
