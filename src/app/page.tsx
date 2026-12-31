@@ -72,17 +72,10 @@ export default async function Home() {
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 md:text-[15px]">A connected command center for your people, operations and opportunities. Bring your organization’s work into one considered experience.</p>
               <div className="mt-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-blue-200"><Globe2 size={14} className="text-amber-300"/> Connecting Companies to Communities.</div>
             </div>
-            <div className="flex w-full flex-col gap-3 xl:w-[330px] xl:shrink-0">
-              <div className="relative min-h-[210px] overflow-hidden rounded-2xl border border-white/15 shadow-[0_18px_48px_rgba(0,0,0,.32)] sm:min-h-[240px]">
-                <img src="/images/ulw-community-team.webp" alt="Smiling colleagues building connections and sharing ideas" className="absolute inset-0 h-full w-full object-cover"/>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#071326]/90 via-[#071326]/10 to-transparent"/>
-                <div className="absolute inset-x-0 bottom-0 p-4"><div className="text-[9px] font-bold uppercase tracking-[.2em] text-cyan-200">Connecting Companies to Communities</div><p className="mt-1 text-base font-semibold leading-snug text-white">Better connections. Brighter possibilities.</p></div>
-              </div>
-              <div className="relative h-[112px] overflow-hidden rounded-xl border border-white/10 shadow-lg">
-                <img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1200" alt="Smiling professionals collaborating in a bright modern workplace" className="absolute inset-0 h-full w-full object-cover"/>
-                <div className="absolute inset-0 bg-gradient-to-r from-[#071326]/85 to-transparent"/>
-                <div className="absolute bottom-0 left-0 p-3"><span className="text-[9px] font-bold uppercase tracking-[.18em] text-amber-200">People first. Always.</span></div>
-              </div>
+            <div className="relative min-h-[230px] w-full overflow-hidden rounded-2xl border border-white/15 shadow-[0_18px_48px_rgba(0,0,0,.32)] xl:w-[330px] xl:shrink-0 sm:min-h-[270px]">
+              <img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1200" alt="Smiling professionals collaborating in a bright modern workplace" className="absolute inset-0 h-full w-full object-cover"/>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#071326]/85 via-[#071326]/5 to-transparent"/>
+              <div className="absolute inset-x-0 bottom-0 p-4"><div className="text-[9px] font-bold uppercase tracking-[.2em] text-cyan-200">Connecting Companies to Communities</div><p className="mt-1 text-base font-semibold leading-snug text-white">Better connections. Brighter possibilities.</p></div>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row xl:flex-col">
               {memberships.length > 1 ? <form action={selectOrganization} className="flex flex-col gap-2 sm:flex-row xl:flex-col">
@@ -98,6 +91,13 @@ export default async function Home() {
         </section>
 
         {requiresSelection && <div className="mt-5 rounded-xl border border-amber-300/30 bg-amber-300/10 p-4 text-sm text-amber-100">Choose an organization above before opening organization-specific workspaces. Access is checked against your active membership.</div>}
+
+        <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-[#102b49] to-[#0a1b30] p-4 sm:p-5">
+          <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(220px,320px)]">
+            <div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-amber-200">People first. Always.</div><h2 className="mt-2 text-lg font-semibold text-white">A community built on meaningful connections.</h2><p className="mt-1 text-sm leading-6 text-slate-300">A place for people, teams and organizations to move forward together.</p></div>
+            <img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1200" alt="Professionals sharing ideas and collaborating" className="h-36 w-full rounded-2xl object-cover"/>
+          </div>
+        </section>
 
         <div className="mt-9 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div><div className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-300">Explore your platform</div><h2 className="mt-2 text-xl font-semibold tracking-tight text-white md:text-2xl">A more connected way to work.</h2><p className="mt-1 text-xs text-slate-400">Purpose-built spaces for the work that moves your organization forward.</p></div>
