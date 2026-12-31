@@ -53,7 +53,7 @@ const modules = [
   },
   {
     title: "Company Cards",
-    description: "Open the company's card administration area.",
+    description: "Manage company-card visibility, spending controls, transaction oversight, and future mobile wallet provisioning.",
     href: "/organization-admin/cards",
     icon: "💳",
   },
