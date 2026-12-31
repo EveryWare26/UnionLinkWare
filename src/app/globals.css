@@ -33,3 +33,9 @@ body { margin: 0; background: #07111f; color: #e8eef8; font-family: Arial, Helve
 /* Stronger form contrast across organization and community pages */
 input, textarea, select { color:#172033; }
 input::placeholder, textarea::placeholder { color:#64748b; opacity:1; }
+
+
+/* Keyboard focus and narrow-screen layout safeguards */
+:where(a, button, summary, input, textarea, select, [tabindex]):focus-visible { outline: 3px solid #67e8f9; outline-offset: 3px; }
+.ulw-dashboard { overflow-x: clip; }
+@media (max-width: 640px) { .ulw-dashboard .ulw-module-card { min-width: 0; } }

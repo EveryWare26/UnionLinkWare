@@ -5,7 +5,7 @@ import { selectOrganization } from "./organization-actions";
 import {
   Activity, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ChevronRight, FolderOpen, HeartHandshake,
   CircleDollarSign, Command, FileText, LayoutDashboard, LifeBuoy, LockKeyhole,
-  MessageSquareText, Settings2, ShieldCheck, Users, Workflow, Sparkles, Globe2
+  MessageSquareText, Settings2, ShieldCheck, Users, Workflow, Sparkles, Globe2, Menu
 } from "lucide-react";
 
 const nav = [
@@ -29,7 +29,7 @@ const modules = [
   {title:"Approval Center",desc:"Review requests, delegated authority and auditable decisions.",icon:CheckCircle2,tag:"Governance",href:null,tone:"cyan"},
   {title:"Financial Security",desc:"Transaction oversight, receipts, expenses and payment controls.",icon:ShieldCheck,tag:"Finance",href:"/organization-admin/cards",tone:"emerald"},
   {title:"Reservations & Travel",desc:"Review connected reservations and submit permission-controlled flight or hotel change requests.",icon:CalendarDays,tag:"Travel",href:"/travel",tone:"blue"},
-  {title:"ULW Career Pathways",desc:"Connect students, schools and employers with career opportunities.",icon:Workflow,tag:"Community",href:"/careers",tone:"gold"},
+  {title:"ULW Career Pathways",desc:"Explore opportunities through a current employee’s referral and connect with employers.",icon:Workflow,tag:"Employee referral",href:"/careers",tone:"gold"},
   {title:"Hire US",desc:"Connect local employers with graduating young adults, local talent, paid work and apprenticeships.",icon:Users,tag:"Community impact",href:"/hire-us",tone:"violet"},
   {title:"UnionLinkWare Community Foundation",desc:"Coordinate school support, essentials, athletics, youth opportunity and student meals through one accountable community foundation.",icon:HeartHandshake,tag:"Community impact",href:"/community-foundation",tone:"emerald"}
 ];
@@ -45,8 +45,8 @@ export default async function Home() {
       <div className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.22em] text-slate-500">Your workspace</div>
       <nav className="space-y-1">
         {nav.map(({ label, icon: Icon, href }, i) => {
-          const className = `ulw-nav-item flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition ${i === 0 ? "ulw-nav-active" : href ? "text-slate-300 hover:bg-white/[.06] hover:text-white" : "cursor-not-allowed text-slate-600"}`;
-          const content = <><Icon size={17}/><span>{label}</span>{i === 0 && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]"/>}{!href && <span className="ml-auto text-[8px] font-bold uppercase tracking-wider text-slate-600">Soon</span>}</>;
+          const className = `ulw-nav-item flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition ${i === 0 ? "ulw-nav-active" : href ? "text-slate-300 hover:bg-white/[.06] hover:text-white" : "cursor-not-allowed text-slate-600"}`;
+          const content = <><Icon size={17} aria-hidden="true"/><span>{label}</span>{i === 0 && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]"/>}{!href && <span className="ml-auto text-[8px] font-bold uppercase tracking-wider text-slate-500">In development</span>}</>;
           return href ? <a key={label} href={href} className={className}>{content}</a> : <div key={label} className={className} aria-disabled="true" title="This workspace is still in development">{content}</div>;
         })}
       </nav>
@@ -59,9 +59,21 @@ export default async function Home() {
     </aside>
 
     <section className="lg:pl-[274px]">
-      <header className="ulw-topbar sticky top-0 z-10 flex h-[68px] items-center justify-between px-5 md:px-9">
-        <div className="flex items-center gap-2 text-xs text-slate-400"><span>Workspace</span><ChevronRight size={13}/><span className="font-semibold text-slate-100">Dashboard</span></div>
-        <div className="flex items-center gap-3"><div className="hidden max-w-48 truncate text-xs text-slate-400 sm:block">{user?.email ?? "Signed in"}</div><form action={signOut}><button className="ulw-ghost-button rounded-xl px-3.5 py-2 text-xs font-semibold">Sign out</button></form></div>
+      <header className="ulw-topbar sticky top-0 z-10 flex min-h-[68px] items-center justify-between gap-3 px-4 py-2 md:px-9">
+        <div className="flex min-w-0 items-center gap-2 text-xs text-slate-400">
+          <details className="relative shrink-0 lg:hidden">
+            <summary className="ulw-ghost-button flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold [&::-webkit-details-marker]:hidden"><Menu size={16} aria-hidden="true"/><span>Menu</span></summary>
+            <nav aria-label="Mobile workspace navigation" className="absolute left-0 top-full z-30 mt-2 max-h-[70vh] w-[min(19rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/10 bg-[#0b1b2e] p-2 shadow-2xl">
+              <ul className="space-y-1">
+                {nav.map(({ label, icon: Icon, href }) => <li key={label}>
+                  {href ? <a href={href} aria-current={href === "/" ? "page" : undefined} className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-white/[.07]"><Icon size={17} aria-hidden="true"/><span>{label}</span></a> : <span aria-disabled="true" className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-500"><Icon size={17} aria-hidden="true"/><span>{label}</span><span className="ml-auto text-[9px] font-bold uppercase tracking-wider">In development</span></span>}
+                </li>)}
+              </ul>
+            </nav>
+          </details>
+          <span className="truncate">Workspace</span><ChevronRight size={13} aria-hidden="true"/><span className="truncate font-semibold text-slate-100">Dashboard</span>
+        </div>
+        <div className="flex items-center gap-3"><div className="hidden max-w-48 truncate text-xs text-slate-400 sm:block">{user?.email ?? "Signed in"}</div><form action={signOut}><button className="ulw-ghost-button min-h-11 rounded-xl px-3.5 py-2 text-xs font-semibold">Sign out</button></form></div>
       </header>
 
       <div className="mx-auto max-w-[1450px] px-5 pb-12 pt-7 md:px-9 md:pt-10">
@@ -106,8 +118,8 @@ export default async function Home() {
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
           {modules.map(({ title, desc, icon: Icon, tag, href, tone }, index) => {
-            const card = <><div className="flex items-start justify-between"><div className={`ulw-module-icon tone-${tone} grid h-11 w-11 place-items-center rounded-2xl`}><Icon size={19}/></div>{href ? <ArrowUpRight size={17} className="text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan-300"/> : <span className="rounded-full border border-white/10 px-2 py-1 text-[8px] font-bold uppercase tracking-wider text-slate-500">In development</span>}</div><div className="mt-5 text-[15px] font-semibold tracking-tight text-white">{title}</div><p className="mt-2 text-xs leading-[1.7] text-slate-400">{desc}</p><div className="mt-5 flex items-center justify-between border-t border-white/[.07] pt-3"><span className="text-[9px] font-bold uppercase tracking-[.18em] text-slate-500">{tag}</span>{href && <span className="text-[10px] font-semibold text-cyan-300">Open workspace</span>}</div></>;
-            return href ? <a key={title} href={href} className="ulw-module-card group rounded-2xl p-5 transition duration-200 hover:-translate-y-1">{card}</a> : <div key={title} className="ulw-module-card rounded-2xl p-5 opacity-75" aria-disabled="true">{card}</div>;
+            const card = <><div className="flex items-start justify-between"><div className={`ulw-module-icon tone-${tone} grid h-11 w-11 place-items-center rounded-2xl`}><Icon size={19}/></div>{href ? <ArrowUpRight size={17} className="text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan-300"/> : <span className="rounded-full border border-white/10 px-2 py-1 text-[8px] font-bold uppercase tracking-wider text-slate-500">In development</span>}</div><h3 className="mt-5 text-[15px] font-semibold tracking-tight text-white">{title}</h3><p className="mt-2 text-xs leading-[1.7] text-slate-400">{desc}</p><div className="mt-5 flex items-center justify-between border-t border-white/[.07] pt-3"><span className="text-[9px] font-bold uppercase tracking-[.18em] text-slate-500">{tag}</span>{href && <span className="text-[10px] font-semibold text-cyan-300">Open workspace</span>}</div></>;
+            return href ? <a key={title} href={href} aria-label={`Open ${title}`} className="ulw-module-card group min-w-0 rounded-2xl p-5 transition duration-200 hover:-translate-y-1">{card}</a> : <div key={title} className="ulw-module-card min-w-0 rounded-2xl p-5 opacity-75" aria-disabled="true">{card}</div>;
           })}
         </div>
 
