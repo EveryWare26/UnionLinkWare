@@ -14,7 +14,7 @@ export async function createTravelChangeRequest(formData: FormData) {
   const preferredTimeWindow = String(formData.get("preferredTimeWindow") || "").trim().slice(0, 160);
   const details = String(formData.get("details") || "").trim();
   const reason = String(formData.get("reason") || "").trim().slice(0, 1000);
-  const isValidDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+  const isValidDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
   if (!reservationId || !isValidDate(preferredDate) || !details || details.length > 2000) {
     throw new Error("Choose a reservation and a valid preferred date, then describe the requested change (up to 2,000 characters).");
   }

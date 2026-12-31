@@ -10,6 +10,7 @@ type Reservation = {
   provider_name: string | null;
   booking_reference: string | null;
   itinerary: Record<string, unknown>;
+  traveler_user_id: string;
   created_at?: string;
 };
 type ChangeRequest = {
@@ -34,7 +35,7 @@ export default async function TravelPage() {
   if (!user) redirect("/login");
   if (!membership) redirect("/");
   const [{ data: reservations, error: reservationError }, { data: requests, error: requestError }, { data: reviews, error: reviewError }] = await Promise.all([
-    supabase.from("travel_reservations").select("id,reservation_type,provider_name,booking_reference,itinerary,created_at")
+    supabase.from("travel_reservations").select("id,reservation_type,traveler_user_id,provider_name,booking_reference,itinerary,created_at")
       .eq("organization_id", membership.organization_id).order("created_at", { ascending: false }),
     supabase.from("travel_change_requests").select("id,change_type,requested_changes,reason,status,created_at,decision_note,requester_id,traveler_user_id")
       .eq("organization_id", membership.organization_id).order("created_at", { ascending: false }),
