@@ -1,122 +1,29 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getOrganizationContext } from "../../lib/supabase/organization-context";
-import { completeOnboardingItem } from "./actions";
+import { submitOnboardingCompletion, verifyOnboardingCompletion } from "./actions";
 
-type Assignment = {
-  id: string;
-  program_id: string;
-  due_at: string | null;
-  completed_at: string | null;
-};
+type Assignment={id:string;program_id:string;due_at:string|null;completed_at:string|null};
+type Program={id:string;title:string;description:string|null};
+type Item={id:string;program_id:string;title:string;instructions:string|null;item_type:string;required:boolean;requires_verification:boolean;position:number};
+type Completion={id:string;assignment_id:string;item_id:string;completed_at:string;verified_at:string|null;verification_notes:string|null};
 
-type Program = { id: string; title: string; description: string | null };
-type Item = {
-  id: string;
-  program_id: string;
-  title: string;
-  instructions: string | null;
-  item_type: string;
-  required: boolean;
-  requires_verification: boolean;
-  position: number;
-};
-type Completion = { assignment_id: string; item_id: string; verified_at: string | null };
-
-export default async function OnboardingPage() {
-  const { supabase, user, membership } = await getOrganizationContext();
-  if (!user) redirect("/login");
-  if (!membership) redirect("/");
-
-  const { data: assignments, error: assignmentError } = await supabase
-    .from("onboarding_assignments")
-    .select("id, program_id, due_at, completed_at")
-    .eq("organization_id", membership.organization_id)
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: true });
-
-  if (assignmentError) {
-    return <main className="min-h-screen bg-slate-50 px-5 py-10 text-slate-900"><div className="mx-auto max-w-3xl"><Link href="/" className="text-sm text-blue-700">← ULW workspace</Link><h1 className="mt-8 text-3xl font-semibold">Your onboarding</h1><p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Onboarding records are not available yet. Please contact your organization administrator.</p></div></main>;
-  }
-
-  const rows = (assignments ?? []) as Assignment[];
-  const programIds = [...new Set(rows.map((assignment) => assignment.program_id))];
-  const assignmentIds = rows.map((assignment) => assignment.id);
-
-  const [{ data: programs }, { data: items }, { data: completions, error: completionError }] = await Promise.all([
-    programIds.length
-      ? supabase.from("onboarding_programs").select("id, title, description").in("id", programIds)
-      : Promise.resolve({ data: [] }),
-    programIds.length
-      ? supabase.from("onboarding_items").select("id, program_id, title, instructions, item_type, required, requires_verification, position").in("program_id", programIds).order("position", { ascending: true })
-      : Promise.resolve({ data: [] }),
-    assignmentIds.length
-      ? supabase.from("onboarding_item_completions").select("assignment_id, item_id, verified_at").in("assignment_id", assignmentIds).eq("completed_by", user.id)
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-
-  const programRows = (programs ?? []) as Program[];
-  const itemRows = (items ?? []) as Item[];
-  const completionRows = (completions ?? []) as Completion[];
-  const completionByKey = new Map(completionRows.map((completion) => [completion.assignment_id + ":" + completion.item_id, completion]));
-  const isComplete = (assignmentId: string, item: Item) => {
-    const completion = completionByKey.get(assignmentId + ":" + item.id);
-    return Boolean(completion && (!item.requires_verification || completion.verified_at));
-  };
-  const requiredTotal = rows.reduce((total, assignment) => total + itemRows.filter((item) => item.program_id === assignment.program_id && item.required).length, 0);
-  const requiredDone = rows.reduce((total, assignment) => total + itemRows.filter((item) => item.program_id === assignment.program_id && item.required && isComplete(assignment.id, item)).length, 0);
-  const percent = requiredTotal ? Math.round(requiredDone / requiredTotal * 100) : 0;
-
-  return (
-    <main className="min-h-screen bg-slate-50 px-5 py-10 text-slate-900">
-      <div className="mx-auto max-w-3xl">
-        <Link href="/" className="text-sm text-blue-700">← ULW workspace</Link>
-        <p className="mt-8 text-xs font-semibold uppercase tracking-[.2em] text-blue-700">UnionLinkWare · Employee setup</p><p className="mt-2 text-xs font-semibold tracking-[.16em] text-blue-700">Everyone. Everywhere. Connected.</p>
-        <h1 className="mt-2 text-3xl font-semibold">Your onboarding</h1>
-        <p className="mt-3 text-slate-600">Review each assigned requirement and record your completion. Required items contribute to your onboarding progress.</p>
-
-        <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between gap-3"><span className="font-semibold">Required-item progress</span><span className="text-sm tabular-nums text-slate-500">{requiredDone} of {requiredTotal} complete</span></div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-600" style={{ width: percent + "%" }} /></div>
-          <p className="mt-2 text-xs text-slate-500">{percent}% complete</p>
-        </section>
-
-        {completionError && <p role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Completion status could not be fully loaded. Refresh this page or contact your administrator.</p>}
-
-        <div className="mt-5 space-y-4">
-          {rows.map((assignment) => {
-            const program = programRows.find((row) => row.id === assignment.program_id);
-            const programItems = itemRows.filter((item) => item.program_id === assignment.program_id);
-            const requiredItems = programItems.filter((item) => item.required);
-            const allRequiredDone = requiredItems.every((item) => isComplete(assignment.id, item));
-            return (
-              <section key={assignment.id} className="rounded-2xl border border-slate-200 bg-white p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div><h2 className="text-lg font-semibold">{program?.title ?? "Assigned onboarding"}</h2><p className="mt-1 text-sm text-slate-500">{program?.description ?? "Complete the requirements assigned by your organization."}</p></div>
-                  <span className={allRequiredDone ? "rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800" : "rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800"}>{allRequiredDone ? "Requirements complete" : "In progress"}</span>
-                </div>
-                {assignment.due_at && <p className="mt-3 text-xs text-slate-500">Due {new Date(assignment.due_at).toLocaleDateString()}</p>}
-                <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-                  {programItems.map((item) => {
-                    const completion = completionByKey.get(assignment.id + ":" + item.id);
-                    const done = isComplete(assignment.id, item);
-                    const awaitingVerification = Boolean(completion && item.requires_verification && !completion.verified_at);
-                    return <div key={item.id} className="rounded-xl border border-slate-100 p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">{item.title}</h3><span className="text-xs text-slate-500">{item.required ? "Required" : "Optional"} · {item.item_type.replaceAll("_", " ")}{item.requires_verification ? " · Manager verification" : ""}</span></div>
-                      {item.instructions && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{item.instructions}</p>}
-                      {item.item_type === "document" || item.item_type === "presentation" || item.item_type === "training_video" ? <p className="mt-2 text-xs text-slate-400">Training media is not attached yet. Contact your administrator if this item requires a file or video.</p> : null}
-                      {done ? <p className="mt-3 text-sm font-semibold text-emerald-700">✓ {item.requires_verification ? "Verified by your manager" : "Completion recorded"}</p> : awaitingVerification ? <p className="mt-3 text-sm font-semibold text-amber-700">Submitted · awaiting manager verification</p> : <form action={completeOnboardingItem} className="mt-3"><input type="hidden" name="assignment_id" value={assignment.id}/><input type="hidden" name="item_id" value={item.id}/><button className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Submit completion</button></form>}
-                    </div>;
-                  })}
-                  {!programItems.length && <p className="text-sm text-slate-500">No requirements have been added to this program yet. Contact your administrator.</p>}
-                </div>
-              </section>
-            );
-          })}
-          {!rows.length && <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No onboarding programs have been assigned yet. Contact your company administrator if you expected an assignment.</div>}
-        </div>
-        <p className="mt-8 text-xs text-slate-400">Your company workspace access is controlled by organization policy. This page does not itself grant or remove workspace permissions.</p>
-      </div>
-    </main>
-  );
+export default async function EmployeeOnboardingPage(){
+ const {supabase,user,membership}=await getOrganizationContext();
+ if(!user)redirect("/login"); if(!membership)redirect("/");
+ const [{data:assignments,error:ae},{data:programs,error:pe}]=await Promise.all([
+  supabase.from("onboarding_assignments").select("id,program_id,due_at,completed_at").eq("organization_id",membership.organization_id).eq("user_id",user.id).order("created_at",{ascending:false}),
+  supabase.from("onboarding_programs").select("id,title,description").eq("organization_id",membership.organization_id)
+ ]);
+ if(ae||pe)return <main className="min-h-screen bg-slate-50 p-6"><div className="mx-auto max-w-3xl rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Your onboarding workspace is not available yet. The onboarding database migrations must be applied before you can submit training completions.</div></main>;
+ const ars=(assignments??[]) as Assignment[],prs=(programs??[]) as Program[];
+ const [{data:items,error:ie},{data:completions,error:ce}]=ars.length?await Promise.all([
+  supabase.from("onboarding_items").select("id,program_id,title,instructions,item_type,required,requires_verification,position").eq("organization_id",membership.organization_id).in("program_id",ars.map(a=>a.program_id)).order("position"),
+  supabase.from("onboarding_item_completions").select("id,assignment_id,item_id,completed_at,verified_at,verification_notes").eq("organization_id",membership.organization_id).in("assignment_id",ars.map(a=>a.id))
+ ]):[{data:[],error:null},{data:[],error:null}];
+ const its=(items??[]) as Item[],cs=(completions??[]) as Completion[],pmap=new Map(prs.map(p=>[p.id,p])),cmap=new Map(cs.map(c=>[c.assignment_id+":"+c.item_id,c]));
+ const canVerify=["owner","admin"].includes(membership.role);
+ return <main className="min-h-screen bg-slate-50 px-5 py-8"><div className="mx-auto max-w-4xl"><Link href="/" className="text-sm font-medium text-blue-700">← Back to Workspace</Link><header className="mt-7"><p className="text-xs font-semibold uppercase tracking-[.18em] text-blue-700">Employee learning</p><h1 className="mt-2 text-3xl font-semibold text-slate-950">My Onboarding</h1><p className="mt-2 text-sm text-slate-600">Complete assigned requirements and submit items for manager verification when requested.</p></header>
+ {(ie||ce)&&<div role="alert" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Some onboarding progress could not be loaded. Refresh or contact your organization administrator.</div>}
+ <div className="mt-7 space-y-5">{ars.map(a=>{const p=pmap.get(a.program_id),pi=its.filter(i=>i.program_id===a.program_id),done=pi.filter(i=>{const c=cmap.get(a.id+":"+i.id);return c&&(!i.requires_verification||c.verified_at)}).length,required=pi.filter(i=>i.required),complete=required.every(i=>{const c=cmap.get(a.id+":"+i.id);return c&&(!i.requires_verification||c.verified_at)});return <section key={a.id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-semibold text-slate-950">{p?.title||"Assigned onboarding"}</h2><p className="mt-1 text-sm text-slate-500">{p?.description||"Complete each required item below."}</p>{a.due_at&&<p className="mt-2 text-xs text-slate-500">Due {new Date(a.due_at).toLocaleDateString()}</p>}</div><span className={complete?"rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700":"rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700"}>{complete?"Completed":done+" / "+pi.length+" items complete"}</span></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-600" style={{width:(pi.length?done/pi.length*100:0)+"%"}}/></div><div className="mt-5 space-y-3">{pi.map(i=>{const c=cmap.get(a.id+":"+i.id),verified=Boolean(c?.verified_at),submitted=Boolean(c),finished=submitted&&(!i.requires_verification||verified);return <article key={i.id} className="rounded-xl border border-slate-200 p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-medium text-slate-900">{i.title}{i.required&&<span className="ml-2 text-xs text-rose-600">Required</span>}</h3><p className="mt-1 text-xs capitalize text-slate-500">{i.item_type.replaceAll("_"," ")}{i.requires_verification?" · manager verification required":""}</p>{i.instructions&&<p className="mt-3 whitespace-pre-wrap text-sm text-slate-600">{i.instructions}</p>}</div><span className={finished?"text-xs font-semibold text-emerald-700":submitted?"text-xs font-semibold text-amber-700":"text-xs text-slate-500"}>{verified?"Verified":submitted?"Submitted for review":"Not completed"}</span></div>{!submitted&&<form action={submitOnboardingCompletion} className="mt-4"><input type="hidden" name="assignment_id" value={a.id}/><input type="hidden" name="item_id" value={i.id}/><button className="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white">Mark complete and submit</button></form>}{canVerify&&submitted&&!verified&&i.requires_verification&&<form action={verifyOnboardingCompletion} className="mt-4 flex flex-wrap items-center gap-2"><input type="hidden" name="completion_id" value={c?.id}/><input name="verification_notes" maxLength={500} placeholder="Optional verification note" className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs"/><button className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white">Verify completion</button></form>}{c?.verification_notes&&<p className="mt-2 text-xs text-slate-500">Manager note: {c.verification_notes}</p>}</article>})}{!pi.length&&<p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Your administrator has not added requirements to this program yet.</p>}</div></section>})}{!ars.length&&<div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"><h2 className="font-semibold text-slate-900">No assigned onboarding yet</h2><p className="mt-2 text-sm text-slate-500">Your company administrator will assign your training program here.</p></div>}</div></div></main>;
 }
