@@ -46,3 +46,42 @@ export async function decideTravelChangeRequest(formData: FormData) {
   if (error) throw new Error("Unable to save the travel request decision.");
   revalidatePath("/travel");
 }
+
+
+export async function createTravelPlaceReview(formData: FormData) {
+  const { supabase, user, membership } = await getOrganizationContext();
+  if (!user) redirect("/login");
+  if (!membership) redirect("/");
+  const placeType = String(formData.get("placeType") || "");
+  const placeName = String(formData.get("placeName") || "").trim();
+  const rating = Number(formData.get("rating"));
+  const reviewText = String(formData.get("reviewText") || "").trim();
+  if (!["restaurant","hotel"].includes(placeType) || placeName.length < 2 || placeName.length > 160 || !Number.isInteger(rating) || rating < 1 || rating > 5 || reviewText.length < 5 || reviewText.length > 2000) {
+    throw new Error("Please provide a place, a 1–5 star rating and a review.");
+  }
+  const photo = formData.get("photo");
+  let photoPath: string | null = null;
+  if (photo instanceof File && photo.size > 0) {
+    if (photo.size > 8 * 1024 * 1024 || !["image/jpeg","image/png","image/webp"].includes(photo.type)) {
+      throw new Error("Photos must be JPG, PNG or WebP and no larger than 8 MB.");
+    }
+    const extension = photo.type === "image/jpeg" ? "jpg" : photo.type === "image/png" ? "png" : "webp";
+    photoPath = `${membership.organization_id}/${user.id}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from("travel-review-photos").upload(photoPath, photo, { contentType: photo.type, upsert: false });
+    if (uploadError) throw new Error("Unable to upload this photo. Please try again.");
+  }
+  const { error } = await supabase.from("travel_place_reviews").insert({
+    organization_id: membership.organization_id,
+    author_id: user.id,
+    place_type: placeType,
+    place_name: placeName,
+    rating,
+    review_text: reviewText,
+    photo_path: photoPath
+  });
+  if (error) {
+    if (photoPath) await supabase.storage.from("travel-review-photos").remove([photoPath]);
+    throw new Error("Unable to save your review.");
+  }
+  revalidatePath("/travel");
+}
