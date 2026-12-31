@@ -63,7 +63,7 @@ export default function HireUsPage() {
               <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_32px_rgba(15,35,65,.06)] transition hover:-translate-y-1 hover:shadow-lg">
                 <div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-700"><Icon size={21}/></div>
                 <h3 className="mt-4 font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{detail}</p>
+                <p className="mt-2 text-sm leading-6 text-slate-700">{detail}</p>
               </article>
             ))}
           </div>
