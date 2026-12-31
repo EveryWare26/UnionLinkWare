@@ -120,3 +120,26 @@ export async function acceptCandidatePortalInvitation(token: string, fullName: s
   revalidatePath("/candidate-portal");
   redirect("/candidate-portal");
 }
+
+
+export async function revokeCandidatePortalInvitation(formData: FormData) {
+  const { user, membership } = await getOrganizationContext();
+  if (!user) redirect("/login");
+  if (!membership || !senderRoles.includes(membership.role as (typeof senderRoles)[number])) {
+    throw new Error("Only an active company member can manage candidate invitations.");
+  }
+  const invitationId = String(formData.get("invitation_id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(invitationId)) throw new Error("The invitation could not be identified.");
+  const admin = createSupabaseAdminClient();
+  const { data: updated, error } = await admin
+    .from("candidate_portal_invitations")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("id", invitationId)
+    .eq("organization_id", membership.organization_id)
+    .is("revoked_at", null)
+    .select("id")
+    .maybeSingle();
+  if (error || !updated) throw new Error("The invitation could not be revoked. Refresh and check its current status.");
+  revalidatePath("/organization-admin/candidates");
+  revalidatePath("/candidate-portal");
+}

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getOrganizationContext } from "../../../lib/supabase/organization-context";
 import { createCandidatePosting, hireCandidate, updateCandidateApplicationStatus } from "./actions";
-import { createCandidatePortalInvitation } from "../../candidate-invitations/actions";
+import { createCandidatePortalInvitation, revokeCandidatePortalInvitation } from "../../candidate-invitations/actions";
+import { createSupabaseAdminClient } from "../../../lib/supabase/admin";
 
 const statuses = ["submitted", "under_review", "interview", "offer", "hired", "declined"];
 
@@ -20,6 +21,14 @@ export default async function CandidateAdminPage() {
       .eq("organization_id", membership.organization_id).order("created_at", { ascending: false }),
     supabase.from("onboarding_programs").select("id,title").eq("organization_id", membership.organization_id).eq("active", true).order("created_at", { ascending: false }),
   ]);
+
+  const admin = createSupabaseAdminClient();
+  const { data: invitations, error: invitationsError } = await admin
+    .from("candidate_portal_invitations")
+    .select("id,invited_email,created_at,expires_at,accepted_at,revoked_at")
+    .eq("organization_id", membership.organization_id)
+    .order("created_at", { ascending: false })
+    .limit(100);
 
   const applicantIds = [...new Set((applications ?? []).map((application) => application.applicant_user_id))];
   const { data: profiles } = applicantIds.length
@@ -65,6 +74,31 @@ export default async function CandidateAdminPage() {
         <div className="sm:self-end"><button className="w-full rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white">Send candidate invitation</button></div>
       </form>
       <p className="mt-3 text-xs text-slate-400">Invitation links expire after seven days. Candidate access does not create an employee account or grant company employee permissions.</p>
+    </section>
+
+    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">Candidate invitation history</h2>
+        <span className="text-xs text-slate-500">Latest 100 invitations</span>
+      </div>
+      {invitationsError ? <p role="alert" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Invitation history could not be loaded. Refresh or contact an administrator.</p> : <div className="mt-4 space-y-3">
+        {(invitations ?? []).map((invitation) => {
+          const expired = !invitation.accepted_at && !invitation.revoked_at && new Date(invitation.expires_at).getTime() <= Date.now();
+          const status = invitation.revoked_at ? "Revoked" : invitation.accepted_at ? "Accepted" : expired ? "Expired" : "Pending";
+          return <article key={invitation.id} className="flex flex-col gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="break-all text-sm font-semibold">{invitation.invited_email}</p>
+              <p className="mt-1 text-xs text-slate-500">Invited {new Date(invitation.created_at).toLocaleDateString()} · Expires {new Date(invitation.expires_at).toLocaleDateString()}</p>
+              <p className="mt-1 text-xs font-medium text-slate-600">Status: {status}</p>
+            </div>
+            {!invitation.revoked_at && !expired && <form action={revokeCandidatePortalInvitation}>
+              <input type="hidden" name="invitation_id" value={invitation.id}/>
+              <button className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700">Revoke access</button>
+            </form>}
+          </article>;
+        })}
+        {!invitations?.length && <p className="rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500">No invitations have been sent by this organization.</p>}
+      </div>}
     </section>
 
     <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
