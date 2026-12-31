@@ -15,7 +15,7 @@ const nav = [
   { label: "Employee Directory", icon: Users, href: "/organization-admin/members" },
   { label: "Approval Center", icon: CheckCircle2, href: null },
   { label: "Financial Security", icon: LockKeyhole, href: "/organization-admin/cards" },
-  { label: "Reservations & Meetings", icon: CalendarDays, href: null },
+  { label: "Reservations & Meetings", icon: CalendarDays, href: "/travel" },
   { label: "Career Pathways", icon: Workflow, href: "/careers" },
   { label: "Hire US", icon: Users, href: "/hire-us" },
   { label: "User Guide & Tutorials", icon: LifeBuoy, href: "/user-guide" }
@@ -27,7 +27,7 @@ const modules = [
   {title:"Employee Directory",desc:"People, roles, work contact details and permission-aware profiles.",icon:Users,tag:"People",href:"/organization-admin/members"},
   {title:"Approval Center",desc:"Review requests, delegated authority and auditable decisions.",icon:CheckCircle2,tag:"Governance",href:null},
   {title:"Financial Security",desc:"Transaction oversight, receipts, expenses and payment controls.",icon:ShieldCheck,tag:"Finance",href:"/organization-admin/cards"},
-  {title:"Reservations & Meetings",desc:"Coordinate schedules, travel plans, attendees and updates.",icon:CalendarDays,tag:"Operations",href:null},
+  {title:"Reservations & Travel",desc:"Review connected reservations and submit permission-controlled flight or hotel change requests.",icon:CalendarDays,tag:"Travel",href:"/travel"},
   {title:"ULW Career Pathways",desc:"Connect students, schools and employers with career opportunities.",icon:Workflow,tag:"Community",href:"/careers"},
   {title:"Hire US",desc:"Connect local employers with graduating young adults, local talent, paid work and apprenticeships.",icon:Users,tag:"Community impact",href:"/hire-us"}
 ];
