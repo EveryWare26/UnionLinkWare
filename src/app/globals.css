@@ -29,3 +29,7 @@ body { margin: 0; background: #07111f; color: #e8eef8; font-family: Arial, Helve
 .ulw-ai-panel { background:radial-gradient(ellipse at 85% 15%,rgba(17,111,174,.23),transparent 38%),linear-gradient(135deg,#102b48,#0c1d32 65%,#0b192b);border:1px solid rgba(76,177,255,.2);box-shadow:0 18px 48px rgba(0,0,0,.18); }
 .ulw-trust-panel { background:linear-gradient(145deg,rgba(20,36,56,.92),rgba(12,25,42,.92));border:1px solid rgba(148,180,220,.14);box-shadow:0 18px 48px rgba(0,0,0,.14); }
 @media (prefers-reduced-motion:no-preference) { .ulw-module-card { transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; } }
+
+/* Stronger form contrast across organization and community pages */
+input, textarea, select { color:#172033; }
+input::placeholder, textarea::placeholder { color:#64748b; opacity:1; }
