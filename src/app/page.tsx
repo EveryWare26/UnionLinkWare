@@ -3,7 +3,7 @@ import { signOut } from "./login/actions";
 import { getOrganizationContext } from "@/lib/supabase/organization-context";
 import { selectOrganization } from "./organization-actions";
 import {
-  Activity, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ChevronRight, FolderOpen,
+  Activity, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ChevronRight, FolderOpen, HeartHandshake,
   CircleDollarSign, Command, FileText, LayoutDashboard, LifeBuoy, LockKeyhole,
   MessageSquareText, Settings2, ShieldCheck, Users, Workflow, Sparkles, Globe2
 } from "lucide-react";
@@ -17,6 +17,7 @@ const nav = [
   { label: "Financial Security", icon: LockKeyhole, href: "/organization-admin/cards" },
   { label: "Reservations & Meetings", icon: CalendarDays, href: "/travel" },
   { label: "Career Pathways", icon: Workflow, href: "/careers" },
+  { label: "Community Foundation", icon: HeartHandshake, href: "/community-foundation" },
   { label: "Hire US", icon: Users, href: "/hire-us" },
   { label: "User Guide & Tutorials", icon: LifeBuoy, href: "/user-guide" }
 ] as const;
@@ -29,7 +30,8 @@ const modules = [
   {title:"Financial Security",desc:"Transaction oversight, receipts, expenses and payment controls.",icon:ShieldCheck,tag:"Finance",href:"/organization-admin/cards",tone:"emerald"},
   {title:"Reservations & Travel",desc:"Review connected reservations and submit permission-controlled flight or hotel change requests.",icon:CalendarDays,tag:"Travel",href:"/travel",tone:"blue"},
   {title:"ULW Career Pathways",desc:"Connect students, schools and employers with career opportunities.",icon:Workflow,tag:"Community",href:"/careers",tone:"gold"},
-  {title:"Hire US",desc:"Connect local employers with graduating young adults, local talent, paid work and apprenticeships.",icon:Users,tag:"Community impact",href:"/hire-us",tone:"violet"}
+  {title:"Hire US",desc:"Connect local employers with graduating young adults, local talent, paid work and apprenticeships.",icon:Users,tag:"Community impact",href:"/hire-us",tone:"violet"},
+  {title:"UnionLinkWare Community Foundation",desc:"Coordinate school support, essentials, athletics, youth opportunity and student meals through one accountable community foundation.",icon:HeartHandshake,tag:"Community impact",href:"/community-foundation",tone:"emerald"}
 ];
 
 export default async function Home() {
