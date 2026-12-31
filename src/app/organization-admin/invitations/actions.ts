@@ -69,6 +69,20 @@ export async function createInvitation(formData: FormData) {
 
   const admin = createSupabaseAdminClient();
 
+  // Retire expired pending invitations before checking for an active duplicate.
+  const { error: expireError } = await admin
+    .from("organization_invitations")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("organization_id", organizationId)
+    .eq("invited_email", email)
+    .is("accepted_at", null)
+    .is("revoked_at", null)
+    .lte("expires_at", new Date().toISOString());
+
+  if (expireError) {
+    throw new Error("Could not refresh expired invitations.");
+  }
+
   const { data: existingInvitation, error: lookupError } = await admin
     .from("organization_invitations")
     .select("id")
