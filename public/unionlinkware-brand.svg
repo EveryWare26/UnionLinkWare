@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 210" role="img" aria-labelledby="title desc">
+<title id="title">UnionLinkWare</title><desc id="desc">Metallic ULW letters with blue and gold orbital lines and the Connecting Companies to Communities tagline.</desc>
+<defs><linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#aebfd4"/><stop offset=".7" stop-color="#f7fbff"/><stop offset="1" stop-color="#8c9db5"/></linearGradient><linearGradient id="gold"><stop stop-color="#8e5b18"/><stop offset=".45" stop-color="#ffe6a1"/><stop offset="1" stop-color="#b77a22"/></linearGradient><linearGradient id="blue"><stop stop-color="#0b6dff"/><stop offset=".5" stop-color="#6ee7ff"/><stop offset="1" stop-color="#1255d8"/></linearGradient></defs>
+<g fill="none" stroke-linecap="round"><path d="M75 110C180 12 540 5 652 104" stroke="url(#blue)" stroke-width="5"/><path d="M45 125C180 198 540 204 676 113" stroke="url(#gold)" stroke-width="7"/><path d="M91 94C230 30 500 30 625 91" stroke="#72caff" opacity=".5" stroke-width="1.5"/></g>
+<g fill="url(#metal)" stroke="#b77a22" stroke-width="2" paint-order="stroke"><text x="360" y="116" text-anchor="middle" font-family="Arial,sans-serif" font-size="105" font-weight="900" letter-spacing="-7">ULW</text></g>
+<text x="360" y="159" text-anchor="middle" fill="#f5f8ff" font-family="Arial,sans-serif" font-size="39" font-weight="700" letter-spacing="-.8">UnionLinkWare<tspan font-size="12" baseline-shift="super">™</tspan></text>
+<path d="M72 177H214M506 177H648" stroke="url(#gold)" stroke-width="2"/>
+<text x="360" y="183" text-anchor="middle" fill="#bcd2ed" font-family="Arial,sans-serif" font-size="13" letter-spacing="1.1">CONNECTING COMPANIES TO COMMUNITIES.</text>
+</svg>
