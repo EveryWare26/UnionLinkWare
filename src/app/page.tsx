@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import type { LucideIcon } from "lucide-react";
 import { signOut } from "./login/actions";
 import { getOrganizationContext } from "@/lib/supabase/organization-context";
 import { selectOrganization } from "./organization-actions";
@@ -8,7 +9,7 @@ import {
   MessageSquareText, Settings2, ShieldCheck, Users, Workflow, Sparkles, Globe2, Menu
 } from "lucide-react";
 
-const nav = [
+const nav: { label: string; icon: LucideIcon; href: string | null }[] = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/" },
   { label: "Company Overview", icon: Building2, href: "/company-overview" },
   { label: "Company Resources Hub", icon: FolderOpen, href: "/company-resources" },
@@ -20,7 +21,7 @@ const nav = [
   { label: "Community Foundation", icon: HeartHandshake, href: "/community-foundation" },
   { label: "Hire US", icon: Users, href: "/hire-us" },
   { label: "User Guide & Tutorials", icon: LifeBuoy, href: "/user-guide" }
-] as const;
+];
 
 const modules = [
   {title:"Company Overview",desc:"Organization profile, structure, locations, policies and platform specifications.",icon:Building2,tag:"Organization",href:"/company-overview",tone:"blue"},
