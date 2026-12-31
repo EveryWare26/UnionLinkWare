@@ -71,7 +71,7 @@ export default async function Home() {
             <div className="max-w-3xl">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-300/[.07] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-cyan-200"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_#67e8f9]"/> Connected enterprise workspace</div>
               <h1 className="text-3xl font-semibold tracking-[-.04em] text-white md:text-[42px]">{membership?.organization_name ?? (requiresSelection ? "Select your organization" : "Your workspace")}</h1>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 md:text-[15px]">A connected command center for your people, operations and opportunities. Bring your organization’s work into one considered experience.</p>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 md:text-[15px]">A connected command center for your people, operations and opportunities. Bring your organization’s work into one considered experience. The more companies that participate, the more people and young people we can impact—building stronger communities and a brighter future for everyone.</p>
               <div className="mt-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-blue-200"><Globe2 size={14} className="text-amber-300"/> Connecting Companies to Communities.</div>
             </div>
             <div className="relative min-h-[300px] w-full overflow-hidden rounded-2xl border border-white/15 shadow-[0_18px_48px_rgba(0,0,0,.32)] sm:min-h-[380px] lg:min-h-[440px]">
@@ -94,7 +94,7 @@ export default async function Home() {
 
         <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-[#102b49] to-[#0a1b30] p-4 sm:p-5">
           <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(220px,320px)]">
-            <div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-amber-200">People first. Always.</div><h2 className="mt-2 text-lg font-semibold text-white">A community built on meaningful connections.</h2><p className="mt-1 text-sm leading-6 text-slate-300">A place for people, teams and organizations to move forward together.</p></div>
+            <div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-amber-200">People first. Always.</div><h2 className="mt-2 text-lg font-semibold text-white">A community built on meaningful connections.</h2><p className="mt-1 text-sm leading-6 text-slate-300">A place for people, teams and organizations to move forward together. The more companies that participate, the more people and young people we can impact—building stronger communities and a brighter future for everyone.</p></div>
             <img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1200" alt="Professionals sharing ideas and collaborating" className="h-36 w-full rounded-2xl object-cover"/>
           </div>
         </section>

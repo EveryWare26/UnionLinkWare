@@ -29,7 +29,7 @@ export default function CommunityFoundationPage() {
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-300/[.07] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-cyan-200"><HeartHandshake size={14}/> UnionLinkWare Community Foundation</div>
           <h1 className="mt-6 max-w-3xl text-4xl font-semibold tracking-[-.04em] text-white sm:text-5xl">Stronger communities begin with showing up.</h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300">Bringing schools, companies, restaurants and community partners together to help students and families access essentials, opportunity, athletics and meals.</p>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300">Bringing schools, companies, restaurants and community partners together to help students and families access essentials, opportunity, athletics and meals.</p><p className="mt-4 max-w-2xl text-sm leading-6 text-cyan-100">The more companies that participate, the more people and young people we can impact—building stronger communities and a brighter future for everyone.</p>
           <p className="mt-4 text-sm font-semibold text-amber-200">No student should have to worry about whether there will be lunch today.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#programs" className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#f3d38b] to-[#c89543] px-5 py-3 text-sm font-bold text-slate-950">Explore programs <ArrowRight size={16}/></a>

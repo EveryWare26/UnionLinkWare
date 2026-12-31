@@ -34,7 +34,7 @@ export default function EmployerPartnershipInboxPage() {
         <section className="mt-8 rounded-3xl bg-slate-950 p-7 text-white md:p-10">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-blue-300"><Building2 size={16}/> Hire US · Company partnerships</div>
           <h1 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight md:text-4xl">Your company controls every school connection.</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300">Review partnership requests from schools and community organizations. Approve each relationship separately and decide which company information is shared with that partner.</p>
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300">Review partnership requests from schools and community organizations. Approve each relationship separately and decide which company information is shared with that partner. The more companies that participate, the more people and young people we can impact—building stronger communities and a brighter future for everyone.</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-white/15 bg-white/5 p-4"><p className="text-2xl font-semibold">—</p><p className="mt-1 text-xs text-slate-300">Pending requests</p></div>
             <div className="rounded-xl border border-white/15 bg-white/5 p-4"><p className="text-2xl font-semibold">—</p><p className="mt-1 text-xs text-slate-300">Active connections</p></div>
