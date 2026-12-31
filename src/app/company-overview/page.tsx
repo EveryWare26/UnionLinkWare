@@ -87,7 +87,7 @@ export default async function CompanyOverview({
   const canEdit = Boolean(user && membership && ["owner", "admin"].includes(membership.role));
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-[#f3f6fb] text-slate-950">
       <header className="border-b border-slate-200 bg-white px-5 py-5 md:px-10">
         <div className="mx-auto max-w-6xl">
           <Link
@@ -98,24 +98,19 @@ export default async function CompanyOverview({
             Back to Workspace
           </Link>
 
-          <div className="mt-7 flex items-center gap-3">
-            <div className="grid h-12 w-12 place-items-center rounded-xl bg-blue-100 text-blue-700">
-              <Building2 size={24} />
-            </div>
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-widest text-blue-700">
-                Organization
+          <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_.72fr] lg:items-center">
+            <div className="flex items-center gap-3">
+              <div className="grid h-12 w-12 place-items-center rounded-xl bg-blue-100 text-blue-700"><Building2 size={24}/></div>
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-widest text-blue-700">Organization</div>
+                <h1 className="text-2xl font-bold tracking-tight text-slate-950">Company Overview</h1>
               </div>
-              <h1 className="text-2xl font-semibold text-slate-950">
-                Company Overview
-              </h1>
+            </div>
+            <div className="relative hidden h-36 overflow-hidden rounded-2xl lg:block">
+              <img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1800" alt="A diverse team of young professionals smiling together in a modern workplace" className="h-full w-full object-cover"/>
             </div>
           </div>
-
-          <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-500">
-            Manage your company's identity, leadership, operations,
-            policies and UnionLinkWare settings.
-          </p>
+          <p className="mt-4 max-w-2xl text-sm font-medium leading-6 text-slate-700">Manage your company's identity, leadership, operations, policies and UnionLinkWare settings.</p>
         </div>
       </header>
 
@@ -150,7 +145,7 @@ export default async function CompanyOverview({
                 </h2>
               </div>
 
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm leading-6 text-slate-700">
                 Personalize your company's UnionLinkWare experience.
                 Your organization name and details belong to your company.
               </p>
@@ -251,7 +246,7 @@ export default async function CompanyOverview({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold text-slate-950">Company Information</h2>
-                  <p className="mt-1 text-sm text-slate-500">Saved information for the currently selected organization.</p>
+                  <p className="mt-1 text-sm font-medium text-slate-700">Saved information for the currently selected organization.</p>
                 </div>
                 {canEdit && !isEditing && (
                   <Link href="/company-overview?edit=1" className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
@@ -263,14 +258,14 @@ export default async function CompanyOverview({
                 )}
               </div>
 
-              <h3 className="mt-4 text-xl font-semibold">{showValue(organization.name)}</h3>
-              <p className="mt-1 text-sm text-slate-500">{showValue(organization.legal_name)}</p>
+              <h3 className="mt-4 text-2xl font-bold tracking-tight text-slate-950">{showValue(organization.name)}</h3>
+              <p className="mt-1 text-sm font-medium text-slate-700">{showValue(organization.legal_name)}</p>
 
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm leading-6 text-slate-800">
                 {showValue(organization.description)}
               </p>
 
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 text-sm">
+              <div className="mt-5 grid gap-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-900 sm:grid-cols-2">
                 <p><strong>Primary contact:</strong> {showValue(ownerName)}</p>
                 <p><strong>Legal business name:</strong> {showValue(organization.legal_name)}</p>
                 <p><strong>Business type:</strong> {showValue(organization.business_type)}</p>
@@ -284,7 +279,7 @@ export default async function CompanyOverview({
 
               <div className="mt-5">
                 <strong className="text-sm">Company Mission</strong>
-                <p className="mt-2 text-sm text-slate-600">
+                <p className="mt-2 text-sm text-slate-700">
                   {showValue(organization.mission)}
                 </p>
               </div>
@@ -297,11 +292,11 @@ export default async function CompanyOverview({
 
         <section className="mt-10">
           <h2 className="text-lg font-semibold text-slate-950">Organization Management</h2>
-          <p className="mt-2 text-sm text-slate-500">Direct access to company workspaces. Items without an active route are clearly marked as under development.</p>
+          <p className="mt-2 text-sm text-slate-700">Direct access to company workspaces. Items without an active route are clearly marked as under development.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {sections.map(({ title, description, href, icon: Icon }) => {
-              const card = <><div className="flex items-center justify-between"><Icon size={20} className="text-blue-700"/>{href ? <span className="text-blue-700">→</span> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold uppercase text-slate-500">In development</span>}</div><h3 className="mt-4 font-semibold text-slate-900">{title}</h3><p className="mt-2 text-sm text-slate-500">{description}</p><p className="mt-4 text-xs font-semibold uppercase text-slate-400">{href ? "Open workspace →" : "Coming soon"}</p></>;
-              return href ? <Link key={title} href={href} className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-400 hover:shadow-sm">{card}</Link> : <div key={title} className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">{card}</div>;
+              const card = <><div className="flex items-center justify-between"><Icon size={20} className="text-blue-700"/>{href ? <span className="text-blue-700">→</span> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold uppercase text-slate-700">In development</span>}</div><h3 className="mt-4 font-semibold text-slate-900">{title}</h3><p className="mt-2 text-sm text-slate-700">{description}</p><p className="mt-4 text-xs font-bold uppercase tracking-wide text-blue-800">{href ? "Open workspace →" : "Coming soon"}</p></>;
+              return href ? <Link key={title} href={href} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-blue-400 hover:shadow-lg">{card}</Link> : <div key={title} className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">{card}</div>;
             })}
           </div>
         </section>

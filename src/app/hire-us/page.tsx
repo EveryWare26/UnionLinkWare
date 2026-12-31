@@ -20,7 +20,7 @@ const principles = [
 
 export default function HireUsPage() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
+    <main className="min-h-screen bg-[#f3f6fb] text-slate-950">
       <header className="border-b border-slate-200 bg-white px-5 py-5 md:px-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-blue-700"><ArrowLeft size={17}/> ULW workspace</Link>
@@ -43,15 +43,13 @@ export default function HireUsPage() {
               <a href="#employers" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">I’m an employer</a>
             </div>
           </div>
-          <div className="rounded-3xl border border-white/15 bg-white/5 p-6">
-            <Sparkles className="text-blue-300" size={26}/>
-            <h2 className="mt-4 text-xl font-semibold">Talent is everywhere.</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-300">Opportunity should be, too. Hire US brings schools, families, community partners and responsible employers into one coordinated pathway.</p>
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-white/5 p-3"><Building2 size={18} className="text-blue-300"/><p className="mt-2 text-xs font-semibold">Local employers</p></div>
-              <div className="rounded-xl bg-white/5 p-3"><GraduationCap size={18} className="text-blue-300"/><p className="mt-2 text-xs font-semibold">Graduating talent</p></div>
-              <div className="rounded-xl bg-white/5 p-3"><MapPin size={18} className="text-blue-300"/><p className="mt-2 text-xs font-semibold">Neighborhoods</p></div>
-              <div className="rounded-xl bg-white/5 p-3"><HeartHandshake size={18} className="text-blue-300"/><p className="mt-2 text-xs font-semibold">Mentors & partners</p></div>
+          <div className="relative min-h-[360px] overflow-hidden rounded-3xl border border-white/15 shadow-[0_24px_70px_rgba(0,0,0,.38)]">
+            <img src="https://images.unsplash.com/photo-1790339773800-d6f5581bd740?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=85&w=2000" alt="A diverse group of students in graduation caps and gowns celebrating their academic milestone" className="absolute inset-0 h-full w-full object-cover"/>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071326] via-[#071326]/15 to-transparent"/>
+            <div className="absolute inset-x-0 bottom-0 p-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-slate-950/40 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-cyan-100 backdrop-blur"><Sparkles size={13}/> People make possibility</div>
+              <h2 className="mt-3 text-2xl font-bold text-white">Talent is everywhere.</h2>
+              <p className="mt-2 max-w-md text-sm leading-6 text-white/90">Opportunity should be, too. Hire US brings schools, families, community partners and responsible employers into one coordinated pathway.</p>
             </div>
           </div>
         </div>
@@ -62,12 +60,22 @@ export default function HireUsPage() {
           <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-widest text-blue-700">More than a job board</p><h2 className="mt-2 text-2xl font-semibold">Build a path forward.</h2><p className="mt-3 text-sm leading-6 text-slate-600">Not every young adult wants college right after graduation. Hire US recognizes that success can begin with a first paycheck, a mentor, a trade, a certificate or a chance to prove what you can do.</p></div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {pathways.map(({title,detail,icon:Icon})=>(
-              <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5">
+              <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_32px_rgba(15,35,65,.06)] transition hover:-translate-y-1 hover:shadow-lg">
                 <div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-700"><Icon size={21}/></div>
                 <h3 className="mt-4 font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{detail}</p>
+                <p className="mt-2 text-sm leading-6 text-slate-700">{detail}</p>
               </article>
             ))}
+          </div>
+        </section>
+
+        <section className="mt-10 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,35,65,.08)] md:grid md:grid-cols-[.9fr_1.1fr]">
+          <div className="relative min-h-[300px]"><img src="https://images.unsplash.com/photo-1759852692971-a2abc6799cbd?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=85&w=1800" alt="A smiling young student carrying books and a backpack on campus" className="absolute inset-0 h-full w-full object-cover"/></div>
+          <div className="flex flex-col justify-center p-7 md:p-9">
+            <p className="text-xs font-bold uppercase tracking-[.2em] text-blue-700">A place to begin</p>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-950">Your next chapter starts with a connection.</h2>
+            <p className="mt-3 text-sm leading-7 text-slate-700">Meet people who see your potential, discover opportunities close to home and build the confidence to take your next step.</p>
+            <Link href="/careers" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-blue-800">Find your next opportunity <ArrowRight size={16}/></Link>
           </div>
         </section>
 
@@ -142,7 +150,7 @@ export default function HireUsPage() {
           <p className="mt-5 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">Hire US must include age-appropriate safeguards, applicable work-permit and labor-law checks for minors, guardian consent where required, verified employer contacts, moderated communication and a clear way to report unsafe or misleading opportunities. Applicant profiles and videos are private—not public social posts.</p>
         </section>
 
-        <section className="mt-8 rounded-3xl bg-blue-700 p-7 text-white md:p-9">
+        <section className="mt-8 rounded-3xl bg-gradient-to-r from-[#0b2444] via-[#123f70] to-[#0b2444] p-7 text-white shadow-[0_20px_55px_rgba(10,39,74,.22)] md:p-9">
           <h2 className="text-2xl font-semibold">A first opportunity can change a future.</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-blue-100">When local businesses invest in local young people, communities gain skilled workers, stronger relationships and more reasons to believe in what comes next.</p>
           <p className="mt-5 text-xs font-semibold uppercase tracking-widest text-blue-100">Hire US · Local opportunity. Real careers. Stronger communities.</p>
