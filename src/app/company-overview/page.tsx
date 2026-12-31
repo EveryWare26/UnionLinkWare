@@ -98,23 +98,19 @@ export default async function CompanyOverview({
             Back to Workspace
           </Link>
 
-          <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_.72fr] lg:items-center"><div className="flex items-center gap-3">
-            <div className="grid h-12 w-12 place-items-center rounded-xl bg-blue-100 text-blue-700">
-              <Building2 size={24} />
-            </div>
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-widest text-blue-700">
-                Organization
+          <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_.72fr] lg:items-center">
+            <div className="flex items-center gap-3">
+              <div className="grid h-12 w-12 place-items-center rounded-xl bg-blue-100 text-blue-700"><Building2 size={24}/></div>
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-widest text-blue-700">Organization</div>
+                <h1 className="text-2xl font-bold tracking-tight text-slate-950">Company Overview</h1>
               </div>
-              <h1 className="text-2xl font-semibold text-slate-950">
-                Company Overview
-              </h1>
-            </div><div className="relative hidden h-36 overflow-hidden rounded-2xl lg:block"><img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1800" alt="A diverse team of young professionals smiling together in a modern workplace" className="h-full w-full object-cover"/></div></div>
-
-          <p className="mt-4 max-w-2xl text-sm font-medium leading-6 text-slate-700">
-            Manage your company's identity, leadership, operations,
-            policies and UnionLinkWare settings.
-          </p>
+            </div>
+            <div className="relative hidden h-36 overflow-hidden rounded-2xl lg:block">
+              <img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1800" alt="A diverse team of young professionals smiling together in a modern workplace" className="h-full w-full object-cover"/>
+            </div>
+          </div>
+          <p className="mt-4 max-w-2xl text-sm font-medium leading-6 text-slate-700">Manage your company's identity, leadership, operations, policies and UnionLinkWare settings.</p>
         </div>
       </header>
 
@@ -283,7 +279,7 @@ export default async function CompanyOverview({
 
               <div className="mt-5">
                 <strong className="text-sm">Company Mission</strong>
-                <p className="mt-2 text-sm text-slate-600">
+                <p className="mt-2 text-sm text-slate-700">
                   {showValue(organization.mission)}
                 </p>
               </div>
@@ -296,10 +292,10 @@ export default async function CompanyOverview({
 
         <section className="mt-10">
           <h2 className="text-lg font-semibold text-slate-950">Organization Management</h2>
-          <p className="mt-2 text-sm text-slate-500">Direct access to company workspaces. Items without an active route are clearly marked as under development.</p>
+          <p className="mt-2 text-sm text-slate-700">Direct access to company workspaces. Items without an active route are clearly marked as under development.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {sections.map(({ title, description, href, icon: Icon }) => {
-              const card = <><div className="flex items-center justify-between"><Icon size={20} className="text-blue-700"/>{href ? <span className="text-blue-700">→</span> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold uppercase text-slate-500">In development</span>}</div><h3 className="mt-4 font-semibold text-slate-900">{title}</h3><p className="mt-2 text-sm text-slate-500">{description}</p><p className="mt-4 text-xs font-bold uppercase tracking-wide text-blue-800">{href ? "Open workspace →" : "Coming soon"}</p></>;
+              const card = <><div className="flex items-center justify-between"><Icon size={20} className="text-blue-700"/>{href ? <span className="text-blue-700">→</span> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold uppercase text-slate-700">In development</span>}</div><h3 className="mt-4 font-semibold text-slate-900">{title}</h3><p className="mt-2 text-sm text-slate-700">{description}</p><p className="mt-4 text-xs font-bold uppercase tracking-wide text-blue-800">{href ? "Open workspace →" : "Coming soon"}</p></>;
               return href ? <Link key={title} href={href} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-blue-400 hover:shadow-lg">{card}</Link> : <div key={title} className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">{card}</div>;
             })}
           </div>
