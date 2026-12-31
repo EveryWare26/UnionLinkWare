@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, ArrowUpRight, Building2, MapPin, Users, Utensils, Ticket, ShieldCheck, ChevronDown, Store, CircleDollarSign, ClipboardList } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Building2, MapPin, Users, Utensils, Ticket, ShieldCheck, ChevronDown, Store, CircleDollarSign, ClipboardList } from "lucide-react";
 
 const locations = [
   { name: "Downtown Community Kitchen", city: "Colorado Springs, CO", status: "Participating", meals: "240", vouchers: "80", manager: "Location manager" },
