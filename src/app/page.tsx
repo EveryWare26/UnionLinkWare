@@ -72,12 +72,16 @@ export default async function Home() {
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 md:text-[15px]">A connected command center for your people, operations and opportunities. Bring your organization’s work into one considered experience.</p>
               <div className="mt-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-blue-200"><Globe2 size={14} className="text-amber-300"/> Connecting Companies to Communities.</div>
             </div>
-            <div className="relative min-h-[190px] w-full overflow-hidden rounded-2xl border border-white/15 shadow-[0_18px_48px_rgba(0,0,0,.32)] sm:min-h-[220px] xl:w-[300px] xl:shrink-0">
-              <img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1800" alt="A diverse group of smiling young professionals connecting and collaborating at work" className="absolute inset-0 h-full w-full object-cover"/>
-              <div className="absolute inset-0 bg-gradient-to-t from-[#071326]/90 via-[#071326]/15 to-transparent"/>
-              <div className="absolute inset-x-0 bottom-0 p-4">
-                <div className="text-[9px] font-bold uppercase tracking-[.2em] text-cyan-200">People are our purpose</div>
-                <p className="mt-1 text-base font-semibold leading-snug text-white">Better connections. Brighter possibilities.</p>
+            <div className="flex w-full flex-col gap-3 xl:w-[330px] xl:shrink-0">
+              <div className="relative min-h-[210px] overflow-hidden rounded-2xl border border-white/15 shadow-[0_18px_48px_rgba(0,0,0,.32)] sm:min-h-[240px]">
+                <img src="/images/ulw-community-team.webp" alt="Smiling colleagues building connections and sharing ideas" className="absolute inset-0 h-full w-full object-cover"/>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#071326]/90 via-[#071326]/10 to-transparent"/>
+                <div className="absolute inset-x-0 bottom-0 p-4"><div className="text-[9px] font-bold uppercase tracking-[.2em] text-cyan-200">Connecting Companies to Communities</div><p className="mt-1 text-base font-semibold leading-snug text-white">Better connections. Brighter possibilities.</p></div>
+              </div>
+              <div className="relative h-[112px] overflow-hidden rounded-xl border border-white/10 shadow-lg">
+                <img src="https://images.unsplash.com/photo-1758873268631-fa944fc5cad2?auto=format&fit=crop&fm=jpg&q=85&w=1200" alt="Smiling professionals collaborating in a bright modern workplace" className="absolute inset-0 h-full w-full object-cover"/>
+                <div className="absolute inset-0 bg-gradient-to-r from-[#071326]/85 to-transparent"/>
+                <div className="absolute bottom-0 left-0 p-3"><span className="text-[9px] font-bold uppercase tracking-[.18em] text-amber-200">People first. Always.</span></div>
               </div>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row xl:flex-col">
