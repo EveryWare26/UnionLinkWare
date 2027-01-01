@@ -154,63 +154,14 @@ export async function simulateTravelTestPayment(formData: FormData) {
   const cardId = formText(formData, "card_id", 64);
   const outcome = formText(formData, "outcome", 16);
   if (!validUuid(quoteId) || !validUuid(cardId) || !["succeeded", "failed"].includes(outcome)) throw new Error("Choose a valid test quote, card and outcome.");
-  const { data: quoteData, error: quoteError } = await admin.rpc("ulw_test_get_quote", {
-    p_organization_id: membership.organization_id, p_quote_id: quoteId
+  const { data: result, error } = await admin.rpc("ulw_test_simulate_payment", {
+    p_organization_id: membership.organization_id, p_quote_id: quoteId,
+    p_card_id: cardId, p_actor_id: user.id, p_outcome: outcome
   });
-  const quote = quoteData as any;
-  if (quoteError || !quote || quote.status !== "ready") throw new Error("Ready test quote not found or already processed.");
-  if (new Date(quote.quote_expires_at).getTime() <= Date.now()) {
-    await admin.rpc("ulw_test_update_quote", { p_organization_id: membership.organization_id, p_quote_id: quote.id, p_status: "expired", p_actor_id: user.id });
-    throw new Error("The test quote expired. Generate a fresh quote.");
-  }
-  const { data: request } = await admin.from("travel_change_requests").select("status,is_test_record")
-    .eq("id", quote.travel_request_id).eq("organization_id", membership.organization_id).eq("is_test_record", true).maybeSingle();
-  if (!request || request.status !== "approved") throw new Error("The linked test request is not approved.");
-  const { data: card, error: cardError } = await admin.from("company_payment_cards")
-    .select("id,cardholder_user_id,status,currency,per_transaction_limit,limit_frozen_at,card_source,last4")
-    .eq("id", cardId).eq("organization_id", membership.organization_id).maybeSingle();
-  if (cardError || !card || card.card_source !== "test_simulation" || card.status !== "active" || card.limit_frozen_at ||
-      card.cardholder_user_id !== quote.traveler_user_id || card.currency !== quote.currency ||
-      (card.per_transaction_limit !== null && Number(quote.total_amount) > Number(card.per_transaction_limit))) {
-    throw new Error("The test card is not eligible for this quote. Check assignment, status, currency and limits.");
-  }
-  const idempotencyKey = "ulw-test-" + quote.id;
-  const { data: existing } = await admin.from("travel_booking_payments").select("id,status")
-    .eq("organization_id", membership.organization_id).eq("idempotency_key", idempotencyKey).maybeSingle();
-  if (existing) throw new Error("This test quote already has a payment record. No duplicate payment was created.");
-  const now = new Date().toISOString();
-  const { data: payment, error: paymentError } = await admin.from("travel_booking_payments").insert({
-    organization_id: membership.organization_id, travel_request_id: quote.travel_request_id,
-    traveler_user_id: quote.traveler_user_id, booking_employee_id: user.id, card_id: card.id,
-    booking_category: "flight_change_fee", provider_name: "ULW Test Simulator",
-    booking_details: { test_mode: true, quote_id: quote.id, card_last4: card.last4, simulated_outcome: outcome, message: "No funds were moved." },
-    amount: quote.total_amount, currency: quote.currency, status: outcome,
-    payment_route: "simulation", is_test_record: true, idempotency_key: idempotencyKey,
-    authorized_by: user.id, authorized_at: now, quote_expires_at: quote.quote_expires_at,
-    processor_payment_reference: null, processor_transaction_reference: null,
-    supplier_payment_reference: null, supplier_confirmation_reference: outcome === "succeeded" ? "ULW-TEST-CONF-" + quote.id.slice(0, 8) : null,
-    paid_at: outcome === "succeeded" ? now : null, failure_reason: outcome === "failed" ? "Simulated decline — no charge attempted." : null
-  }).select("id").single();
-  if (paymentError || !payment) throw new Error("Could not record the simulated payment: " + (paymentError?.message ?? "unknown error"));
-  if (outcome === "succeeded") {
-    const { error: txError } = await admin.from("financial_transactions").insert({
-      organization_id: membership.organization_id, amount: quote.total_amount, currency: quote.currency,
-      status: "completed", merchant_name: "ULW TEST SIMULATOR · NO CHARGE", is_test_record: true,
-      authorized_cardholder_user_id: quote.traveler_user_id, card_id: card.id, occurred_at: now,
-      transaction_type: "fee", created_by: user.id
-    });
-    if (txError) throw new Error("Payment simulation was recorded but the test ledger entry failed: " + txError.message);
-    await admin.rpc("ulw_test_update_quote", { p_organization_id: membership.organization_id, p_quote_id: quote.id, p_status: "paid", p_actor_id: user.id });
-    await admin.from("travel_change_requests").update({
-      status: "completed", provider_reference: "ULW-TEST-CONF-" + quote.id.slice(0, 8),
-      decision_note: "Simulated supplier confirmation only — no external booking was changed."
-    }).eq("id", quote.travel_request_id).eq("organization_id", membership.organization_id).eq("is_test_record", true);
-  } else {
-    await admin.rpc("ulw_test_update_quote", { p_organization_id: membership.organization_id, p_quote_id: quote.id, p_status: "failed", p_actor_id: user.id });
-  }
+  if (error || !result) throw new Error("Test payment simulation failed: " + (error?.message ?? "unknown error"));
   revalidatePath("/travel");
   revalidatePath("/organization-admin/cards");
-  return { paymentId: payment.id, outcome, message: outcome === "succeeded" ? "Simulated success recorded. No real charge or supplier booking occurred." : "Simulated failure recorded. No real charge occurred." };
+  return { paymentId: result.payment_id, outcome, message: result.message };
 }
 
 export async function resetTravelTestData() {
