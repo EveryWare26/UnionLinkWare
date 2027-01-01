@@ -52,6 +52,7 @@ function LoginContent() {
         </h1>
 
         <p className="mb-5 mt-2 text-center text-xs font-semibold tracking-[.16em] text-blue-300">Everyone. Everywhere. Connected.</p>
+        <div className="mb-6 flex justify-center gap-4 text-xs font-semibold text-cyan-300"><a href="/product">Explore ULW</a><a href="/pricing">Pricing & Subscription</a></div>
 
         <p className="mt-2 mb-8 text-center text-slate-400">
           Sign in to your account
