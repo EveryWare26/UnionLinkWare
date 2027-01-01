@@ -165,6 +165,9 @@ with check (
     where c.id = travel_booking_payments.card_id
       and c.organization_id = travel_booking_payments.organization_id
       and c.status = 'active'
+      and c.limit_frozen_at is null
+      and c.currency = travel_booking_payments.currency
+      and (c.per_transaction_limit is null or travel_booking_payments.amount <= c.per_transaction_limit)
       and (
         c.cardholder_user_id = (select auth.uid())
         or private.has_org_permission(c.organization_id, 'finance.manage')
