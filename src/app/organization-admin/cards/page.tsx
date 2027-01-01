@@ -19,6 +19,7 @@ export default async function CompanyCardsPage() {
   const [{ data: cards, error: cardsError }, { data: transactions, error: transactionsError }, { data: employees }] = await Promise.all([
     supabase.from("company_payment_cards").select("id, cardholder_user_id, brand, last4, exp_month, exp_year, status, currency, per_transaction_limit, daily_limit, monthly_limit, created_at").eq("organization_id", membership.organization_id).order("created_at", { ascending: false }),
     supabase.from("financial_transactions").select("id, amount, currency, status, merchant_name, authorized_cardholder_user_id, card_id, occurred_at, transaction_type").eq("organization_id", membership.organization_id).order("occurred_at", { ascending: false }).limit(50),
+    supabase.from("organization_memberships").select("user_id, profiles(full_name, work_email)").eq("organization_id", membership.organization_id).eq("active", true),
   ]);
   const visibleCards = cards ?? [];
   const visibleTransactions = transactions ?? [];
