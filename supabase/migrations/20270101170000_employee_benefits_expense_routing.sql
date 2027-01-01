@@ -180,6 +180,26 @@ create trigger expense_report_create_approval_workflow
 after insert or update of status on public.expense_reports
 for each row execute function private.create_expense_approval_workflow();
 
+
+-- Employee submission is a server-side transition from draft to submitted.
+create or replace function private.employee_submit_expense_report(target_report_id uuid)
+returns void language plpgsql security definer set search_path='' as $
+declare report_row public.expense_reports%rowtype;
+begin
+  if (select auth.uid()) is null then raise exception 'Authentication required'; end if;
+  select * into report_row from public.expense_reports where id=target_report_id for update;
+  if not found or report_row.employee_user_id is distinct from (select auth.uid()) then raise exception 'Only the report owner may submit this expense'; end if;
+  if report_row.status<>'draft' then raise exception 'Only draft reports may be submitted'; end if;
+  if not private.is_org_member(report_row.organization_id) then raise exception 'Active organization membership required'; end if;
+  if not exists(select 1 from public.employee_reporting_relationships r where r.organization_id=report_row.organization_id and r.employee_user_id=report_row.employee_user_id and r.active=true) then
+    raise exception 'A direct manager must be assigned before submitting an expense report';
+  end if;
+  update public.expense_reports set status='submitted',submitted_at=now(),updated_at=now() where id=target_report_id;
+end;
+$;
+revoke all on function private.employee_submit_expense_report(uuid) from public,anon;
+grant execute on function private.employee_submit_expense_report(uuid) to authenticated;
+
 -- Manager approval/denial is limited to the active direct manager and management roles.
 create or replace function private.manager_decide_expense(target_report_id uuid, decision text, note text default null)
 returns void language plpgsql security definer set search_path='' as $
