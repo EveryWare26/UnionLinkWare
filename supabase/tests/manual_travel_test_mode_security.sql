@@ -32,3 +32,16 @@ begin
     raise exception 'Authenticated clients must not read private travel quotes';
   end if;
 end $$;
+
+  if has_function_privilege('authenticated','public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid)','EXECUTE')
+    or has_function_privilege('authenticated','public.ulw_test_list_quotes(uuid)','EXECUTE')
+    or has_function_privilege('authenticated','public.ulw_test_get_quote(uuid,uuid)','EXECUTE')
+    or has_function_privilege('authenticated','public.ulw_test_update_quote(uuid,uuid,text,uuid)','EXECUTE') then
+    raise exception 'Authenticated clients must not execute private test quote RPCs';
+  end if;
+  if has_function_privilege('anon','public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid)','EXECUTE')
+    or has_function_privilege('anon','public.ulw_test_list_quotes(uuid)','EXECUTE')
+    or has_function_privilege('anon','public.ulw_test_get_quote(uuid,uuid)','EXECUTE')
+    or has_function_privilege('anon','public.ulw_test_update_quote(uuid,uuid,text,uuid)','EXECUTE') then
+    raise exception 'Anonymous clients must not execute private test quote RPCs';
+  end if;
