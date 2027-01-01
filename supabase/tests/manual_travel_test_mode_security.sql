@@ -21,27 +21,34 @@ begin
     raise exception 'Atomic simulator function is missing required ledger writes';
   end if;
 
-  if has_function_privilege('authenticated','public.ulw_test_simulate_payment(uuid,uuid,uuid,uuid,text)','EXECUTE') then
-    raise exception 'Authenticated clients must not execute service-only simulation RPC';
+  if has_function_privilege('authenticated','public.ulw_test_simulate_payment(uuid,uuid,uuid,uuid,text)','EXECUTE')
+    or has_function_privilege('authenticated','public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid)','EXECUTE')
+    or has_function_privilege('authenticated','public.ulw_test_list_quotes(uuid)','EXECUTE')
+    or has_function_privilege('authenticated','public.ulw_test_get_quote(uuid,uuid)','EXECUTE')
+    or has_function_privilege('authenticated','public.ulw_test_update_quote(uuid,uuid,text,uuid)','EXECUTE')
+    or has_function_privilege('authenticated','public.ulw_test_delete_quotes(uuid,uuid[])','EXECUTE') then
+    raise exception 'Authenticated clients must not execute service-only test RPCs';
   end if;
-  if not has_function_privilege('service_role','public.ulw_test_simulate_payment(uuid,uuid,uuid,uuid,text)','EXECUTE') then
-    raise exception 'Service role must execute the simulation RPC';
+
+  if has_function_privilege('anon','public.ulw_test_simulate_payment(uuid,uuid,uuid,uuid,text)','EXECUTE')
+    or has_function_privilege('anon','public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid)','EXECUTE')
+    or has_function_privilege('anon','public.ulw_test_list_quotes(uuid)','EXECUTE')
+    or has_function_privilege('anon','public.ulw_test_get_quote(uuid,uuid)','EXECUTE')
+    or has_function_privilege('anon','public.ulw_test_update_quote(uuid,uuid,text,uuid)','EXECUTE')
+    or has_function_privilege('anon','public.ulw_test_delete_quotes(uuid,uuid[])','EXECUTE') then
+    raise exception 'Anonymous clients must not execute service-only test RPCs';
+  end if;
+
+  if not has_function_privilege('service_role','public.ulw_test_simulate_payment(uuid,uuid,uuid,uuid,text)','EXECUTE')
+    or not has_function_privilege('service_role','public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid)','EXECUTE')
+    or not has_function_privilege('service_role','public.ulw_test_list_quotes(uuid)','EXECUTE')
+    or not has_function_privilege('service_role','public.ulw_test_get_quote(uuid,uuid)','EXECUTE')
+    or not has_function_privilege('service_role','public.ulw_test_update_quote(uuid,uuid,text,uuid)','EXECUTE')
+    or not has_function_privilege('service_role','public.ulw_test_delete_quotes(uuid,uuid[])','EXECUTE') then
+    raise exception 'Service role must execute test RPCs';
   end if;
 
   if has_table_privilege('authenticated','private.travel_payment_quotes','SELECT') then
     raise exception 'Authenticated clients must not read private travel quotes';
   end if;
 end $$;
-
-  if has_function_privilege('authenticated','public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid)','EXECUTE')
-    or has_function_privilege('authenticated','public.ulw_test_list_quotes(uuid)','EXECUTE')
-    or has_function_privilege('authenticated','public.ulw_test_get_quote(uuid,uuid)','EXECUTE')
-    or has_function_privilege('authenticated','public.ulw_test_update_quote(uuid,uuid,text,uuid)','EXECUTE') then
-    raise exception 'Authenticated clients must not execute private test quote RPCs';
-  end if;
-  if has_function_privilege('anon','public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid)','EXECUTE')
-    or has_function_privilege('anon','public.ulw_test_list_quotes(uuid)','EXECUTE')
-    or has_function_privilege('anon','public.ulw_test_get_quote(uuid,uuid)','EXECUTE')
-    or has_function_privilege('anon','public.ulw_test_update_quote(uuid,uuid,text,uuid)','EXECUTE') then
-    raise exception 'Anonymous clients must not execute private test quote RPCs';
-  end if;
