@@ -55,3 +55,92 @@ create index if not exists travel_booking_payments_test_records_idx
 
 comment on column public.travel_booking_payments.is_test_record is
   'True only for ULW internal simulation records. payment_route=simulation can never invoke an external payment provider or charge a card.';
+
+
+-- Keep private quote storage off the Data API. These narrow RPCs are callable
+-- only with the server-side service role after the authenticated server action
+-- has verified organization membership and permissions.
+create or replace function public.ulw_test_create_quote(
+  p_organization_id uuid, p_request_id uuid, p_card_id uuid,
+  p_amount numeric, p_currency text, p_actor_id uuid
+) returns jsonb
+language plpgsql security definer set search_path = ''
+as $$
+declare r record; c record; q record;
+begin
+  if p_amount <= 0 or p_amount > 100000 or upper(p_currency) !~ '^[A-Z]{3}$' then
+    raise exception 'Invalid test quote amount or currency';
+  end if;
+  select id,reservation_id,traveler_user_id,status into r
+  from public.travel_change_requests
+  where id=p_request_id and organization_id=p_organization_id and is_test_record=true;
+  if not found or r.status <> 'approved' then raise exception 'Approved test request not found'; end if;
+  select id,cardholder_user_id,status,currency,per_transaction_limit,limit_frozen_at,card_source,last4
+  into c from public.company_payment_cards
+  where id=p_card_id and organization_id=p_organization_id;
+  if not found or c.card_source <> 'test_simulation' or c.status <> 'active' or c.limit_frozen_at is not null
+    or c.cardholder_user_id <> r.traveler_user_id or c.currency <> upper(p_currency)
+    or (c.per_transaction_limit is not null and p_amount > c.per_transaction_limit) then
+    raise exception 'Test card is not eligible for this quote';
+  end if;
+  insert into private.travel_payment_quotes (
+    organization_id,travel_request_id,reservation_id,traveler_user_id,
+    supplier_code,supplier_quote_reference,currency,fare_difference,change_fee,
+    quote_expires_at,status,quote_snapshot
+  ) values (
+    p_organization_id,r.id,r.reservation_id,r.traveler_user_id,
+    'ulw_simulator','ULW-SIM-'||upper(substr(gen_random_uuid()::text,1,12)),
+    upper(p_currency),p_amount,0,now()+interval '15 minutes','ready',
+    jsonb_build_object('test_mode',true,'supplier','ULW Test Simulator','card_last4',c.last4,
+      'exact_total',p_amount,'no_live_supplier_call',true)
+  ) returning * into q;
+  return to_jsonb(q);
+end;
+$$;
+
+create or replace function public.ulw_test_list_quotes(p_organization_id uuid)
+returns jsonb language sql security definer set search_path = ''
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id',q.id,'travel_request_id',q.travel_request_id,'currency',q.currency,
+    'total_amount',q.total_amount,'quote_expires_at',q.quote_expires_at,
+    'status',q.status,'supplier_quote_reference',q.supplier_quote_reference
+  ) order by q.created_at desc),'[]'::jsonb)
+  from private.travel_payment_quotes q
+  where q.organization_id=p_organization_id
+    and q.quote_snapshot->>'test_mode'='true';
+$$;
+
+create or replace function public.ulw_test_get_quote(p_organization_id uuid,p_quote_id uuid)
+returns jsonb language sql security definer set search_path = ''
+as $$
+  select to_jsonb(q) from private.travel_payment_quotes q
+  where q.organization_id=p_organization_id and q.id=p_quote_id
+    and q.quote_snapshot->>'test_mode'='true';
+$$;
+
+create or replace function public.ulw_test_update_quote(
+  p_organization_id uuid,p_quote_id uuid,p_status text,p_actor_id uuid
+) returns boolean language plpgsql security definer set search_path = ''
+as $$
+begin
+  if p_status not in ('paid','failed','expired') then raise exception 'Invalid test quote state'; end if;
+  update private.travel_payment_quotes
+  set status=p_status,
+      accepted_by=case when p_status in ('paid','failed') then p_actor_id else accepted_by end,
+      accepted_at=case when p_status in ('paid','failed') then now() else accepted_at end,
+      updated_at=now()
+  where id=p_quote_id and organization_id=p_organization_id
+    and quote_snapshot->>'test_mode'='true' and status in ('ready','expired');
+  return found;
+end;
+$$;
+
+revoke all on function public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid) from public,anon,authenticated;
+revoke all on function public.ulw_test_list_quotes(uuid) from public,anon,authenticated;
+revoke all on function public.ulw_test_get_quote(uuid,uuid) from public,anon,authenticated;
+revoke all on function public.ulw_test_update_quote(uuid,uuid,text,uuid) from public,anon,authenticated;
+grant execute on function public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid) to service_role;
+grant execute on function public.ulw_test_list_quotes(uuid) to service_role;
+grant execute on function public.ulw_test_get_quote(uuid,uuid) to service_role;
+grant execute on function public.ulw_test_update_quote(uuid,uuid,text,uuid) to service_role;
