@@ -211,6 +211,7 @@ begin
   if not found or w.manager_user_id is distinct from (select auth.uid()) then raise exception 'Only the assigned direct manager may decide this expense'; end if;
   if not private.has_org_role(w.organization_id,array['owner','admin','manager']::public.membership_role[]) then raise exception 'Management role required'; end if;
   if w.manager_status<>'pending' then raise exception 'Manager decision already recorded'; end if;
+  if decision='approved' and not exists(select 1 from public.organization_department_hr_representatives h where h.organization_id=w.organization_id and h.department_id=w.department_id and h.active=true) then raise exception 'No active HR representative is assigned to this department'; end if;
   update public.expense_reports set status=decision,decided_by=(select auth.uid()),decided_at=now(),decision_note=left(note,1000),updated_at=now() where id=target_report_id and organization_id=w.organization_id and status='submitted';
   update public.expense_approval_workflows set manager_status=decision,manager_decided_at=now(),manager_note=left(note,1000),
     hr_status=case when decision='approved' then 'pending' else 'waiting_manager' end,
@@ -219,11 +220,7 @@ begin
       order by h.created_at desc limit 1) else null end,
     updated_at=now()
   where id=w.id;
-  if decision='approved' and not exists(select 1 from public.organization_department_hr_representatives h
-      where h.organization_id=w.organization_id and h.department_id=w.department_id and h.active=true) then
-    raise exception 'No active HR representative is assigned to this department';
-  end if;
-end;
+  end;
 $$;
 revoke all on function private.manager_decide_expense(uuid,text,text) from public,anon;
 grant execute on function private.manager_decide_expense(uuid,text,text) to authenticated;
@@ -239,7 +236,8 @@ begin
   select * into w from public.expense_approval_workflows where expense_report_id=target_report_id for update;
   if not found or w.hr_user_id is distinct from (select auth.uid()) then raise exception 'Only the assigned department HR representative may submit reimbursement'; end if;
   if w.manager_status<>'approved' or w.hr_status<>'pending' then raise exception 'Manager approval is required before HR reimbursement'; end if;
-  update public.expense_reports set status='approved',updated_at=now() where id=target_report_id and employee_user_id=w.employee_user_id;\n  update public.expense_approval_workflows set payout_method=selected_method,hr_status='submitted',
+  update public.expense_reports set status='approved',updated_at=now() where id=target_report_id and employee_user_id=w.employee_user_id;
+  update public.expense_approval_workflows set payout_method=selected_method,hr_status='submitted',
     hr_decided_at=now(),payout_status='awaiting_provider',updated_at=now()
   where id=w.id;
 end;
