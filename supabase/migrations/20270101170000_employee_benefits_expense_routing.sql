@@ -135,6 +135,7 @@ begin
     from public.employee_reporting_relationships r
     where r.organization_id=new.organization_id and r.employee_user_id=new.employee_user_id and r.active=true
     order by r.created_at desc limit 1;
+    if manager_id is null then raise exception 'An active direct manager must be assigned before submitting an expense report'; end if;
     insert into public.expense_approval_workflows(organization_id,expense_report_id,employee_user_id,department_id,manager_user_id)
     values(new.organization_id,new.id,new.employee_user_id,dept_id,manager_id)
     on conflict(expense_report_id) do nothing;
