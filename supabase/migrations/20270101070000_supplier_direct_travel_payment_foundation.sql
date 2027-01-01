@@ -1,6 +1,10 @@
 -- Supplier-direct travel payments: store only provider-vault references, never card credentials.
 create schema if not exists private;
 
+-- Composite keys support tenant-scoped foreign keys for supplier mappings.
+create unique index if not exists company_payment_cards_id_org_uidx
+  on public.company_payment_cards (id, organization_id);
+
 create table if not exists private.travel_supplier_payment_methods (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
@@ -57,12 +61,12 @@ create table if not exists private.travel_payment_quotes (
   quote_snapshot jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint travel_payment_quotes_org_request_fk
-    foreign key (travel_request_id, organization_id)
-    references public.travel_change_requests(id, organization_id) on delete restrict,
-  constraint travel_payment_quotes_org_reservation_fk
-    foreign key (reservation_id, organization_id)
-    references public.travel_reservations(id, organization_id) on delete restrict,
+  constraint travel_payment_quotes_request_fk
+    foreign key (travel_request_id)
+    references public.travel_change_requests(id) on delete restrict,
+  constraint travel_payment_quotes_org_reservation_traveler_fk
+    foreign key (reservation_id, organization_id, traveler_user_id)
+    references public.travel_reservations(id, organization_id, traveler_user_id) on delete restrict,
   constraint travel_payment_quotes_supplier_quote_key
     unique (organization_id, supplier_code, supplier_quote_reference)
 );
