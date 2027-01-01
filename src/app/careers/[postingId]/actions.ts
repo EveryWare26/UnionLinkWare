@@ -39,7 +39,7 @@ export async function submitCandidateApplication(formData: FormData) {
 
   const { data: invite, error: inviteError } = await supabase.from("candidate_portal_invitations")
     .select("id").eq("organization_id", posting.organization_id).eq("accepted_by", user.id)
-    .not("accepted_at", "is", null).is("revoked_at", null).maybeSingle();
+    .not("accepted_at", "is", null).is("revoked_at", null).limit(1).maybeSingle();
   if (inviteError || !invite) throw new Error("Accept an invitation from this company before applying.");
 
   const applicationId = randomUUID();

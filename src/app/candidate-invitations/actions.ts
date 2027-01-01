@@ -30,7 +30,8 @@ export async function createCandidatePortalInvitation(formData: FormData) {
   const { data: existing, error: existingError } = await admin
     .from("candidate_portal_invitations").select("id")
     .eq("organization_id", membership.organization_id).eq("invited_email", email)
-    .is("accepted_at", null).is("revoked_at", null).gt("expires_at", new Date().toISOString()).maybeSingle();
+    .is("revoked_at", null).gt("expires_at", new Date().toISOString())
+    .limit(1).maybeSingle();
   if (existingError) throw new Error("Could not verify existing candidate invitations.");
   if (existing) throw new Error("An active candidate invitation already exists for this email.");
 

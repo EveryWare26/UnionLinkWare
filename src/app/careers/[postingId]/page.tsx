@@ -23,7 +23,7 @@ export default async function CareerPostingPage({ params }: Props) {
     const [{ data: invitation }, { data: existing }, { data: profile }] = await Promise.all([
       supabase.from("candidate_portal_invitations").select("id")
         .eq("organization_id", posting.organization_id).eq("accepted_by", user.id)
-        .not("accepted_at", "is", null).is("revoked_at", null).maybeSingle(),
+        .not("accepted_at", "is", null).is("revoked_at", null).limit(1).maybeSingle(),
       supabase.from("candidate_applications").select("id")
         .eq("posting_id", posting.id).eq("applicant_user_id", user.id).maybeSingle(),
       supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
