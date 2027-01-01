@@ -65,7 +65,7 @@ export default async function TravelPage() {
     testAdmin.from("travel_change_requests").select("id,reservation_id,traveler_user_id,status,change_type,created_at").eq("organization_id", membership.organization_id).eq("is_test_record", true).order("created_at", { ascending: false }).limit(20),
     testAdmin.from("travel_reservations").select("id,provider_name,booking_reference,reservation_type,traveler_user_id").eq("organization_id", membership.organization_id).eq("is_test_record", true).order("created_at", { ascending: false }).limit(20),
     testAdmin.from("company_payment_cards").select("id,cardholder_user_id,last4,status,currency,per_transaction_limit").eq("organization_id", membership.organization_id).eq("card_source", "test_simulation").order("created_at", { ascending: false }).limit(20),
-    testAdmin.schema("private").from("travel_payment_quotes").select("id,travel_request_id,currency,total_amount,quote_expires_at,status,supplier_quote_reference").eq("organization_id", membership.organization_id).order("created_at", { ascending: false }).limit(20),
+    testAdmin.rpc("ulw_test_list_quotes", { p_organization_id: membership.organization_id }),
     testAdmin.from("travel_booking_payments").select("id,travel_request_id,amount,currency,status,created_at").eq("organization_id", membership.organization_id).eq("is_test_record", true).order("created_at", { ascending: false }).limit(20)
   ]) : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }, { data: [] }];
 
