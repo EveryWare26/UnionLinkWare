@@ -136,3 +136,33 @@ comment on column public.travel_booking_payments.supplier_payment_reference is
   'Opaque supplier-specific payment reference only. Never store PAN, CVV, PIN, or raw card credentials.';
 comment on column public.travel_booking_payments.idempotency_key is
   'Stable per payment attempt to prevent duplicate supplier charges during retries and timeouts.';
+
+
+-- Correct tenant correlation in the existing payment insert policy.
+drop policy if exists booking_payments_create_authorized on public.travel_booking_payments;
+create policy booking_payments_create_authorized
+on public.travel_booking_payments
+for insert to authenticated
+with check (
+  booking_employee_id = (select auth.uid())
+  and status = 'pending'
+  and private.has_org_permission(organization_id, 'travel.book')
+  and exists (
+    select 1 from public.travel_change_requests r
+    where r.id = travel_booking_payments.travel_request_id
+      and r.organization_id = travel_booking_payments.organization_id
+      and r.status = 'approved'
+      and r.requester_id <> (select auth.uid())
+  )
+  and exists (
+    select 1 from public.company_payment_cards c
+    where c.id = travel_booking_payments.card_id
+      and c.organization_id = travel_booking_payments.organization_id
+      and c.status = 'active'
+      and (
+        c.cardholder_user_id = (select auth.uid())
+        or private.has_org_permission(c.organization_id, 'finance.manage')
+        or private.has_org_role(c.organization_id, array['owner'::public.membership_role, 'admin'::public.membership_role])
+      )
+  )
+);
