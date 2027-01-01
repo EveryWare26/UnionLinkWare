@@ -202,25 +202,34 @@ grant execute on function private.employee_submit_expense_report(uuid) to authen
 
 -- Manager approval/denial is limited to the active direct manager and management roles.
 create or replace function private.manager_decide_expense(target_report_id uuid, decision text, note text default null)
-returns void language plpgsql security definer set search_path='' as $
+returns void language plpgsql security definer set search_path='' as $$
 declare w public.expense_approval_workflows%rowtype;
 begin
-  if (select auth.uid()) is null then raise exception 'Authentication required'; end if;
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
   if decision not in ('approved','denied') then raise exception 'Invalid manager decision'; end if;
   select * into w from public.expense_approval_workflows where expense_report_id=target_report_id for update;
-  if not found or w.manager_user_id is distinct from (select auth.uid()) then raise exception 'Only the assigned direct manager may decide this expense'; end if;
+  if not found or w.manager_user_id is distinct from auth.uid() then raise exception 'Only the assigned direct manager may decide this expense'; end if;
   if not private.has_org_role(w.organization_id,array['owner','admin','manager']::public.membership_role[]) then raise exception 'Management role required'; end if;
   if w.manager_status<>'pending' then raise exception 'Manager decision already recorded'; end if;
-  if decision='approved' and not exists(select 1 from public.organization_department_hr_representatives h where h.organization_id=w.organization_id and h.department_id=w.department_id and h.active=true) then raise exception 'No active HR representative is assigned to this department'; end if;
-  update public.expense_reports set status=decision,decided_by=(select auth.uid()),decided_at=now(),decision_note=left(note,1000),updated_at=now() where id=target_report_id and organization_id=w.organization_id and status='submitted';
-  update public.expense_approval_workflows set manager_status=decision,manager_decided_at=now(),manager_note=left(note,1000),
-    hr_status=case when decision='approved' then 'pending' else 'waiting_manager' end,
-    hr_user_id=case when decision='approved' then (select h.user_id from public.organization_department_hr_representatives h
-      where h.organization_id=w.organization_id and h.department_id=w.department_id and h.active=true
-      order by h.created_at desc limit 1) else null end,
-    updated_at=now()
-  where id=w.id;
-  end;
+  if decision='approved' and not exists(
+    select 1 from public.organization_department_hr_representatives h
+    where h.organization_id=w.organization_id and h.department_id=w.department_id and h.active=true
+  ) then raise exception 'No active HR representative is assigned to this department'; end if;
+  update public.expense_reports
+    set status=decision,decided_by=auth.uid(),decided_at=now(),decision_note=left(note,1000),updated_at=now()
+    where id=target_report_id and organization_id=w.organization_id and status='submitted';
+  if not found then raise exception 'Expense report is no longer awaiting manager decision'; end if;
+  update public.expense_approval_workflows
+    set manager_status=decision,manager_decided_at=now(),manager_note=left(note,1000),
+        hr_status=case when decision='approved' then 'pending' else 'waiting_manager' end,
+        hr_user_id=case when decision='approved' then (
+          select h.user_id from public.organization_department_hr_representatives h
+          where h.organization_id=w.organization_id and h.department_id=w.department_id and h.active=true
+          order by h.created_at desc limit 1
+        ) else null end,
+        updated_at=now()
+    where id=w.id;
+end;
 $$;
 revoke all on function private.manager_decide_expense(uuid,text,text) from public,anon;
 grant execute on function private.manager_decide_expense(uuid,text,text) to authenticated;
