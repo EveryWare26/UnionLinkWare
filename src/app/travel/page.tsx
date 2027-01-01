@@ -98,6 +98,27 @@ export default async function TravelPage() {
         </div> : <div className="mt-5 rounded-2xl border border-dashed border-white/15 bg-white/[.025] p-7"><div className="flex items-center gap-3"><Luggage className="text-cyan-300" size={22}/><div><h3 className="font-semibold text-white">Your next journey starts here</h3><p className="mt-1 text-sm text-slate-400">No flight or hotel reservations are connected yet. When bookings are imported or connected, your itinerary will appear here.</p></div></div></div>}
       </section>
 
+      <section id="travel-providers" className="mt-8 scroll-mt-24 rounded-2xl border border-cyan-200/15 bg-gradient-to-br from-[#102c49] to-[#0d1e33] p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-cyan-200/15 bg-cyan-300/10 text-cyan-200"><Plane size={20}/></div><div>
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-300">Travel provider connections</p>
+            <h2 className="mt-1 text-xl font-semibold text-white">Connect Expedia Group</h2>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-300">Expedia Rapid may support itinerary retrieval and change workflows for eligible partner integrations. ULW must be approved as a partner and complete Expedia’s site review before production access.</p>
+          </div></div>
+          <span className="rounded-full border border-amber-200/20 bg-amber-300/10 px-3 py-1.5 text-[10px] font-semibold text-amber-100">Partner access required</span>
+        </div>
+        <div className="mt-5 grid gap-3 md:grid-cols-3">
+          <div className="rounded-xl border border-white/10 bg-slate-950/25 p-4"><p className="text-xs font-semibold text-white">Flights</p><p className="mt-1 text-xs leading-5 text-slate-400">Retrieve itineraries and discover eligible change options through Expedia’s flight Manage Booking API.</p><p className="mt-3 text-[10px] font-semibold text-amber-200">Not connected</p></div>
+          <div className="rounded-xl border border-white/10 bg-slate-950/25 p-4"><p className="text-xs font-semibold text-white">Hotels</p><p className="mt-1 text-xs leading-5 text-slate-400">Lodging shopping, booking, payment and Manage Booking capabilities require their own implementation and approval.</p><p className="mt-3 text-[10px] font-semibold text-amber-200">Not connected</p></div>
+          <div className="rounded-xl border border-white/10 bg-slate-950/25 p-4"><p className="text-xs font-semibold text-white">Company-card payments</p><p className="mt-1 text-xs leading-5 text-slate-400">Direct charging is not enabled. Payment support must be confirmed for each Expedia flow; ULW will not collect or store card credentials.</p><p className="mt-3 text-[10px] font-semibold text-amber-200">Live charges disabled</p></div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <a href="https://partner.expediagroup.com/en-us/join-us/rapid-api" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#f3d38b] to-[#c89543] px-4 py-3 text-xs font-bold text-slate-950">Apply for Expedia Rapid <ExternalLink size={13}/></a>
+          <a href="https://developers.expediagroup.com/rapid/setup" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[.05] px-4 py-3 text-xs font-semibold text-white">Review developer requirements <ExternalLink size={13}/></a>
+        </div>
+        <p className="mt-3 text-[11px] leading-5 text-slate-500">ULW has not connected to Expedia yet. Never enter API keys or shared secrets into this page or a browser form. Once Expedia approves the partnership, credentials belong in server-side environment secrets and the integration must pass test-environment and site-review requirements.</p>
+      </section>
+
       <section className="mt-9">
         <div className="mb-4"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-300">Your city, at a glance</p><h2 className="mt-2 text-2xl font-semibold text-white">Explore the area around you</h2><p className="mt-1 text-sm text-slate-400">Open the map to explore nearby business districts, hotels, restaurants, airports and transit connections.</p></div>
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#10243b] shadow-[0_18px_48px_rgba(0,0,0,.25)]">
