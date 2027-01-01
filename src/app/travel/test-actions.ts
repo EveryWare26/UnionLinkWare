@@ -132,17 +132,15 @@ export async function createTravelTestQuote(formData: FormData) {
   if (card.cardholder_user_id !== request.traveler_user_id) throw new Error("The test card must be assigned to the traveler on this request.");
   if (card.currency !== currency) throw new Error("Test quote currency must match the test card currency.");
   if (card.per_transaction_limit !== null && amount > Number(card.per_transaction_limit)) throw new Error("The test quote exceeds the card's per-transaction limit.");
-  const quoteId = randomUUID();
-  const expires = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-  const quoteRef = "ULW-SIM-" + randomUUID().slice(0, 12).toUpperCase();
-  const { error } = await admin.schema("private").from("travel_payment_quotes").insert({
-    id: quoteId, organization_id: membership.organization_id, travel_request_id: request.id,
-    reservation_id: request.reservation_id, traveler_user_id: request.traveler_user_id,
-    supplier_code: "ulw_simulator", supplier_quote_reference: quoteRef, currency,
-    fare_difference: amount, change_fee: 0, quote_expires_at: expires, status: "ready",
-    quote_snapshot: { test_mode: true, supplier: "ULW Test Simulator", card_last4: card.last4, exact_total: amount, no_live_supplier_call: true }
+  const { data: quoteData, error } = await admin.rpc("ulw_test_create_quote", {
+    p_organization_id: membership.organization_id, p_request_id: request.id,
+    p_card_id: card.id, p_amount: amount, p_currency: currency, p_actor_id: user.id
   });
-  if (error) throw new Error("Could not save the test quote: " + error.message);
+  if (error || !quoteData) throw new Error("Could not save the test quote: " + (error?.message ?? "unknown error"));
+  const quote = quoteData as { id: string; supplier_quote_reference: string; quote_expires_at: string; total_amount: number; currency: string };
+  const quoteId = quote.id;
+  const quoteRef = quote.supplier_quote_reference;
+  const expires = quote.quote_expires_at;
   revalidatePath("/travel");
   return { quoteId, quoteRef, amount, currency, expires, message: "Simulation quote generated. It is not a supplier offer and cannot be used for a real booking." };
 }
@@ -153,12 +151,13 @@ export async function simulateTravelTestPayment(formData: FormData) {
   const cardId = formText(formData, "card_id", 64);
   const outcome = formText(formData, "outcome", 16);
   if (!validUuid(quoteId) || !validUuid(cardId) || !["succeeded", "failed"].includes(outcome)) throw new Error("Choose a valid test quote, card and outcome.");
-  const { data: quote, error: quoteError } = await admin.schema("private").from("travel_payment_quotes")
-    .select("id,organization_id,travel_request_id,reservation_id,traveler_user_id,currency,total_amount,quote_expires_at,status")
-    .eq("id", quoteId).eq("organization_id", membership.organization_id).maybeSingle();
+  const { data: quoteData, error: quoteError } = await admin.rpc("ulw_test_get_quote", {
+    p_organization_id: membership.organization_id, p_quote_id: quoteId
+  });
+  const quote = quoteData as any;
   if (quoteError || !quote || quote.status !== "ready") throw new Error("Ready test quote not found or already processed.");
   if (new Date(quote.quote_expires_at).getTime() <= Date.now()) {
-    await admin.schema("private").from("travel_payment_quotes").update({ status: "expired" }).eq("id", quote.id);
+    await admin.rpc("ulw_test_update_quote", { p_organization_id: membership.organization_id, p_quote_id: quote.id, p_status: "expired", p_actor_id: user.id });
     throw new Error("The test quote expired. Generate a fresh quote.");
   }
   const { data: request } = await admin.from("travel_change_requests").select("status,is_test_record")
@@ -198,13 +197,13 @@ export async function simulateTravelTestPayment(formData: FormData) {
       transaction_type: "fee", created_by: user.id
     });
     if (txError) throw new Error("Payment simulation was recorded but the test ledger entry failed: " + txError.message);
-    await admin.schema("private").from("travel_payment_quotes").update({ status: "paid", accepted_by: user.id, accepted_at: now }).eq("id", quote.id);
+    await admin.rpc("ulw_test_update_quote", { p_organization_id: membership.organization_id, p_quote_id: quote.id, p_status: "paid", p_actor_id: user.id });
     await admin.from("travel_change_requests").update({
       status: "completed", provider_reference: "ULW-TEST-CONF-" + quote.id.slice(0, 8),
       decision_note: "Simulated supplier confirmation only — no external booking was changed."
     }).eq("id", quote.travel_request_id).eq("organization_id", membership.organization_id).eq("is_test_record", true);
   } else {
-    await admin.schema("private").from("travel_payment_quotes").update({ status: "failed", accepted_by: user.id, accepted_at: now }).eq("id", quote.id);
+    await admin.rpc("ulw_test_update_quote", { p_organization_id: membership.organization_id, p_quote_id: quote.id, p_status: "failed", p_actor_id: user.id });
   }
   revalidatePath("/travel");
   revalidatePath("/organization-admin/cards");
