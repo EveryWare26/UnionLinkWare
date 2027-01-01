@@ -196,7 +196,7 @@ export async function simulateTravelTestPayment(formData: FormData) {
   if (outcome === "succeeded") {
     const { error: txError } = await admin.from("financial_transactions").insert({
       organization_id: membership.organization_id, amount: quote.total_amount, currency: quote.currency,
-      status: "completed", merchant_name: "ULW TEST SIMULATOR · NO CHARGE",
+      status: "completed", merchant_name: "ULW TEST SIMULATOR · NO CHARGE", is_test_record: true,
       authorized_cardholder_user_id: quote.traveler_user_id, card_id: card.id, occurred_at: now,
       transaction_type: "fee", created_by: user.id
     });
