@@ -237,18 +237,19 @@ grant execute on function private.manager_decide_expense(uuid,text,text) to auth
 -- HR may select a reimbursement method and submit a payout request only after
 -- manager approval. This records a payout instruction; a provider must execute it.
 create or replace function private.hr_submit_expense_reimbursement(target_report_id uuid, selected_method text)
-returns void language plpgsql security definer set search_path='' as $
+returns void language plpgsql security definer set search_path='' as $$
 declare w public.expense_approval_workflows%rowtype;
 begin
-  if (select auth.uid()) is null then raise exception 'Authentication required'; end if;
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
   if selected_method not in ('ach','payroll','manual_check','other') then raise exception 'Unsupported reimbursement method'; end if;
   select * into w from public.expense_approval_workflows where expense_report_id=target_report_id for update;
-  if not found or w.hr_user_id is distinct from (select auth.uid()) then raise exception 'Only the assigned department HR representative may submit reimbursement'; end if;
+  if not found or w.hr_user_id is distinct from auth.uid() then raise exception 'Only the assigned department HR representative may submit reimbursement'; end if;
   if w.manager_status<>'approved' or w.hr_status<>'pending' then raise exception 'Manager approval is required before HR reimbursement'; end if;
-  update public.expense_reports set status='approved',updated_at=now() where id=target_report_id and employee_user_id=w.employee_user_id;
   update public.expense_approval_workflows set payout_method=selected_method,hr_status='submitted',
     hr_decided_at=now(),payout_status='awaiting_provider',updated_at=now()
   where id=w.id;
+  update public.expense_reports set status='approved',updated_at=now()
+    where id=target_report_id and organization_id=w.organization_id and employee_user_id=w.employee_user_id and status='approved';
 end;
 $$;
 revoke all on function private.hr_submit_expense_reimbursement(uuid,text) from public,anon;
