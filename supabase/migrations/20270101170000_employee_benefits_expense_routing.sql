@@ -150,9 +150,10 @@ for each row execute function private.create_expense_approval_workflow();
 
 -- Manager approval/denial is limited to the active direct manager and management roles.
 create or replace function private.manager_decide_expense(target_report_id uuid, decision text, note text default null)
-returns void language plpgsql security invoker set search_path='' as $$
+returns void language plpgsql security definer set search_path='' as $
 declare w public.expense_approval_workflows%rowtype;
 begin
+  if (select auth.uid()) is null then raise exception 'Authentication required'; end if;
   if decision not in ('approved','denied') then raise exception 'Invalid manager decision'; end if;
   select * into w from public.expense_approval_workflows where expense_report_id=target_report_id for update;
   if not found or w.manager_user_id is distinct from (select auth.uid()) then raise exception 'Only the assigned direct manager may decide this expense'; end if;
@@ -177,9 +178,10 @@ grant execute on function private.manager_decide_expense(uuid,text,text) to auth
 -- HR may select a reimbursement method and submit a payout request only after
 -- manager approval. This records a payout instruction; a provider must execute it.
 create or replace function private.hr_submit_expense_reimbursement(target_report_id uuid, selected_method text)
-returns void language plpgsql security invoker set search_path='' as $$
+returns void language plpgsql security definer set search_path='' as $
 declare w public.expense_approval_workflows%rowtype;
 begin
+  if (select auth.uid()) is null then raise exception 'Authentication required'; end if;
   if selected_method not in ('ach','payroll','manual_check','other') then raise exception 'Unsupported reimbursement method'; end if;
   select * into w from public.expense_approval_workflows where expense_report_id=target_report_id for update;
   if not found or w.hr_user_id is distinct from (select auth.uid()) then raise exception 'Only the assigned department HR representative may submit reimbursement'; end if;
