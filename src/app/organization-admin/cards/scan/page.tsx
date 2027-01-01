@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import MaskedCompanyCardScanner from "./masked-company-card-scanner";
 
-export default function CompanyCardScannerSetupPage() {
-  redirect("/organization-admin/cards#card-record-form");
+export default function CompanyCardScannerPage() {
+  return <MaskedCompanyCardScanner />;
 }
