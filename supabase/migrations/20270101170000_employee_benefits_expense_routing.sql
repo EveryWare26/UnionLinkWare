@@ -124,6 +124,37 @@ revoke insert, update, delete on public.organization_department_hr_representativ
 grant select on public.organization_department_hr_representatives to authenticated;
 grant insert, update, delete on public.organization_department_hr_representatives to authenticated;
 
+
+
+-- Tighten the legacy expense-report policies: the expense.approve permission
+-- alone never grants employee approval authority. Only management roles on the
+-- employee's active direct reporting line may approve; HR sees only routed reports.
+drop policy if exists expense_reports_read_self_or_finance on public.expense_reports;
+create policy expense_reports_read_employee_manager_hr_admin on public.expense_reports
+for select to authenticated using (
+  employee_user_id=(select auth.uid())
+  or exists (
+    select 1 from public.employee_reporting_relationships r
+    where r.organization_id=expense_reports.organization_id
+      and r.employee_user_id=expense_reports.employee_user_id
+      and r.manager_user_id=(select auth.uid()) and r.active=true
+      and private.has_org_role(r.organization_id,array['owner','admin','manager']::public.membership_role[])
+  )
+  or exists (
+    select 1 from public.expense_approval_workflows w
+    where w.expense_report_id=expense_reports.id
+      and (w.hr_user_id=(select auth.uid()) or private.has_org_role(w.organization_id,array['owner','admin']::public.membership_role[]))
+  )
+  or private.has_org_role(organization_id,array['owner','admin']::public.membership_role[])
+);
+drop policy if exists expense_reports_update_self_draft_or_finance on public.expense_reports;
+create policy expense_reports_update_employee_draft_only on public.expense_reports
+for update to authenticated using (
+  employee_user_id=(select auth.uid()) and status='draft'
+) with check (
+  employee_user_id=(select auth.uid()) and status='draft'
+);
+
 -- Build a workflow snapshot when an employee submits a report. Approval authority
 -- is assigned only to the employee's active direct manager; HR is resolved by department.
 create or replace function private.create_expense_approval_workflow()
@@ -160,6 +191,7 @@ begin
   if not found or w.manager_user_id is distinct from (select auth.uid()) then raise exception 'Only the assigned direct manager may decide this expense'; end if;
   if not private.has_org_role(w.organization_id,array['owner','admin','manager']::public.membership_role[]) then raise exception 'Management role required'; end if;
   if w.manager_status<>'pending' then raise exception 'Manager decision already recorded'; end if;
+  update public.expense_reports set status=decision,decided_by=(select auth.uid()),decided_at=now(),decision_note=left(note,1000),updated_at=now() where id=target_report_id and organization_id=w.organization_id and status='submitted';
   update public.expense_approval_workflows set manager_status=decision,manager_decided_at=now(),manager_note=left(note,1000),
     hr_status=case when decision='approved' then 'pending' else 'waiting_manager' end,
     hr_user_id=case when decision='approved' then (select h.user_id from public.organization_department_hr_representatives h
