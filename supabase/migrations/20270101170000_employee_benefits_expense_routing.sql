@@ -239,7 +239,7 @@ begin
   select * into w from public.expense_approval_workflows where expense_report_id=target_report_id for update;
   if not found or w.hr_user_id is distinct from (select auth.uid()) then raise exception 'Only the assigned department HR representative may submit reimbursement'; end if;
   if w.manager_status<>'approved' or w.hr_status<>'pending' then raise exception 'Manager approval is required before HR reimbursement'; end if;
-  update public.expense_approval_workflows set payout_method=selected_method,hr_status='submitted',
+  update public.expense_reports set status='approved',updated_at=now() where id=target_report_id and employee_user_id=w.employee_user_id;\n  update public.expense_approval_workflows set payout_method=selected_method,hr_status='submitted',
     hr_decided_at=now(),payout_status='awaiting_provider',updated_at=now()
   where id=w.id;
 end;
