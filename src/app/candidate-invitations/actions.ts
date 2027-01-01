@@ -108,8 +108,21 @@ export async function acceptCandidatePortalInvitation(token: string, fullName: s
     return { success: false, error: "This invitation is no longer active." };
   }
 
-  const { error: profileError } = await admin.from("profiles").upsert({ id: user.id, full_name: cleanName, work_email: user.email.toLowerCase() }, { onConflict: "id" });
-  if (profileError) return { success: false, error: "Your account profile could not be initialized. Contact support." };
+  const { data: existingProfile, error: profileLookupError } = await admin
+    .from("profiles").select("id,full_name").eq("id", user.id).maybeSingle();
+  if (profileLookupError) return { success: false, error: "Your account profile could not be verified. Contact support." };
+  if (!existingProfile) {
+    const { error: profileInsertError } = await admin.from("profiles").insert({
+      id: user.id,
+      full_name: cleanName,
+      work_email: user.email.toLowerCase(),
+    });
+    if (profileInsertError) return { success: false, error: "Your account profile could not be initialized. Contact support." };
+  } else if (!existingProfile.full_name) {
+    const { error: profileUpdateError } = await admin.from("profiles")
+      .update({ full_name: cleanName }).eq("id", user.id);
+    if (profileUpdateError) return { success: false, error: "Your account profile could not be initialized. Contact support." };
+  }
 
   const { data: accepted, error: updateError } = await admin.from("candidate_portal_invitations").update({
     accepted_by: user.id,
