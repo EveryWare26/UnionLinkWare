@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { getOrganizationContext } from "@/lib/supabase/organization-context";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
-async function testContext() {
+async function testContext(required?: "finance" | "travel" | "approval") {
   const { supabase, user, membership } = await getOrganizationContext();
   if (!user) redirect("/login");
   if (!membership) redirect("/");
@@ -17,6 +17,10 @@ async function testContext() {
   const allowed = ["owner", "admin"].includes(membership.role) ||
     ["finance.manage", "travel.manage", "travel.approve"].some((key) => keys.has(key));
   if (!allowed) throw new Error("Manual travel testing is available only to authorized organization administrators.");
+  const roleAllowed = ["owner", "admin"].includes(membership.role);
+  if (required === "finance" && !roleAllowed && !keys.has("finance.manage")) throw new Error("Finance management permission is required for this test action.");
+  if (required === "approval" && !roleAllowed && !keys.has("travel.approve")) throw new Error("Travel approval permission is required for this test action.");
+  if (required === "travel" && !roleAllowed && !keys.has("travel.manage")) throw new Error("Travel management permission is required for this test action.");
   return { user, membership, admin: createSupabaseAdminClient(), keys, role: membership.role };
 }
 
