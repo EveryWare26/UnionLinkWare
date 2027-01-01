@@ -6,6 +6,7 @@ alter table public.subscription_plans
   add column if not exists sales_contact_url text;
 
 alter table public.subscription_plans enable row level security;
+drop policy if exists subscription_plans_read_active on public.subscription_plans;
 drop policy if exists subscription_plans_public_catalog_read on public.subscription_plans;
 create policy subscription_plans_public_catalog_read on public.subscription_plans
 for select to anon, authenticated using (active=true and is_public=true);
