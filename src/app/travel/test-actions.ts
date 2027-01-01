@@ -71,7 +71,7 @@ export async function createTravelTestScenario(formData: FormData) {
     throw new Error("Could not create test change request: " + requestError.message);
   }
   revalidatePath("/travel");
-  return { reservationId, requestId, amount, currency, message: "Test reservation and pending change request created. No supplier was contacted." };
+  // Server-action form handlers return void; the created records appear in the test lab after revalidation.
 }
 
 export async function createTravelTestCard(formData: FormData) {
@@ -97,7 +97,7 @@ export async function createTravelTestCard(formData: FormData) {
   });
   revalidatePath("/organization-admin/cards");
   revalidatePath("/travel");
-  return { cardId: card.id, message: "Test-only company card record created. It has no payment credentials and cannot authorize a real purchase." };
+  // The newly created test card appears in the refreshed test lab.
 }
 
 export async function decideTravelTestRequest(formData: FormData) {
@@ -145,7 +145,7 @@ export async function createTravelTestQuote(formData: FormData) {
   const quoteRef = quote.supplier_quote_reference;
   const expires = quote.quote_expires_at;
   revalidatePath("/travel");
-  return { quoteId, quoteRef, amount, currency, expires, message: "Simulation quote generated. It is not a supplier offer and cannot be used for a real booking." };
+  // The generated test quote appears in the refreshed test lab.
 }
 
 export async function simulateTravelTestPayment(formData: FormData) {
@@ -161,7 +161,7 @@ export async function simulateTravelTestPayment(formData: FormData) {
   if (error || !result) throw new Error("Test payment simulation failed: " + (error?.message ?? "unknown error"));
   revalidatePath("/travel");
   revalidatePath("/organization-admin/cards");
-  return { paymentId: result.payment_id, outcome, message: result.message };
+  // Payment outcome appears in the refreshed test ledger; this is a simulation only.
 }
 
 export async function resetTravelTestData() {
