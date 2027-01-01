@@ -249,3 +249,25 @@ grant execute on function private.hr_submit_expense_reimbursement(uuid,text) to 
 
 -- No payment is initiated by this schema. Provider integration must verify the
 -- employee payout destination and create an auditable, idempotent disbursement.
+
+
+-- PostgREST exposes public schema RPCs. These authenticated wrappers preserve
+-- the caller JWT so auth.uid() remains the employee/manager/HR actor.
+create or replace function public.employee_submit_expense_report(target_report_id uuid)
+returns void language sql security invoker set search_path='' as $$
+  select private.employee_submit_expense_report(target_report_id);
+$$;
+create or replace function public.manager_decide_expense(target_report_id uuid, decision text, note text default null)
+returns void language sql security invoker set search_path='' as $$
+  select private.manager_decide_expense(target_report_id,decision,note);
+$$;
+create or replace function public.hr_submit_expense_reimbursement(target_report_id uuid, selected_method text)
+returns void language sql security invoker set search_path='' as $$
+  select private.hr_submit_expense_reimbursement(target_report_id,selected_method);
+$$;
+revoke all on function public.employee_submit_expense_report(uuid) from public,anon;
+revoke all on function public.manager_decide_expense(uuid,text,text) from public,anon;
+revoke all on function public.hr_submit_expense_reimbursement(uuid,text) from public,anon;
+grant execute on function public.employee_submit_expense_report(uuid) to authenticated;
+grant execute on function public.manager_decide_expense(uuid,text,text) to authenticated;
+grant execute on function public.hr_submit_expense_reimbursement(uuid,text) to authenticated;
