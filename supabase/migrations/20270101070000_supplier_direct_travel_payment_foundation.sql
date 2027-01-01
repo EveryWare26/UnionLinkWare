@@ -33,6 +33,9 @@ comment on table private.travel_supplier_payment_methods is
 comment on column private.travel_supplier_payment_methods.supplier_payment_method_reference is
   'Opaque reference issued by the named supplier vault; usable only by that supplier integration and treated as sensitive.';
 
+create unique index if not exists travel_supplier_payment_methods_id_org_uidx
+  on private.travel_supplier_payment_methods (id, organization_id);
+
 create index if not exists travel_supplier_payment_methods_org_card_idx
   on private.travel_supplier_payment_methods (organization_id, company_card_id, status);
 
@@ -68,7 +71,11 @@ create table if not exists private.travel_payment_quotes (
     foreign key (reservation_id, organization_id, traveler_user_id)
     references public.travel_reservations(id, organization_id, traveler_user_id) on delete restrict,
   constraint travel_payment_quotes_supplier_quote_key
-    unique (organization_id, supplier_code, supplier_quote_reference)
+    unique (organization_id, supplier_code, supplier_quote_reference),
+  constraint travel_payment_quotes_id_org_key unique (id, organization_id),
+  constraint travel_payment_quotes_supplier_method_org_fk
+    foreign key (supplier_payment_method_id, organization_id)
+    references private.travel_supplier_payment_methods(id, organization_id) on delete restrict
 );
 
 comment on table private.travel_payment_quotes is
@@ -91,6 +98,17 @@ alter table public.travel_booking_payments
   add column if not exists authorized_by uuid references auth.users(id) on delete set null,
   add column if not exists authorized_at timestamptz,
   add column if not exists quote_expires_at timestamptz;
+
+create unique index if not exists travel_booking_payments_id_org_uidx
+  on public.travel_booking_payments (id, organization_id);
+
+alter table public.travel_booking_payments
+  add constraint travel_booking_payments_supplier_method_org_fk
+    foreign key (supplier_payment_method_id, organization_id)
+    references private.travel_supplier_payment_methods(id, organization_id) on delete restrict,
+  add constraint travel_booking_payments_supplier_quote_org_fk
+    foreign key (supplier_payment_quote_id, organization_id)
+    references private.travel_payment_quotes(id, organization_id) on delete restrict;
 
 alter table public.travel_booking_payments
   add constraint travel_booking_payments_payment_route_check
