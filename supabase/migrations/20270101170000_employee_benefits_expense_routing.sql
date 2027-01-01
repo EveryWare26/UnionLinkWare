@@ -253,17 +253,29 @@ grant execute on function private.hr_submit_expense_reimbursement(uuid,text) to 
 
 -- PostgREST exposes public schema RPCs. These authenticated wrappers preserve
 -- the caller JWT so auth.uid() remains the employee/manager/HR actor.
+
+-- Public schema wrappers for authenticated PostgREST calls. They execute the
+-- private SECURITY DEFINER functions while retaining auth.uid() from the JWT.
 create or replace function public.employee_submit_expense_report(target_report_id uuid)
-returns void language sql security invoker set search_path='' as $$
-  select private.employee_submit_expense_report(target_report_id);
+returns void language plpgsql security definer set search_path='' as $$
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  perform private.employee_submit_expense_report(target_report_id);
+end;
 $$;
 create or replace function public.manager_decide_expense(target_report_id uuid, decision text, note text default null)
-returns void language sql security invoker set search_path='' as $$
-  select private.manager_decide_expense(target_report_id,decision,note);
+returns void language plpgsql security definer set search_path='' as $$
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  perform private.manager_decide_expense(target_report_id,decision,note);
+end;
 $$;
 create or replace function public.hr_submit_expense_reimbursement(target_report_id uuid, selected_method text)
-returns void language sql security invoker set search_path='' as $$
-  select private.hr_submit_expense_reimbursement(target_report_id,selected_method);
+returns void language plpgsql security definer set search_path='' as $$
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  perform private.hr_submit_expense_reimbursement(target_report_id,selected_method);
+end;
 $$;
 revoke all on function public.employee_submit_expense_report(uuid) from public,anon;
 revoke all on function public.manager_decide_expense(uuid,text,text) from public,anon;
