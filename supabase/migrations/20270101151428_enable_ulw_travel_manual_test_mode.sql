@@ -161,3 +161,84 @@ end;
 $$;
 revoke all on function public.ulw_test_delete_quotes(uuid,uuid[]) from public,anon,authenticated;
 grant execute on function public.ulw_test_delete_quotes(uuid,uuid[]) to service_role;
+
+
+-- Perform a simulated charge, ledger entry, quote transition and request
+-- completion atomically. This function never calls a payment network.
+create or replace function public.ulw_test_simulate_payment(
+  p_organization_id uuid,p_quote_id uuid,p_card_id uuid,
+  p_actor_id uuid,p_outcome text
+) returns jsonb
+language plpgsql security definer set search_path = ''
+as $$
+declare q record; c record; r record; pay_id uuid; now_at timestamptz := now();
+begin
+  if p_outcome not in ('succeeded','failed') then raise exception 'Invalid simulation outcome'; end if;
+  select * into q from private.travel_payment_quotes
+  where id=p_quote_id and organization_id=p_organization_id
+    and quote_snapshot->>'test_mode'='true'
+  for update;
+  if not found or q.status <> 'ready' then raise exception 'Ready test quote not found or already processed'; end if;
+  if q.quote_expires_at <= now_at then
+    update private.travel_payment_quotes set status='expired',updated_at=now_at where id=q.id;
+    raise exception 'Test quote expired; generate a new quote';
+  end if;
+  select * into r from public.travel_change_requests
+  where id=q.travel_request_id and organization_id=p_organization_id and is_test_record=true;
+  if not found or r.status <> 'approved' then raise exception 'Approved test request not found'; end if;
+  select * into c from public.company_payment_cards
+  where id=p_card_id and organization_id=p_organization_id;
+  if not found or c.card_source <> 'test_simulation' or c.status <> 'active'
+    or c.limit_frozen_at is not null or c.cardholder_user_id <> q.traveler_user_id
+    or c.currency <> q.currency
+    or (c.per_transaction_limit is not null and q.total_amount > c.per_transaction_limit) then
+    raise exception 'Test card is not eligible for this quote';
+  end if;
+  if exists(select 1 from public.travel_booking_payments
+    where organization_id=p_organization_id and idempotency_key='ulw-test-'||q.id::text) then
+    raise exception 'This test quote already has a payment record';
+  end if;
+  insert into public.travel_booking_payments (
+    organization_id,travel_request_id,traveler_user_id,booking_employee_id,card_id,
+    booking_category,provider_name,booking_details,amount,currency,status,payment_route,
+    is_test_record,idempotency_key,authorized_by,authorized_at,quote_expires_at,
+    supplier_confirmation_reference,paid_at,failure_reason
+  ) values (
+    p_organization_id,q.travel_request_id,q.traveler_user_id,p_actor_id,p_card_id,
+    'flight_change_fee','ULW Test Simulator',
+    jsonb_build_object('test_mode',true,'quote_id',q.id,'card_last4',c.last4,
+      'simulated_outcome',p_outcome,'message','No funds were moved.'),
+    q.total_amount,q.currency,p_outcome,'simulation',true,'ulw-test-'||q.id::text,
+    p_actor_id,now_at,q.quote_expires_at,
+    case when p_outcome='succeeded' then 'ULW-TEST-CONF-'||substr(q.id::text,1,8) else null end,
+    case when p_outcome='succeeded' then now_at else null end,
+    case when p_outcome='failed' then 'Simulated decline — no charge attempted.' else null end
+  ) returning id into pay_id;
+  if p_outcome='succeeded' then
+    insert into public.financial_transactions (
+      organization_id,amount,currency,status,merchant_name,is_test_record,
+      authorized_cardholder_user_id,card_id,occurred_at,transaction_type,created_by
+    ) values (
+      p_organization_id,q.total_amount,q.currency,'completed',
+      'ULW TEST SIMULATOR · NO CHARGE',true,q.traveler_user_id,p_card_id,
+      now_at,'fee',p_actor_id
+    );
+    update private.travel_payment_quotes set status='paid',accepted_by=p_actor_id,
+      accepted_at=now_at,updated_at=now_at where id=q.id;
+    update public.travel_change_requests set status='completed',
+      provider_reference='ULW-TEST-CONF-'||substr(q.id::text,1,8),
+      decision_note='Simulated supplier confirmation only — no external booking was changed.',
+      updated_at=now_at
+    where id=q.travel_request_id and organization_id=p_organization_id and is_test_record=true;
+  else
+    update private.travel_payment_quotes set status='failed',accepted_by=p_actor_id,
+      accepted_at=now_at,updated_at=now_at where id=q.id;
+  end if;
+  return jsonb_build_object('payment_id',pay_id,'outcome',p_outcome,
+    'message',case when p_outcome='succeeded'
+      then 'Simulated success recorded. No real charge or supplier booking occurred.'
+      else 'Simulated failure recorded. No real charge occurred.' end);
+end;
+$$;
+revoke all on function public.ulw_test_simulate_payment(uuid,uuid,uuid,uuid,text) from public,anon,authenticated;
+grant execute on function public.ulw_test_simulate_payment(uuid,uuid,uuid,uuid,text) to service_role;
