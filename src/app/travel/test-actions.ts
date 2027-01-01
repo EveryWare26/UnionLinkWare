@@ -36,7 +36,7 @@ function validAmount(value: string, fallback: number) {
 }
 
 export async function createTravelTestScenario(formData: FormData) {
-  const { user, membership, admin } = await testContext();
+  const { user, membership, admin } = await testContext("travel");
   const kind = formText(formData, "scenario", 16);
   const amount = validAmount(formText(formData, "amount", 24), 85.5);
   const currency = (formText(formData, "currency", 3) || "USD").toUpperCase();
@@ -75,7 +75,7 @@ export async function createTravelTestScenario(formData: FormData) {
 }
 
 export async function createTravelTestCard(formData: FormData) {
-  const { user, membership, admin } = await testContext();
+  const { user, membership, admin } = await testContext("finance");
   const cardholder = formText(formData, "cardholder_user_id", 64) || user.id;
   const limit = validAmount(formText(formData, "per_transaction_limit", 24), 500);
   if (!validUuid(cardholder)) throw new Error("Choose a valid employee account.");
@@ -101,11 +101,10 @@ export async function createTravelTestCard(formData: FormData) {
 }
 
 export async function decideTravelTestRequest(formData: FormData) {
-  const { user, membership, admin, keys, role } = await testContext();
+  const { user, membership, admin } = await testContext("approval");
   const requestId = formText(formData, "request_id", 64);
   const decision = formText(formData, "decision", 16);
   if (!validUuid(requestId) || !["approved", "denied"].includes(decision)) throw new Error("Invalid test request decision.");
-  if (!["owner", "admin"].includes(role) && !keys.has("travel.approve")) throw new Error("Travel approval permission is required.");
   const { data: request, error: lookupError } = await admin.from("travel_change_requests")
     .select("id,status,is_test_record,requester_id,organization_id").eq("id", requestId)
     .eq("organization_id", membership.organization_id).eq("is_test_record", true).maybeSingle();
@@ -119,7 +118,7 @@ export async function decideTravelTestRequest(formData: FormData) {
 }
 
 export async function createTravelTestQuote(formData: FormData) {
-  const { user, membership, admin } = await testContext();
+  const { user, membership, admin } = await testContext("finance");
   const requestId = formText(formData, "request_id", 64);
   const cardId = formText(formData, "card_id", 64);
   const amount = validAmount(formText(formData, "amount", 24), 85.5);
@@ -150,7 +149,7 @@ export async function createTravelTestQuote(formData: FormData) {
 }
 
 export async function simulateTravelTestPayment(formData: FormData) {
-  const { user, membership, admin } = await testContext();
+  const { user, membership, admin } = await testContext("finance");
   const quoteId = formText(formData, "quote_id", 64);
   const cardId = formText(formData, "card_id", 64);
   const outcome = formText(formData, "outcome", 16);
@@ -215,7 +214,7 @@ export async function simulateTravelTestPayment(formData: FormData) {
 }
 
 export async function resetTravelTestData() {
-  const { membership, admin } = await testContext();
+  const { membership, admin } = await testContext("travel");
   const { data: requests, error } = await admin.from("travel_change_requests").select("id,reservation_id")
     .eq("organization_id", membership.organization_id).eq("is_test_record", true);
   if (error) throw new Error("Could not load test requests for cleanup.");
@@ -226,8 +225,8 @@ export async function resetTravelTestData() {
     if (paymentsError) throw new Error("Could not clear test payment records.");
     await admin.from("financial_transactions").delete().eq("organization_id", membership.organization_id)
       .eq("merchant_name", "ULW TEST SIMULATOR · NO CHARGE");
-    await admin.schema("private").from("travel_payment_quotes").delete()
-      .eq("organization_id", membership.organization_id).in("travel_request_id", ids);
+    const { error: quoteCleanupError } = await admin.rpc("ulw_test_delete_quotes", { p_organization_id: membership.organization_id, p_request_ids: ids });
+    if (quoteCleanupError) throw new Error("Could not clear test quotes.");
     const { error: requestDeleteError } = await admin.from("travel_change_requests").delete()
       .eq("organization_id", membership.organization_id).eq("is_test_record", true);
     if (requestDeleteError) throw new Error("Could not remove test requests.");
