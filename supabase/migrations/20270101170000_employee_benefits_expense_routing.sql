@@ -161,7 +161,7 @@ create or replace function private.create_expense_approval_workflow()
 returns trigger language plpgsql security definer set search_path='' as $$
 declare manager_id uuid; dept_id uuid;
 begin
-  if new.status='submitted' and (tg_op='INSERT' or old.status is distinct from new.status) then
+  if new.status='submitted' and (tg_op='INSERT' or (tg_op='UPDATE' and old.status is distinct from new.status)) then
     select r.manager_user_id,r.department_id into manager_id,dept_id
     from public.employee_reporting_relationships r
     where r.organization_id=new.organization_id and r.employee_user_id=new.employee_user_id and r.active=true
