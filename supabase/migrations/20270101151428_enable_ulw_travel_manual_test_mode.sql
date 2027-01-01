@@ -144,3 +144,20 @@ grant execute on function public.ulw_test_create_quote(uuid,uuid,uuid,numeric,te
 grant execute on function public.ulw_test_list_quotes(uuid) to service_role;
 grant execute on function public.ulw_test_get_quote(uuid,uuid) to service_role;
 grant execute on function public.ulw_test_update_quote(uuid,uuid,text,uuid) to service_role;
+
+
+create or replace function public.ulw_test_delete_quotes(p_organization_id uuid,p_request_ids uuid[])
+returns integer language plpgsql security definer set search_path = ''
+as $$
+declare n integer;
+begin
+  delete from private.travel_payment_quotes q
+  where q.organization_id=p_organization_id
+    and q.travel_request_id=any(p_request_ids)
+    and q.quote_snapshot->>'test_mode'='true';
+  get diagnostics n = row_count;
+  return n;
+end;
+$$;
+revoke all on function public.ulw_test_delete_quotes(uuid,uuid[]) from public,anon,authenticated;
+grant execute on function public.ulw_test_delete_quotes(uuid,uuid[]) to service_role;
