@@ -119,32 +119,20 @@ as $$
     and q.quote_snapshot->>'test_mode'='true';
 $$;
 
+
 create or replace function public.ulw_test_update_quote(
   p_organization_id uuid,p_quote_id uuid,p_status text,p_actor_id uuid
 ) returns boolean language plpgsql security definer set search_path = ''
 as $$
 begin
-  if p_status not in ('paid','failed','expired') then raise exception 'Invalid test quote state'; end if;
+  if p_status not in ('failed','expired') then raise exception 'Use the atomic payment simulator for paid status'; end if;
   update private.travel_payment_quotes
-  set status=p_status,
-      accepted_by=case when p_status in ('paid','failed') then p_actor_id else accepted_by end,
-      accepted_at=case when p_status in ('paid','failed') then now() else accepted_at end,
-      updated_at=now()
+  set status=p_status,updated_at=now()
   where id=p_quote_id and organization_id=p_organization_id
-    and quote_snapshot->>'test_mode'='true' and status in ('ready','expired');
+    and quote_snapshot->>'test_mode'='true' and status='ready';
   return found;
 end;
 $$;
-
-revoke all on function public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid) from public,anon,authenticated;
-revoke all on function public.ulw_test_list_quotes(uuid) from public,anon,authenticated;
-revoke all on function public.ulw_test_get_quote(uuid,uuid) from public,anon,authenticated;
-revoke all on function public.ulw_test_update_quote(uuid,uuid,text,uuid) from public,anon,authenticated;
-grant execute on function public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid) to service_role;
-grant execute on function public.ulw_test_list_quotes(uuid) to service_role;
-grant execute on function public.ulw_test_get_quote(uuid,uuid) to service_role;
-grant execute on function public.ulw_test_update_quote(uuid,uuid,text,uuid) to service_role;
-
 
 create or replace function public.ulw_test_delete_quotes(p_organization_id uuid,p_request_ids uuid[])
 returns integer language plpgsql security definer set search_path = ''
