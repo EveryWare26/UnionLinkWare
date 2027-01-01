@@ -27,7 +27,9 @@ export default function MaskedCompanyCardScanner() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<ScanResult>({ brand: "", expMonth: "", expYear: "" });\n  const [last4, setLast4] = useState("");\n  const continueUrl = useMemo(() => "/organization-admin/cards?scan_brand=" + encodeURIComponent(result.brand) + "&scan_exp_month=" + encodeURIComponent(result.expMonth) + "&scan_exp_year=" + encodeURIComponent(result.expYear) + "&scan_last4=" + encodeURIComponent(last4) + "#card-record-form", [result, last4]);
+  const [result, setResult] = useState<ScanResult>({ brand: "", expMonth: "", expYear: "" });
+  const [last4, setLast4] = useState("");
+  const continueUrl = useMemo(() => "/organization-admin/cards?scan_brand=" + encodeURIComponent(result.brand) + "&scan_exp_month=" + encodeURIComponent(result.expMonth) + "&scan_exp_year=" + encodeURIComponent(result.expYear) + "&scan_last4=" + encodeURIComponent(last4) + "#card-record-form", [result, last4]);
 
   async function scan(file?: File) {
     if (!file) return;
