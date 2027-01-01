@@ -230,3 +230,19 @@ end;
 $$;
 revoke all on function public.ulw_test_simulate_payment(uuid,uuid,uuid,uuid,text) from public,anon,authenticated;
 grant execute on function public.ulw_test_simulate_payment(uuid,uuid,uuid,uuid,text) to service_role;
+
+
+-- SECURITY: all SECURITY DEFINER test RPCs are server-only. PostgreSQL grants
+-- EXECUTE to PUBLIC by default unless explicitly revoked.
+revoke all on function public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid) from public, anon, authenticated;
+revoke all on function public.ulw_test_list_quotes(uuid) from public, anon, authenticated;
+revoke all on function public.ulw_test_get_quote(uuid,uuid) from public, anon, authenticated;
+revoke all on function public.ulw_test_update_quote(uuid,uuid,text,uuid) from public, anon, authenticated;
+revoke all on function public.ulw_test_delete_quotes(uuid,uuid[]) from public, anon, authenticated;
+revoke all on function public.ulw_test_simulate_payment(uuid,uuid,uuid,uuid,text) from public, anon, authenticated;
+grant execute on function public.ulw_test_create_quote(uuid,uuid,uuid,numeric,text,uuid) to service_role;
+grant execute on function public.ulw_test_list_quotes(uuid) to service_role;
+grant execute on function public.ulw_test_get_quote(uuid,uuid) to service_role;
+grant execute on function public.ulw_test_update_quote(uuid,uuid,text,uuid) to service_role;
+grant execute on function public.ulw_test_delete_quotes(uuid,uuid[]) to service_role;
+grant execute on function public.ulw_test_simulate_payment(uuid,uuid,uuid,uuid,text) to service_role;
