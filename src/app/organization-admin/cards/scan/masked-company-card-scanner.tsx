@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createWorker } from "tesseract.js";
 
@@ -27,7 +27,7 @@ export default function MaskedCompanyCardScanner() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<ScanResult>({ brand: "", expMonth: "", expYear: "" });
+  const [result, setResult] = useState<ScanResult>({ brand: "", expMonth: "", expYear: "" });\n  const [last4, setLast4] = useState("");\n  const continueUrl = useMemo(() => "/organization-admin/cards?scan_brand=" + encodeURIComponent(result.brand) + "&scan_exp_month=" + encodeURIComponent(result.expMonth) + "&scan_exp_year=" + encodeURIComponent(result.expYear) + "&scan_last4=" + encodeURIComponent(last4) + "#card-record-form", [result, last4]);
 
   async function scan(file?: File) {
     if (!file) return;
@@ -94,14 +94,14 @@ export default function MaskedCompanyCardScanner() {
     </div>
     <div className="mt-6 rounded-2xl border border-cyan-200/20 bg-white/[.04] p-5">
       <h2 className="font-semibold">Review and save details</h2>
-      <form action="/organization-admin/cards#card-record-form" className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="text-xs text-slate-300">Detected card brand<input name="brand" value={result.brand} onChange={(e) => setResult({ ...result, brand: e.target.value })} placeholder="Visa, Mastercard…" className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] p-3 text-sm" /></label>
-        <label className="text-xs text-slate-300">Last four digits (enter manually)<input name="last4" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="1234" className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] p-3 text-sm" /></label>
+        <label className="text-xs text-slate-300">Last four digits (enter manually)<input name="last4" value={last4} onChange={(e) => setLast4(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="1234" className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] p-3 text-sm" /></label>
         <label className="text-xs text-slate-300">Expiry month<input name="exp_month" value={result.expMonth} onChange={(e) => setResult({ ...result, expMonth: e.target.value })} type="number" min="1" max="12" className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] p-3 text-sm" /></label>
         <label className="text-xs text-slate-300">Expiry year<input name="exp_year" value={result.expYear} onChange={(e) => setResult({ ...result, expYear: e.target.value })} type="number" min="2026" max="2100" className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] p-3 text-sm" /></label>
-      </form>
+      </div>
       <p className="mt-3 text-xs leading-5 text-slate-400">This scan fills metadata for review. Complete employee assignment, currency, and spending policy fields in the card-record form before saving. Full card number, CVV, and PIN are not collected.</p>
-      <Link href="/organization-admin/cards#card-record-form" className="mt-4 inline-flex rounded-xl bg-cyan-300 px-5 py-3 text-sm font-bold text-[#071426]">Continue to secure card record form</Link>
+      <Link href={continueUrl} className="mt-4 inline-flex rounded-xl bg-cyan-300 px-5 py-3 text-sm font-bold text-[#071426]">Continue to secure card record form</Link>
     </div>
   </div></main>;
 }
