@@ -4,6 +4,8 @@ create schema if not exists private;
 -- Composite keys support tenant-scoped foreign keys for supplier mappings.
 create unique index if not exists company_payment_cards_id_org_uidx
   on public.company_payment_cards (id, organization_id);
+create unique index if not exists travel_change_requests_id_org_uidx
+  on public.travel_change_requests (id, organization_id);
 
 create table if not exists private.travel_supplier_payment_methods (
   id uuid primary key default gen_random_uuid(),
@@ -64,9 +66,9 @@ create table if not exists private.travel_payment_quotes (
   quote_snapshot jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint travel_payment_quotes_request_fk
-    foreign key (travel_request_id)
-    references public.travel_change_requests(id) on delete restrict,
+  constraint travel_payment_quotes_request_org_fk
+    foreign key (travel_request_id, organization_id)
+    references public.travel_change_requests(id, organization_id) on delete restrict,
   constraint travel_payment_quotes_org_reservation_traveler_fk
     foreign key (reservation_id, organization_id, traveler_user_id)
     references public.travel_reservations(id, organization_id, traveler_user_id) on delete restrict,
@@ -103,6 +105,12 @@ create unique index if not exists travel_booking_payments_id_org_uidx
   on public.travel_booking_payments (id, organization_id);
 
 alter table public.travel_booking_payments
+  add constraint travel_booking_payments_request_org_fk
+    foreign key (travel_request_id, organization_id)
+    references public.travel_change_requests(id, organization_id) on delete restrict,
+  add constraint travel_booking_payments_card_org_fk
+    foreign key (card_id, organization_id)
+    references public.company_payment_cards(id, organization_id) on delete restrict,
   add constraint travel_booking_payments_supplier_method_org_fk
     foreign key (supplier_payment_method_id, organization_id)
     references private.travel_supplier_payment_methods(id, organization_id) on delete restrict,
