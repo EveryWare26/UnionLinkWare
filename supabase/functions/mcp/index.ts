@@ -64,9 +64,10 @@ const handler = pipeline(
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       }, async ({ organization_id, action_type, summary, reason }) => {
         const { data: membership, error: membershipError } = await supabase
-          .from("organization_memberships").select("id")
-          .eq("organization_id", organization_id).eq("user_id", userId)
-          .eq("active", true).maybeSingle();
+          .from("ulw_ai_my_organizations")
+          .select("organization_id")
+          .eq("organization_id", organization_id)
+          .maybeSingle();
 
         if (membershipError || !membership) {
           return { isError: true, content: [{ type: "text", text: "You do not have an active membership in that organization. No request was created." }] };
