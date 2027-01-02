@@ -46,6 +46,12 @@ const modules = [
     icon: "🎓",
   },
   {
+    title: "Community Impact",
+    description: "View verified local hiring and active employee support indicators.",
+    href: "/organization-admin/community-impact",
+    icon: "🌱",
+  },
+  {
     title: "Candidate Center",
     description: "Publish job opportunities and manage the candidate pipeline.",
     href: "/organization-admin/candidates",
