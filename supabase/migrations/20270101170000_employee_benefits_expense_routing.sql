@@ -183,7 +183,7 @@ for each row execute function private.create_expense_approval_workflow();
 
 -- Employee submission is a server-side transition from draft to submitted.
 create or replace function private.employee_submit_expense_report(target_report_id uuid)
-returns void language plpgsql security definer set search_path='' as $
+returns void language plpgsql security definer set search_path='' as $$
 declare report_row public.expense_reports%rowtype;
 begin
   if (select auth.uid()) is null then raise exception 'Authentication required'; end if;
@@ -196,7 +196,7 @@ begin
   end if;
   update public.expense_reports set status='submitted',submitted_at=now(),updated_at=now() where id=target_report_id;
 end;
-$;
+$$;
 revoke all on function private.employee_submit_expense_report(uuid) from public,anon;
 grant execute on function private.employee_submit_expense_report(uuid) to authenticated;
 
