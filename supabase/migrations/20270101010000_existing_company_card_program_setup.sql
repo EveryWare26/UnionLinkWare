@@ -32,8 +32,8 @@ create policy organization_card_program_settings_finance_read
   on public.organization_card_program_settings
   for select to authenticated
   using (
-    public.has_org_role(organization_id, array['owner','admin']::public.membership_role[])
-    or public.has_org_permission(organization_id, 'finance.manage')
+    private.has_org_role(organization_id, array['owner','admin']::public.membership_role[])
+    or private.has_org_permission(organization_id, 'finance.manage')
   );
 
 -- Only authorized finance administrators can choose the existing-card program.
@@ -54,11 +54,11 @@ begin
   end if;
 
   if not (
-    public.has_org_role(
+    private.has_org_role(
       p_organization_id,
       array['owner','admin']::public.membership_role[]
     )
-    or public.has_org_permission(p_organization_id, 'finance.manage')
+    or private.has_org_permission(p_organization_id, 'finance.manage')
   ) then
     raise exception 'Finance management permission required' using errcode = '42501';
   end if;
