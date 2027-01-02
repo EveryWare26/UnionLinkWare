@@ -54,6 +54,24 @@ export async function pledgeFoundationDonation(formData: FormData) {
   redirect("/community-foundation/donations?pledged=1");
 }
 
+export async function markFoundationPledgeShipped(formData: FormData) {
+  const { supabase, user, membership } = await getOrganizationContext();
+  if (!user) redirect("/login");
+  if (!membership || !["owner","admin","manager"].includes(membership.role)) redirect("/community-foundation/donations?error=company-role");
+  const pledgeId = get(formData,"pledge_id");
+  const tracking = get(formData,"tracking_reference");
+  if (!pledgeId) redirect("/community-foundation/donations?error=shipping");
+  const { error } = await supabase.rpc("foundation_update_pledge", {
+    p_pledge_id: pledgeId,
+    p_action: "shipped",
+    p_tracking_reference: tracking || null,
+    p_received_quantity: null
+  });
+  if (error) redirect("/community-foundation/donations?error=shipping");
+  revalidatePath("/community-foundation/donations");
+  redirect("/community-foundation/donations?shipped=1");
+}
+
 export async function reviewFoundationPledge(formData: FormData) {
   const { supabase, user, membership } = await getOrganizationContext();
   if (!user) redirect("/login");
