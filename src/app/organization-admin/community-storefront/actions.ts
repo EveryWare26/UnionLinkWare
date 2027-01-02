@@ -16,14 +16,14 @@ export async function updateCommunityCompanyProfile(formData: FormData) {
   const tagline = String(formData.get("tagline") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const commitment = String(formData.get("community_commitment") ?? "").trim();
-  const website = String(formData.get("website_url") ?? "").trim();
+  const website = String(formData.get("website_url") ?? "").trim();\n  const communityVideo = String(formData.get("community_video_url") ?? "").trim();
   const published = formData.get("published") === "on";
   if (!publicName || publicName.length > 120 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error("Enter a public name and valid URL handle.");
   if ([tagline, description, commitment].some((v) => v.length > 5000) || (website && !/^https:\/\//i.test(website))) throw new Error("Check the description lengths and use an HTTPS website URL.");
-  const { error } = await supabase.from("community_company_profiles").upsert({
+  if (communityVideo) {\n    if (!/^https:\\/\\//i.test(communityVideo)) throw new Error("Use an HTTPS video URL.");\n    let host = ""; try { host = new URL(communityVideo).hostname.toLowerCase(); } catch { throw new Error("Enter a valid video URL."); }\n    const provider = ["youtube.com","www.youtube.com","m.youtube.com","youtu.be","vimeo.com","www.vimeo.com"].includes(host);\n    const direct = /\\.(mp4|webm)(\\?|$)/i.test(communityVideo);\n    if (!provider && !direct) throw new Error("Use a YouTube, Vimeo, MP4 or WebM video URL.");\n  }\n  const { error } = await supabase.from("community_company_profiles").upsert({
     organization_id: organization.id, slug, public_name: publicName, tagline: tagline || null,
     description: description || null, community_commitment: commitment || null,
-    website_url: website || null, published, updated_at: new Date().toISOString()
+    website_url: website || null, community_video_url: communityVideo || null, published, updated_at: new Date().toISOString()
   }, { onConflict: "organization_id" });
   if (error) throw new Error("Unable to save the public community profile. The handle may already be in use.");
   revalidatePath("/community/companies");
