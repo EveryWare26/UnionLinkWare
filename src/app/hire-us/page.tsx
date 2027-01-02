@@ -20,15 +20,15 @@ const principles = [
 
 export default function HireUsPage() {
   return (
-    <main className="min-h-screen bg-[#f3f6fb] text-slate-950">
-      <header className="border-b border-slate-200 bg-white px-5 py-5 md:px-10">
+    <main className="relative isolate min-h-screen overflow-hidden bg-[radial-gradient(ellipse_at_top_left,_#d9f7ff_0%,_#e9e8ff_32%,_#fff1df_68%,_#fce7f3_100%)] text-slate-950">
+      <header className="border-b border-white/70 bg-white/75 px-5 py-5 shadow-sm backdrop-blur-xl md:px-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-blue-700"><ArrowLeft size={17}/> ULW workspace</Link>
           <Link href="/careers" className="text-sm font-semibold text-slate-600 hover:text-blue-700">Browse published jobs</Link>
         </div>
       </header>
 
-      <section className="bg-slate-950 px-5 py-16 text-white md:px-10 md:py-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#10234d] via-[#254b83] to-[#5b3c91] px-5 py-16 text-white shadow-[0_22px_70px_rgba(35,48,110,.25)] md:px-10 md:py-20"><div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-cyan-300/20 blur-3xl"/><div className="pointer-events-none absolute -bottom-28 left-1/4 h-72 w-72 rounded-full bg-fuchsia-400/20 blur-3xl"/>
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1.35fr_.65fr] lg:items-center">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-blue-200"><Handshake size={14}/> UnionLinkWare community initiative</div>
@@ -55,12 +55,12 @@ export default function HireUsPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-5 py-12 md:px-10">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 py-12 md:px-10">
         <section>
-          <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-widest text-blue-700">More than a job board</p><h2 className="mt-2 text-2xl font-semibold">Build a path forward.</h2><p className="mt-3 text-sm leading-6 text-slate-600">Not every young adult wants college right after graduation. Hire US recognizes that success can begin with a first paycheck, a mentor, a trade, a certificate or a chance to prove what you can do.</p></div>
+          <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-widest text-fuchsia-700">More than a job board</p><h2 className="mt-2 text-2xl font-extrabold tracking-tight">Build a path forward.</h2><p className="mt-3 text-sm leading-6 text-slate-600">Not every young adult wants college right after graduation. Hire US recognizes that success can begin with a first paycheck, a mentor, a trade, a certificate or a chance to prove what you can do.</p></div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {pathways.map(({title,detail,icon:Icon})=>(
-              <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_32px_rgba(15,35,65,.06)] transition hover:-translate-y-1 hover:shadow-lg">
+              <article key={title} className="rounded-2xl border border-white/80 bg-gradient-to-br from-white via-sky-50 to-indigo-50 p-5 shadow-[0_12px_32px_rgba(15,35,65,.08)] transition hover:-translate-y-1 hover:shadow-lg">
                 <div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-700"><Icon size={21}/></div>
                 <h3 className="mt-4 font-semibold">{title}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-700">{detail}</p>
@@ -69,24 +69,24 @@ export default function HireUsPage() {
           </div>
         </section>
 
-        <section className="mt-10 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,35,65,.08)] md:grid md:grid-cols-[.9fr_1.1fr]">
+        <section className="mt-10 overflow-hidden rounded-3xl border border-white/80 bg-white/90 shadow-[0_18px_50px_rgba(15,35,65,.10)] backdrop-blur md:grid md:grid-cols-[.9fr_1.1fr]">
           <div className="relative min-h-[300px]"><img src="https://images.unsplash.com/photo-1759852692971-a2abc6799cbd?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=85&w=1800" alt="A smiling young student carrying books and a backpack on campus" className="absolute inset-0 h-full w-full object-cover"/></div>
           <div className="flex flex-col justify-center p-7 md:p-9">
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-blue-700">A place to begin</p>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-950">Your next chapter starts with a connection.</h2>
+            <p className="text-xs font-bold uppercase tracking-[.2em] text-fuchsia-700">A place to begin</p>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-950">Your next chapter starts with a connection.</h2>
             <p className="mt-3 text-sm leading-7 text-slate-700">Meet people who see your potential, discover opportunities close to home and build the confidence to take your next step.</p>
             <Link href="/careers" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-blue-800">Find your next opportunity <ArrowRight size={16}/></Link>
           </div>
         </section>
 
         <section className="mt-8 grid gap-4 md:grid-cols-2">
-          <Link href="/hire-us/education" className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-200 hover:shadow-sm">
+          <Link href="/hire-us/education" className="group rounded-2xl border border-white/80 bg-white/85 p-6 shadow-sm backdrop-blur transition hover:-translate-y-1 hover:border-blue-200 hover:bg-white hover:shadow-lg">
             <GraduationCap size={23} className="text-blue-700"/>
             <h2 className="mt-3 text-lg font-semibold">For students & parents</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">Explore employers with education benefits, career-development tools, training and future college options.</p>
             <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">Open Education & Career Center <ArrowRight size={15}/></span>
           </Link>
-          <Link href="/hire-us/talent" className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-200 hover:shadow-sm">
+          <Link href="/hire-us/talent" className="group rounded-2xl border border-white/80 bg-white/90 p-6 shadow-[0_16px_45px_rgba(50,60,110,.08)] backdrop-blur transition hover:border-blue-200 hover:shadow-sm">
             <GraduationCap size={23} className="text-blue-700"/>
             <h2 className="mt-3 text-lg font-semibold">I’m looking for an opportunity</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">Explore the young adult talent profile, skills, interests, resume and introduction-video pathway.</p>
@@ -115,7 +115,7 @@ export default function HireUsPage() {
               </ul>
               <p className="mt-5 text-xs text-slate-500">Employer registration and opportunity publishing will be added after verification and hiring workflows are ready.</p>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-6">
+            <div className="rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 p-6">
               <Building2 className="text-blue-700" size={24}/>
               <h3 className="mt-4 font-semibold">A better local talent pipeline</h3>
               <div className="mt-4 space-y-3">
@@ -142,7 +142,7 @@ export default function HireUsPage() {
           </Link>
         </section>
 
-        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
+        <section className="mt-8 rounded-2xl border border-white/80 bg-white/90 p-6 shadow-[0_16px_45px_rgba(50,60,110,.08)] backdrop-blur md:p-8">
           <div className="flex items-center gap-2"><ShieldCheck size={21} className="text-blue-700"/><h2 className="text-lg font-semibold">Safety, fairness & trust come first</h2></div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {principles.map(([title,detail])=><div key={title}><h3 className="text-sm font-semibold">{title}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{detail}</p></div>)}
