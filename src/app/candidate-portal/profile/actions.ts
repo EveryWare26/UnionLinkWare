@@ -20,10 +20,16 @@ export async function saveCandidateProfile(formData: FormData) {
     values[field] = value || null;
   }
   const skills = String(formData.get("skills") ?? "").split(",").map(s=>s.trim()).filter(Boolean).slice(0,50);
+  const allowedExpertise = new Set(["Technology & IT","Engineering & skilled trades","Construction & maintenance","Healthcare & wellness","Business & administration","Customer service & hospitality","Sales & marketing","Finance & accounting","Transportation & logistics","Education & childcare","Creative & media","Sports & recreation","Manufacturing & operations","Other / exploring"]);
+  const allowedOpportunities = new Set(["Full-time","Part-time","Internship","Apprenticeship","Contract","Temporary","Entry-level","Mentorship / training"]);
+  const expertise = formData.getAll("expertise_categories").map(String);
+  const opportunities = formData.getAll("opportunity_preferences").map(String);
+  if (expertise.length > 14 || expertise.some(value => !allowedExpertise.has(value)) || opportunities.length > 8 || opportunities.some(value => !allowedOpportunities.has(value))) throw new Error("Choose valid talent categories and opportunity preferences.");
+  const talentOptIn = formData.get("talent_community_opt_in") === "yes";
   const portfolio = String(formData.get("portfolio_url") ?? "").trim();
   const linkedin = String(formData.get("linkedin_url") ?? "").trim();
   for (const value of [portfolio,linkedin]) if(value && (!/^https:\/\//i.test(value) || value.length>500)) throw new Error("Portfolio and LinkedIn links must be valid HTTPS URLs.");
-  const { error } = await supabase.from("candidate_profiles").upsert({user_id:user.id,...values,skills,portfolio_url:portfolio||null,linkedin_url:linkedin||null,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  const { error } = await supabase.from("candidate_profiles").upsert({user_id:user.id,...values,skills,portfolio_url:portfolio||null,linkedin_url:linkedin||null,talent_community_opt_in:talentOptIn,expertise_categories:expertise,opportunity_preferences:opportunities,talent_community_opted_in_at:talentOptIn?new Date().toISOString():null,updated_at:new Date().toISOString()},{onConflict:"user_id"});
   if(error) throw new Error("Unable to save your candidate profile. Confirm the Hire US profile migration is deployed.");
   revalidatePath("/candidate-portal"); revalidatePath("/candidate-portal/profile"); revalidatePath("/hire-us/talent");
   redirect("/candidate-portal/profile");
