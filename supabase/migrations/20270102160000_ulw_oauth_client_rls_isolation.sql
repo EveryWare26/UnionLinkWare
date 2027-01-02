@@ -62,21 +62,7 @@ begin
       and n.nspname in ('public', 'storage')
       and c.relrowsecurity = true
   loop
-    if item.schema_name = 'public' and item.table_name = 'profiles' then
-      select_rule := $policy$nullif(auth.jwt() ->> 'client_id', '') is null or id = (select auth.uid())$policy$;
-    elsif item.schema_name = 'public' and item.table_name = 'organization_memberships' then
-      select_rule := $policy$nullif(auth.jwt() ->> 'client_id', '') is null or user_id = (select auth.uid())$policy$;
-    elsif item.schema_name = 'public' and item.table_name = 'organizations' then
-      select_rule := $policy$nullif(auth.jwt() ->> 'client_id', '') is null or exists (
-        select 1 from public.organization_memberships m
-        where m.organization_id = organizations.id
-          and m.user_id = (select auth.uid()) and m.active = true
-      )$policy$;
-    elsif item.schema_name = 'public' and item.table_name = 'approval_requests' then
-      select_rule := $policy$nullif(auth.jwt() ->> 'client_id', '') is null or requester_id = (select auth.uid())$policy$;
-    else
-      select_rule := $policy$nullif(auth.jwt() ->> 'client_id', '') is null$policy$;
-    end if;
+    select_rule := $policy$nullif(auth.jwt() ->> 'client_id', '') is null$policy$;
 
     if item.schema_name = 'public' and item.table_name = 'approval_requests' then
       insert_rule := $policy$nullif(auth.jwt() ->> 'client_id', '') is null or (
