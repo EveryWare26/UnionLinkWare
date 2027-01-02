@@ -16,9 +16,12 @@ export default async function SchoolWorkspace({searchParams}:{searchParams:Promi
   supabase.from("organizations").select("name,slug").eq("id",orgId).maybeSingle(),
   isAdmin?supabase.from("school_verifications").select("id,status,institutional_domain,school_handle").eq("organization_id",orgId).maybeSingle():Promise.resolve({data:null}),
   supabase.from("school_classes").select("id,class_name,course_code,teacher_user_id,room,weekdays,starts_at,ends_at,term_name").eq("organization_id",orgId).eq("active",true).order("class_name"),
-  isAdmin?supabase.from("organization_memberships").select("user_id").eq("organization_id",orgId).eq("active",true).eq("role","student"):Promise.resolve({data:[]})
+  isAdmin?supabase.from("organization_memberships").select("user_id").eq("organization_id",orgId).eq("active",true).eq("role","student"):Promise.resolve({data:[]}),
+  isAdmin?supabase.from("foundation_donation_requests").select("id,title,item_name,quantity_requested,quantity_received,status,category").eq("school_organization_id",orgId).order("created_at",{ascending:false}):Promise.resolve({data:[]})
  ]);
  const org=orgResult.data, verification=verificationResult.data, classes=classResult.data??[], students=studentResult.data??[], donationRequests=donationRequestsResult.data??[];
+ const donationPledgesResult=isAdmin&&donationRequests.length?await supabase.from("foundation_donation_pledges").select("id,request_id,quantity,received_quantity,status,donor_message,tracking_reference,donor_organization_id").in("request_id",donationRequests.map(r=>r.id)).order("created_at",{ascending:false}):{data:[]};
+ const donationPledges=donationPledgesResult.data??[];
  const verified=verification?.status==="verified";
  const studentIds=students.map(s=>s.user_id);
  const [studentProfilesResult,enrollmentsResult,ownProfileResult,ownEnrollmentsResult,gradesResult,lunchResult,contactsResult]=await Promise.all([
