@@ -1,5 +1,7 @@
 -- UnionLinkWare: free verified school package with unlimited seats.
--- The feature flag is authoritative for both display and server-side allocation.
+-- BLOCKED from production application until school email/domain/handle verification
+-- is implemented and enforced in this RPC. The feature flag alone is not proof
+-- that an organization is a verified school.
 insert into public.subscription_plans
   (code, name, description, billing_interval, price, included_seats, features, active, tagline, display_order, is_public)
 values
@@ -28,7 +30,7 @@ declare
   v_used integer;
   v_unlimited boolean := false;
 begin
-  if v_actor is null or not public.has_org_role(
+  if v_actor is null or not private.has_org_role(
     p_organization_id,
     array['owner'::public.membership_role, 'admin'::public.membership_role]
   ) then
@@ -51,7 +53,8 @@ begin
 
   select * into v_membership
   from public.organization_memberships
-  where id = p_membership_id and organization_id = p_organization_id and active = true;
+  where id = p_membership_id and organization_id = p_organization_id and active = true
+  for update;
 
   if not found then
     raise exception 'An active organization membership is required.';
