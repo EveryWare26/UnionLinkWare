@@ -22,10 +22,12 @@ export async function updateCommunityCompanyProfile(formData: FormData) {
   if (!publicName || publicName.length > 120 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error("Enter a public name and valid URL handle.");
   if ([tagline, description, commitment].some((v) => v.length > 5000) || (website && !/^https:\/\//i.test(website))) throw new Error("Check the description lengths and use an HTTPS website URL.");
   if (communityVideo) {
-    if (!/^https:\\/\\//i.test(communityVideo)) throw new Error("Use an HTTPS video URL.");
-    let host = ""; try { host = new URL(communityVideo).hostname.toLowerCase(); } catch { throw new Error("Enter a valid video URL."); }
-    const provider = ["youtube.com","www.youtube.com","m.youtube.com","youtu.be","vimeo.com","www.vimeo.com"].includes(host);
-    const direct = /\\.(mp4|webm)(\\?|$)/i.test(communityVideo);
+    let parsedVideo: URL;
+    try { parsedVideo = new URL(communityVideo); } catch { throw new Error("Enter a valid video URL."); }
+    if (parsedVideo.protocol !== "https:") throw new Error("Use an HTTPS video URL.");
+    const host = parsedVideo.hostname.toLowerCase();
+    const provider = ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "vimeo.com", "www.vimeo.com"].includes(host);
+    const direct = parsedVideo.pathname.toLowerCase().endsWith(".mp4") || parsedVideo.pathname.toLowerCase().endsWith(".webm");
     if (!provider && !direct) throw new Error("Use a YouTube, Vimeo, MP4 or WebM video URL.");
   }
   const { error } = await supabase.from("community_company_profiles").upsert({
