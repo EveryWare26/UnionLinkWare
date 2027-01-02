@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getOrganizationContext } from "../../../lib/supabase/organization-context";
-import { pledgeFoundationDonation } from "../donation-actions";
+import { pledgeFoundationDonation, markFoundationPledgeShipped } from "../donation-actions";
 
 const categoryNames: Record<string,string> = { school_supplies:"School supplies", athletic_equipment:"Athletic equipment", clothing:"Clothing & essentials", technology:"Technology", hygiene:"Hygiene products", care_packages:"Care packages", other:"Other" };
 
-export default async function FoundationDonationsPage({searchParams}:{searchParams:Promise<{error?:string;pledged?:string}>}) {
+export default async function FoundationDonationsPage({searchParams}:{searchParams:Promise<{error?:string;pledged?:string;shipped?:string}>}) {
  const params=await searchParams;
  const {createSupabaseServerClient}=await import("../../../lib/supabase/server");
  const supabase=await createSupabaseServerClient();
  const {data:requests,error}=await supabase.from("foundation_donation_requests").select("id,school_name,title,category,description,item_name,quantity_requested,quantity_received,public_city,public_region,status,created_at").in("status",["open","fulfilled"]).order("created_at",{ascending:false}).limit(100);
- const {user,membership}=await getOrganizationContext();
+ const {supabase:authSupabase,user,membership}=await getOrganizationContext();
+ const donorPledges=user&&membership?await authSupabase.from("foundation_donation_pledges").select("id,request_id,quantity,received_quantity,status,tracking_reference,donor_message").eq("donor_organization_id",membership.organization_id).order("created_at",{ascending:false}):{data:[]};
  const canPledge=!!user&&!!membership&&["owner","admin","manager"].includes(membership.role);
  const err:Record<string,string>={quantity:"Enter a valid quantity.",pledge:"The pledge could not be submitted. The request may be full or your company role may not permit donations.","company-role":"Sign in with an authorized company account to pledge a donation."};
  return <main className="min-h-screen bg-slate-50 px-5 py-9 text-slate-950"><div className="mx-auto max-w-5xl">
@@ -20,6 +21,7 @@ export default async function FoundationDonationsPage({searchParams}:{searchPara
   {params.error&&<p role="alert" className="mt-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">{err[params.error]??"Something went wrong."}</p>}
   {params.pledged&&<p className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">Your company's pledge was submitted for school review.</p>}
   {error&&<p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Donation requests are temporarily unavailable.</p>}
+  {canPledge&&<section className="mt-7 rounded-2xl border border-blue-200 bg-blue-50 p-5"><h2 className="text-lg font-bold text-blue-950">Your company donations</h2><p className="mt-1 text-sm text-blue-900/75">Review school-approved pledges and update shipment information when items are on the way.</p><div className="mt-4 space-y-3">{(donorPledges.data??[]).map(p=><article key={p.id} className="rounded-xl border border-blue-100 bg-white p-4"><p className="font-semibold">{(requests??[]).find(r=>r.id===p.request_id)?.school_name??"School request"} · {p.quantity} units</p><p className="mt-1 text-xs text-slate-500">Status: {p.status}{p.tracking_reference ? " · Tracking: "+p.tracking_reference : ""}</p>{p.status==="approved"&&<form action={markFoundationPledgeShipped} className="mt-3 flex flex-wrap gap-2"><input type="hidden" name="pledge_id" value={p.id}/><input name="tracking_reference" placeholder="Carrier tracking number (optional)" className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm"/><button className="rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white">Mark shipped</button></form>}</article>)}</div>{!donorPledges.data?.length&&<p className="mt-3 text-sm text-slate-600">Your company has not made any pledges yet.</p>}</section>}
   <div className="mt-7 grid gap-4 md:grid-cols-2">{(requests??[]).map(r=>{const remaining=Math.max(0,r.quantity_requested-r.quantity_received);const percent=Math.min(100,Math.round(r.quantity_received/r.quantity_requested*100));return <article key={r.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
    <div className="flex items-start justify-between gap-3"><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">{categoryNames[r.category]??"Community need"}</span><span className={r.status==="fulfilled"?"text-xs font-bold text-emerald-700":"text-xs font-bold text-blue-700"}>{r.status==="fulfilled"?"Request fulfilled":"Accepting donations"}</span></div>
    <h2 className="mt-4 text-lg font-bold">{r.title}</h2><p className="mt-1 text-sm font-semibold text-slate-700">{r.school_name}</p><p className="mt-1 text-xs text-slate-500">{[r.public_city,r.public_region].filter(Boolean).join(", ")}</p>
