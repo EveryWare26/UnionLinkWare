@@ -47,6 +47,7 @@ export async function submitCandidateApplication(formData: FormData) {
   const { data: candidateProfile, error: profileError } = await supabase.from("candidate_profiles").select("headline,professional_summary,skills,education_text,grades_text,credentials_text,resume_experience,resume_projects,resume_volunteer,resume_goals,city,region,country,portfolio_url,linkedin_url").eq("user_id",user.id).maybeSingle();
   if (profileError) throw new Error("Unable to load your candidate profile.");
   const candidateProfileSnapshot = candidateProfile ?? {};
+  const applicationId = randomUUID();
   const selectedDocumentIds = [...new Set(formData.getAll("share_document_ids").map((value) => String(value)).filter(Boolean))];
   if (selectedDocumentIds.length > 10) throw new Error("Choose no more than 10 supporting documents.");
   let sharedDocuments: Array<{ title: string; document_type: string; storage_path: string; mime_type: string }> = [];
@@ -66,7 +67,6 @@ export async function submitCandidateApplication(formData: FormData) {
     }
   }
 
-  const applicationId = randomUUID();
   const resumePath = `${user.id}/${applicationId}/resume.${extensionFor(resume)}`;
   const resumeUpload = await supabase.storage.from("candidate-submissions").upload(resumePath, resume, {
     contentType: resume.type, upsert: false,
