@@ -24,6 +24,8 @@ export async function submitCandidateApplication(formData: FormData) {
   const intro = String(formData.get("written_introduction") ?? "").trim();
   const resume = formData.get("resume");
   const video = formData.get("video");
+  const shareProfile = formData.get("share_candidate_profile") === "yes";
+  if (!shareProfile) throw new Error("Review and consent to share your candidate profile before submitting.");
   if (!postingId) throw new Error("The job posting could not be identified.");
   if (intro.length > 3000) throw new Error("Your introduction must be 3,000 characters or fewer.");
   if (!(resume instanceof File) || resume.size === 0 || resume.size > MAX_RESUME_BYTES || !resumeTypes.has(resume.type)) {
@@ -41,6 +43,10 @@ export async function submitCandidateApplication(formData: FormData) {
     .select("id").eq("organization_id", posting.organization_id).eq("accepted_by", user.id)
     .not("accepted_at", "is", null).is("revoked_at", null).limit(1).maybeSingle();
   if (inviteError || !invite) throw new Error("Accept an invitation from this company before applying.");
+
+  const { data: candidateProfile, error: profileError } = await supabase.from("candidate_profiles").select("headline,professional_summary,skills,education_text,grades_text,credentials_text,resume_experience,resume_projects,resume_volunteer,resume_goals,city,region,country,portfolio_url,linkedin_url").eq("user_id",user.id).maybeSingle();
+  if (profileError) throw new Error("Unable to load your candidate profile.");
+  const candidateProfileSnapshot = candidateProfile ?? {};
 
   const applicationId = randomUUID();
   const resumePath = `${user.id}/${applicationId}/resume.${extensionFor(resume)}`;
@@ -69,6 +75,7 @@ export async function submitCandidateApplication(formData: FormData) {
     written_introduction: intro || null,
     resume_storage_path: resumePath,
     video_storage_path: videoPath,
+    candidate_profile_snapshot: candidateProfileSnapshot,
   });
 
   if (applicationError) {
