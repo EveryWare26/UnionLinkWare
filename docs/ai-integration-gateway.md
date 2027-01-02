@@ -4,7 +4,7 @@
 
 `https://wfhzhmyqgdqswabgkyft.supabase.co/functions/v1/mcp`
 
-The endpoint is a Streamable HTTP MCP server using the official MCP TypeScript server package and Supabase OAuth protected-resource middleware. MCP clients discover the authorization server through the protected-resource metadata challenge.
+This is a Streamable HTTP MCP server using the official MCP TypeScript server package and Supabase OAuth protected-resource middleware. MCP clients discover the authorization server through the protected-resource metadata challenge.
 
 ## OAuth setup
 
@@ -12,7 +12,7 @@ The endpoint is a Streamable HTTP MCP server using the official MCP TypeScript s
 - OAuth 2.1 authorization-code flow with PKCE.
 - Consent screen at `https://www.unionlinkware.com/oauth/consent`.
 - Dynamic client registration for compatible MCP clients.
-- JWT gateway verification disabled at the Edge Function gateway only; the function validates the delegated user token using Supabase Auth middleware.
+- JWT gateway verification disabled at the Edge Function gateway only; the function validates delegated user tokens using Supabase Auth middleware.
 
 The OAuth server and dynamic client registration must also be enabled in Supabase Authentication settings. The project must use an asymmetric JWT signing key for the recommended OAuth/MCP token-validation path. Do not rotate signing keys without a planned session/integration impact review.
 
@@ -36,10 +36,11 @@ A database trigger writes each external AI action request to the ULW audit log w
 - `/oauth/consent` identifies the requesting app, redirect address, and requested standard identity scopes before approval/denial.
 - `/api/oauth/decision` validates same-origin form submissions and delegates approval/denial to Supabase Auth.
 - `/settings/connected-apps` lists authorized OAuth grants and revokes a grant by client ID.
+- The Connected AI Applications page is linked in the main ULW workspace navigation.
 
 ## Activation and verification checklist
 
-1. Review and apply the OAuth-client isolation and privileged-RPC guard migrations to the target database.
+1. Review and apply both OAuth-client isolation and privileged-RPC guard migrations to the target database.
 2. Verify JWT signing-key algorithm; plan any migration from HS256 to ES256/RS256 before OAuth enablement.
 3. Enable OAuth 2.1 Server and dynamic client registration in Supabase Authentication settings.
 4. Set Site URL to `https://www.unionlinkware.com` and authorization path to `/oauth/consent`.
