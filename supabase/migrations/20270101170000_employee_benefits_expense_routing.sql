@@ -40,6 +40,8 @@ create table if not exists public.company_benefit_resources (
   unique (id, organization_id)
 );
 create index if not exists company_benefit_resources_org_active on public.company_benefit_resources(organization_id,active,display_order);
+comment on column public.company_benefit_resources.audience is
+  'eligible_employees is currently fail-closed to management until an employee-level eligibility assignment source is implemented; all_employees and management_only follow their named audiences.';
 
 create table if not exists public.expense_approval_workflows (
   id uuid primary key default gen_random_uuid(),
@@ -77,6 +79,14 @@ create policy department_hr_self_and_admin_read on public.organization_departmen
 for select to authenticated using (
   user_id=(select auth.uid())
   or private.has_org_role(organization_id,array['owner','admin','manager']::public.membership_role[])
+  or exists (
+    select 1
+    from public.employee_reporting_relationships r
+    where r.organization_id=organization_department_hr_representatives.organization_id
+      and r.department_id=organization_department_hr_representatives.department_id
+      and r.employee_user_id=(select auth.uid())
+      and r.active=true
+  )
 );
 drop policy if exists department_hr_admin_manage on public.organization_department_hr_representatives;
 create policy department_hr_admin_manage on public.organization_department_hr_representatives
@@ -90,8 +100,11 @@ drop policy if exists company_benefits_member_read on public.company_benefit_res
 create policy company_benefits_member_read on public.company_benefit_resources
 for select to authenticated using (
   active=true and private.is_org_member(organization_id)
-  and (audience='all_employees' or (audience='eligible_employees' and private.has_org_role(organization_id,array['owner','admin','manager','employee']::public.membership_role[]))
-    or (audience='management_only' and private.has_org_role(organization_id,array['owner','admin','manager']::public.membership_role[])))
+  and (
+    audience='all_employees'
+    or (audience='eligible_employees' and private.has_org_role(organization_id,array['owner','admin','manager']::public.membership_role[]))
+    or (audience='management_only' and private.has_org_role(organization_id,array['owner','admin','manager']::public.membership_role[]))
+  )
 );
 drop policy if exists company_benefits_admin_manage on public.company_benefit_resources;
 create policy company_benefits_admin_manage on public.company_benefit_resources
