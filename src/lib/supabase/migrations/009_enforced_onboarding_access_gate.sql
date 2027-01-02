@@ -34,7 +34,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1
     from public.organization_memberships m
@@ -44,7 +44,7 @@ as $
       and coalesce(m.onboarding_required, false) = false
       and m.role = any(allowed_roles)
   );
-$;
+$$;
 revoke all on function public.has_org_role(uuid, public.membership_role[]) from public, anon;
 grant execute on function public.has_org_role(uuid, public.membership_role[]) to authenticated;
 
