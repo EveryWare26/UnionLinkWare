@@ -116,3 +116,26 @@ export async function saveStudentEmergencyContact(formData: FormData) {
   if(error) redirect("/school?error=contact-save");
   revalidatePath("/school"); redirect("/school?contact=saved");
 }
+
+export async function saveSchoolEmergencyContact(formData: FormData) {
+  const { supabase, user, membership } = await getOrganizationContext();
+  if (!user) redirect("/login");
+  if (!membership) redirect("/");
+  requireAdmin(membership.role);
+  const student_user_id = value(formData,"student_user_id");
+  const contact_name = value(formData,"contact_name");
+  const phone = value(formData,"phone");
+  const priority = Number(value(formData,"priority") || 1);
+  if (!student_user_id || !contact_name || !phone || !Number.isInteger(priority) || priority < 1 || priority > 5) redirect("/school?error=contact");
+  const { data: student } = await supabase.from("organization_memberships").select("user_id").eq("organization_id",membership.organization_id).eq("user_id",student_user_id).eq("role","student").eq("active",true).maybeSingle();
+  if (!student) redirect("/school?error=student");
+  const { error } = await supabase.from("school_student_emergency_contacts").insert({
+    organization_id:membership.organization_id, student_user_id, contact_name,
+    relationship:value(formData,"relationship")||null, phone,
+    email:value(formData,"email")||null, priority,
+    evacuation_notes:value(formData,"evacuation_notes")||null
+  });
+  if (error) redirect("/school?error=contact-save");
+  revalidatePath("/school");
+  redirect("/school?contact=saved");
+}
