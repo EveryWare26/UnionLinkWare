@@ -67,7 +67,14 @@ begin
     if item.schema_name = 'public' and item.table_name = 'approval_requests' then
       insert_rule := $policy$nullif(auth.jwt() ->> 'client_id', '') is null or (
         requester_id = (select auth.uid())
-        and subject_type like 'external_ai_%'
+        and subject_type in (
+          'external_ai_reservation',
+          'external_ai_expense_report',
+          'external_ai_schedule',
+          'external_ai_profile',
+          'external_ai_resource_request',
+          'external_ai_other'
+        )
         and subject_id = 'mcp_gateway'
         and status = 'pending'
       )$policy$;
