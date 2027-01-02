@@ -46,6 +46,12 @@ const modules = [
     icon: "🎓",
   },
   {
+    title: "Community Storefront",
+    description: "Publish your company community profile and products for local supporters.",
+    href: "/organization-admin/community-storefront",
+    icon: "🛍️",
+  },
+  {
     title: "Community Impact",
     description: "View verified local hiring and active employee support indicators.",
     href: "/organization-admin/community-impact",
