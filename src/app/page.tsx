@@ -24,7 +24,8 @@ const nav: { label: string; icon: LucideIcon; href: string | null }[] = [
   { label: "Career Pathways", icon: Workflow, href: "/careers" },
   { label: "Community Foundation", icon: HeartHandshake, href: "/community-foundation" },
   { label: "Hire US", icon: Users, href: "/hire-us" },
-  { label: "User Guide & Tutorials", icon: LifeBuoy, href: "/user-guide" }
+  { label: "User Guide & Tutorials", icon: LifeBuoy, href: "/user-guide" },
+  { label: "Connected AI Applications", icon: Sparkles, href: "/settings/connected-apps" }
 ];
 
 const modules = [
