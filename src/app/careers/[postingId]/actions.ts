@@ -47,6 +47,24 @@ export async function submitCandidateApplication(formData: FormData) {
   const { data: candidateProfile, error: profileError } = await supabase.from("candidate_profiles").select("headline,professional_summary,skills,education_text,grades_text,credentials_text,resume_experience,resume_projects,resume_volunteer,resume_goals,city,region,country,portfolio_url,linkedin_url").eq("user_id",user.id).maybeSingle();
   if (profileError) throw new Error("Unable to load your candidate profile.");
   const candidateProfileSnapshot = candidateProfile ?? {};
+  const selectedDocumentIds = [...new Set(formData.getAll("share_document_ids").map((value) => String(value)).filter(Boolean))];
+  if (selectedDocumentIds.length > 10) throw new Error("Choose no more than 10 supporting documents.");
+  let sharedDocuments: Array<{ title: string; document_type: string; storage_path: string; mime_type: string }> = [];
+  if (selectedDocumentIds.length) {
+    const { data: docs, error: docsError } = await supabase.from("candidate_profile_documents").select("id,title,document_type,storage_path,mime_type").eq("user_id",user.id).in("id",selectedDocumentIds);
+    if (docsError || !docs || docs.length !== selectedDocumentIds.length) throw new Error("One or more selected documents could not be verified as yours.");
+    for (const doc of docs) {
+      const { data: blob, error: downloadError } = await supabase.storage.from("candidate-profile-private").download(doc.storage_path);
+      if (downloadError || !blob) throw new Error("A selected document could not be read securely.");
+      const path = user.id + "/" + applicationId + "/supporting-" + randomUUID();
+      const { error: uploadError } = await supabase.storage.from("candidate-submissions").upload(path, blob, { contentType: doc.mime_type, upsert: false });
+      if (uploadError) {
+        await supabase.storage.from("candidate-submissions").remove(sharedDocuments.map((item) => item.storage_path));
+        throw new Error("A selected document could not be attached to the application.");
+      }
+      sharedDocuments.push({ title: doc.title, document_type: doc.document_type, storage_path: path, mime_type: doc.mime_type });
+    }
+  }
 
   const applicationId = randomUUID();
   const resumePath = `${user.id}/${applicationId}/resume.${extensionFor(resume)}`;
@@ -76,10 +94,11 @@ export async function submitCandidateApplication(formData: FormData) {
     resume_storage_path: resumePath,
     video_storage_path: videoPath,
     candidate_profile_snapshot: candidateProfileSnapshot,
+    candidate_profile_shared_documents: sharedDocuments,
   });
 
   if (applicationError) {
-    await supabase.storage.from("candidate-submissions").remove(videoPath ? [resumePath, videoPath] : [resumePath]);
+    await supabase.storage.from("candidate-submissions").remove([resumePath, ...(videoPath ? [videoPath] : []), ...sharedDocuments.map((item) => item.storage_path)]);
     throw new Error("Your application could not be submitted. Confirm the candidate application database migration is deployed.");
   }
 
