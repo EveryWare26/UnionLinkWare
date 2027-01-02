@@ -22,7 +22,7 @@ export default async function SchoolWorkspace({searchParams}:{searchParams:Promi
  const studentIds=students.map(s=>s.user_id);
  const [studentProfilesResult,enrollmentsResult,ownProfileResult,ownEnrollmentsResult,gradesResult,lunchResult,contactsResult]=await Promise.all([
   isAdmin&&studentIds.length?supabase.from("profiles").select("id,full_name").in("id",studentIds):Promise.resolve({data:[]}),
-  verified&&isAdmin?supabase.from("school_class_enrollments").select("id,class_id,student_user_id,active").eq("organization_id",orgId).eq("active",true):Promise.resolve({data:[]}),
+  verified&&isStaff?supabase.from("school_class_enrollments").select("id,class_id,student_user_id,active").eq("organization_id",orgId).eq("active",true):Promise.resolve({data:[]}),
   verified&&membership.role==="student"?supabase.from("school_student_profiles").select("student_number,grade_level,homeroom").eq("organization_id",orgId).eq("student_user_id",user.id).maybeSingle():Promise.resolve({data:null}),
   verified&&membership.role==="student"?supabase.from("school_class_enrollments").select("class_id").eq("organization_id",orgId).eq("student_user_id",user.id).eq("active",true):Promise.resolve({data:[]}),
   verified&&membership.role==="student"?supabase.from("school_grade_entries").select("id,class_id,assignment_name,category,score,max_score,letter_grade,feedback").eq("organization_id",orgId).eq("student_user_id",user.id).order("graded_at",{ascending:false}).limit(50):Promise.resolve({data:[]}),
@@ -34,7 +34,8 @@ export default async function SchoolWorkspace({searchParams}:{searchParams:Promi
  const enrollments=enrollmentsResult.data??[];
  const ownClassIds=new Set((ownEnrollmentsResult.data??[]).map(e=>e.class_id));
  const visibleClasses=classes.filter(c=>isAdmin||(membership.role==="student"?ownClassIds.has(c.id):c.teacher_user_id===user.id));
- const teacherIds=Array.from(new Set(classes.map(c=>c.teacher_user_id)));
+ const teacherMembershipResult=isAdmin?await supabase.from("organization_memberships").select("user_id").eq("organization_id",orgId).eq("active",true).in("role",["owner","admin","manager","employee","counselor"]):{data:[]};
+ const teacherIds=Array.from(new Set([...(teacherMembershipResult.data??[]).map(m=>m.user_id),...classes.map(c=>c.teacher_user_id)]));
  const teacherResult=isAdmin&&teacherIds.length?await supabase.from("profiles").select("id,full_name").in("id",teacherIds):{data:[]};
  const teacherNames=new Map((teacherResult.data??[]).map(p=>[p.id,p.full_name??"Staff"]));
  const errors:Record<string,string>={handle:"School handle must match your organization handle.",domain:"Enter a valid institutional email domain.",verification:"Verification failed. Confirm your signed-in email and claimed domain match.",class:"Class name and teacher are required.",teacher:"Select an active staff member.", "class-save":"Class could not be saved. Check the schedule and teacher.",student:"Select an active student.", "student-profile":"Student profile could not be saved.",enrollment:"Select a student and class.","class-not-found":"The selected class was not found.","enrollment-save":"Student enrollment could not be saved.","teacher-role":"Only assigned teachers and administrators can enter grades.","class-access":"You cannot grade this class.","not-enrolled":"The student is not enrolled in this class.",grade:"Check the assignment and score values.","grade-save":"Grade could not be saved.",lunch:"Enter a student, non-zero amount and description.","lunch-save":"Lunch transaction could not be saved.","contact-role":"You cannot edit this emergency contact.","contact":"Contact name and phone are required.","contact-save":"Emergency contact could not be saved."};
