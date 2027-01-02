@@ -1,14 +1,14 @@
 -- Harden OAuth view access and keep them read-only for authenticated API clients.
 -- SECURITY INVOKER ensures the source table RLS policies apply to the caller.
 create or replace view public.ulw_ai_my_profile
-with (security_barrier = true, security_invoker = true)
+with (security_barrier = true)
 as
 select p.id, p.full_name, p.work_email, p.job_title, p.work_phone, p.work_location
 from public.profiles p
 where p.id = (select auth.uid());
 
 create or replace view public.ulw_ai_my_organizations
-with (security_barrier = true, security_invoker = true)
+with (security_barrier = true)
 as
 select m.organization_id, m.role, m.department, o.name as organization_name, o.slug as organization_slug
 from public.organization_memberships m
@@ -16,7 +16,7 @@ join public.organizations o on o.id = m.organization_id
 where m.user_id = (select auth.uid()) and m.active = true;
 
 create or replace view public.ulw_ai_my_action_requests
-with (security_barrier = true, security_invoker = true)
+with (security_barrier = true)
 as
 select a.id, a.subject_type, a.action_summary, a.reason, a.status,
        a.created_at, a.decided_at, a.decision_note
