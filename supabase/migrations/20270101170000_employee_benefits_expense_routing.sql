@@ -62,7 +62,7 @@ create table if not exists public.expense_approval_workflows (
   constraint expense_workflow_report_org_fk foreign key (expense_report_id,organization_id)
     references public.expense_reports(id,organization_id) on delete cascade,
   constraint expense_workflow_department_org_fk foreign key (department_id,organization_id)
-    references public.organization_departments(id,organization_id) on delete set null,
+    references public.organization_departments(id,organization_id) on delete set null (department_id),
   unique (expense_report_id)
 );
 create index if not exists expense_workflow_manager_queue on public.expense_approval_workflows(organization_id,manager_user_id,manager_status);
@@ -210,6 +210,7 @@ begin
   select * into w from public.expense_approval_workflows where expense_report_id=target_report_id for update;
   if not found or w.manager_user_id is distinct from auth.uid() then raise exception 'Only the assigned direct manager may decide this expense'; end if;
   if not private.has_org_role(w.organization_id,array['owner','admin','manager']::public.membership_role[]) then raise exception 'Management role required'; end if;
+  if not exists(select 1 from public.employee_reporting_relationships r where r.organization_id=w.organization_id and r.employee_user_id=w.employee_user_id and r.manager_user_id=auth.uid() and r.active=true) then raise exception 'The assigned manager relationship is no longer active'; end if;
   if w.manager_status<>'pending' then raise exception 'Manager decision already recorded'; end if;
   if decision='approved' and not exists(
     select 1 from public.organization_department_hr_representatives h
