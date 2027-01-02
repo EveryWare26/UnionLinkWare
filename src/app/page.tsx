@@ -4,7 +4,7 @@ import { signOut } from "./login/actions";
 import { getOrganizationContext } from "@/lib/supabase/organization-context";
 import { selectOrganization } from "./organization-actions";
 import {
-  Activity, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ChevronRight, FolderOpen, HeartHandshake,
+  Activity, ArrowUpRight, Building2, Handshake, CalendarDays, CheckCircle2, ChevronRight, FolderOpen, HeartHandshake,
   CircleDollarSign, Command, FileText, LayoutDashboard, LifeBuoy, LockKeyhole,
   MessageSquareText, Settings2, ShieldCheck, Users, Workflow, Sparkles, Globe2, Menu
 } from "lucide-react";
@@ -45,6 +45,7 @@ const modules = [
 export default async function Home() {
   const { user, memberships, membership, requiresSelection } = await getOrganizationContext();
   if (!user) redirect("/login");
+  const visibleNav = user.email?.toLowerCase() === "corealityteam@gmail.com" ? [...nav, { label: "Partner Requests", icon: Handshake, href: "/partner-requests" }] : nav;
   return <main className="ulw-dashboard min-h-screen">
     <aside className="ulw-sidebar fixed inset-y-0 left-0 z-20 hidden w-[274px] flex-col px-5 py-6 lg:flex">
       <a href="/" className="brand-lockup mb-8 block rounded-2xl p-2" aria-label="UnionLinkWare dashboard">
@@ -52,7 +53,7 @@ export default async function Home() {
       </a>
       <div className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.22em] text-slate-500">Your workspace</div>
       <nav className="space-y-1">
-        {nav.map(({ label, icon: Icon, href }, i) => {
+        {visibleNav.map(({ label, icon: Icon, href }, i) => {
           const className = `ulw-nav-item flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition ${i === 0 ? "ulw-nav-active" : href ? "text-slate-300 hover:bg-white/[.06] hover:text-white" : "cursor-not-allowed text-slate-600"}`;
           const content = <><Icon size={17} aria-hidden="true"/><span>{label}</span>{i === 0 && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]"/>}{!href && <span className="ml-auto text-[8px] font-bold uppercase tracking-wider text-slate-500">In development</span>}</>;
           return href ? <a key={label} href={href} className={className}>{content}</a> : <div key={label} className={className} aria-disabled="true" title="This workspace is still in development">{content}</div>;
@@ -73,7 +74,7 @@ export default async function Home() {
             <summary className="ulw-ghost-button flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold [&::-webkit-details-marker]:hidden"><Menu size={16} aria-hidden="true"/><span>Menu</span></summary>
             <nav aria-label="Mobile workspace navigation" className="absolute left-0 top-full z-30 mt-2 max-h-[70vh] w-[min(19rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/10 bg-[#0b1b2e] p-2 shadow-2xl">
               <ul className="space-y-1">
-                {nav.map(({ label, icon: Icon, href }) => <li key={label}>
+                {visibleNav.map(({ label, icon: Icon, href }) => <li key={label}>
                   {href ? <a href={href} aria-current={href === "/" ? "page" : undefined} className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-white/[.07]"><Icon size={17} aria-hidden="true"/><span>{label}</span></a> : <span aria-disabled="true" className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-500"><Icon size={17} aria-hidden="true"/><span>{label}</span><span className="ml-auto text-[9px] font-bold uppercase tracking-wider">In development</span></span>}
                 </li>)}
               </ul>
@@ -93,6 +94,7 @@ export default async function Home() {
               <h1 className="text-3xl font-semibold tracking-[-.04em] text-white md:text-[42px]">{membership?.organization_name ?? (requiresSelection ? "Select your organization" : "Your workspace")}</h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 md:text-[15px]">A connected command center for your people, operations and opportunities. Bring your organization’s work into one considered experience. The more companies that participate, the more people and young people we can impact—building stronger communities and a brighter future for everyone.</p>
               <div className="mt-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-blue-200"><Globe2 size={14} className="text-amber-300"/> Connecting Companies to Communities.</div>
+              <div className="mt-5"><a href="/partner-with-ulw" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:from-amber-200 hover:to-amber-300"><Building2 size={16}/> Partner with ULW <ArrowUpRight size={15}/></a></div>
             </div>
             <div className="relative min-h-[300px] w-full overflow-hidden rounded-2xl border border-white/15 shadow-[0_18px_48px_rgba(0,0,0,.32)] sm:min-h-[380px] lg:min-h-[440px]">
               <img src="/images/871914C8-9245-48E9-AC81-3DF23D8F7BDD.png" alt="UnionLinkWare executives and professionals collaborating in a boardroom, sharing leadership, mentorship and opportunity" className="absolute inset-0 h-full w-full object-cover"/>
