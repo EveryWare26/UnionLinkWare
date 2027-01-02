@@ -1,6 +1,6 @@
 import Link from "next/link";
 export default async function CommunityCompaniesPage() {
-  const { createSupabaseServerClient } = await import("../../lib/supabase/server");
+  const { createSupabaseServerClient } = await import("../../../lib/supabase/server");
   const supabase = await createSupabaseServerClient();
   const {data: companies,error} = await supabase.from("community_company_profiles")
     .select("organization_id,slug,public_name,tagline,description,community_commitment,website_url,like_count,subscriber_count")
