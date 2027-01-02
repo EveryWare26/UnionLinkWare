@@ -29,6 +29,7 @@ const sections = [
   { title: "Company Card Controls", description: "Review company card administration.", href: "/organization-admin/cards", icon: ShieldCheck, tone: "emerald" },
   { title: "Company Resources Hub", description: "Access company documents, policies and approved resources.", href: "/company-resources", icon: FileText, tone: "sky" },
   { title: "Career Pathways & Hire US", description: "Connect candidates, schools and employers with career opportunities.", href: "/hire-us", icon: Users, tone: "orange" },
+  { title: "School & Student Workspace", description: "School verification, student seats, schedules, grades, lunch funds and student safety.", href: "/school", icon: Users, tone: "blue" },
   { title: "Company Locations", description: "Office locations and operating regions.", icon: MapPin, tone: "cyan" },
   { title: "Policies & Governance", description: "Company policies, approval rules and operating procedures.", icon: ShieldCheck, tone: "slate" }
 ];
