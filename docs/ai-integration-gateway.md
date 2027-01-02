@@ -1,44 +1,51 @@
 # UnionLinkWare AI Integration Gateway
 
-## Preview endpoint
+## MCP endpoint
 
-- MCP Streamable HTTP endpoint: `https://www.unionlinkware.com/api/mcp`
-- Discovery/status: `GET /api/mcp`
-- Protocol version implemented: `2025-03-26`
+`https://wfhzhmyqgdqswabgkyft.supabase.co/functions/v1/mcp`
 
-## Current preview capabilities
+The endpoint is a Streamable HTTP MCP server using the official MCP TypeScript server package and Supabase OAuth protected-resource middleware. MCP clients discover the authorization server through the protected-resource metadata challenge.
 
-The gateway authenticates every request with a delegated UnionLinkWare Supabase access token and runs data queries under that user's identity and existing Row Level Security policies. It never uses a service-role key.
+## OAuth setup
 
-Available tools:
+`supabase/config.toml` configures:
+- OAuth 2.1 authorization-code flow with PKCE.
+- Consent screen at `https://www.unionlinkware.com/oauth/consent`.
+- Dynamic client registration for compatible MCP clients.
+- JWT gateway verification disabled at the Edge Function gateway only; the function validates the delegated user token using Supabase Auth middleware.
 
-- `ulw_get_my_profile` — reads the caller's own basic profile.
-- `ulw_list_my_organizations` — lists the caller's active organization memberships and roles.
-- `ulw_request_organization_action` — creates a pending record in the existing ULW approval queue for a reservation, expense report, schedule, profile, resource, or other request.
+The OAuth server and dynamic client registration must also be enabled in Supabase Authentication settings. The project must use an asymmetric JWT signing key for the recommended OAuth/MCP token-validation path. Do not rotate signing keys without a planned session/integration impact review.
 
-The action-request tool does **not** execute changes. An authorized ULW approver must review the request inside ULW. This prevents an external model from bypassing existing company permissions or silently changing financial, employee, or operational records.
+Supabase documents its OAuth 2.1 authorization server as beta. Enable it only after reviewing the current Supabase release status and testing the full flow in a non-production environment.
 
-## Security boundaries
+## Available tools
 
-- No service-role key or database password is accepted from an AI client.
-- Supabase validates the delegated access token.
-- Reads and approval-request creation run under the caller's Supabase identity and RLS.
-- Organization membership is checked before an approval request is submitted.
-- Requests are size-limited and action types are allowlisted.
-- Financial transactions, payment cards, employee permissions, HR records, and other sensitive operations are not exposed as direct-write tools.
+- `ulw_get_my_profile`: caller's own basic profile.
+- `ulw_list_my_organizations`: caller's own active memberships and organization names.
+- `ulw_list_my_ai_action_requests`: caller's own history of external AI requests.
+- `ulw_request_organization_action`: submits a pending request for ULW approver review. It never executes or approves the requested change.
 
-## Not yet enabled
+## OAuth-client RLS isolation
 
-This is the first secure MCP gateway milestone, not the complete external-platform connection experience. OAuth 2.1 authorization-code flow, dynamic client registration, consent/revocation UI, per-organization tool scopes, platform identity attribution, rate limiting, and direct execution of specifically approved low-risk actions remain follow-up work. Until OAuth and connection management are implemented, do not publish a delegated access token in a shared prompt, browser URL, or public configuration.
+The migration adds restrictive policies to every RLS-enabled public and storage table. Tokens carrying an OAuth `client_id` claim are limited to their own profile, memberships, organization rows for their memberships, and their own approval requests. Only pending external-AI approval request inserts are permitted. Updates, deletes, unrelated table reads/writes, and Storage access are denied for OAuth clients. First-party sessions without a `client_id` claim retain existing RLS behavior.
 
-## Release validation
+A database trigger writes each external AI action request to the ULW audit log with the OAuth client ID. A companion migration blocks OAuth-client tokens from invoking existing privileged SECURITY DEFINER business RPCs that bypass ordinary row-level policies.
 
-Before broad availability, test:
-- invalid and expired tokens;
-- cross-organization access attempts;
-- inactive memberships;
-- read and insert behavior under RLS;
-- oversized and malformed JSON-RPC requests;
-- duplicate/retried approval requests;
-- external client interoperability with Streamable HTTP;
-- OAuth consent, scope enforcement, revocation, and audit attribution before enabling those features.
+## Consent and revocation
+
+- `/oauth/consent` identifies the requesting app, redirect address, and requested standard identity scopes before approval/denial.
+- `/api/oauth/decision` validates same-origin form submissions and delegates approval/denial to Supabase Auth.
+- `/settings/connected-apps` lists authorized OAuth grants and revokes a grant by client ID.
+
+## Activation and verification checklist
+
+1. Review and apply the OAuth-client isolation and privileged-RPC guard migrations to the target database.
+2. Verify JWT signing-key algorithm; plan any migration from HS256 to ES256/RS256 before OAuth enablement.
+3. Enable OAuth 2.1 Server and dynamic client registration in Supabase Authentication settings.
+4. Set Site URL to `https://www.unionlinkware.com` and authorization path to `/oauth/consent`.
+5. Deploy the Supabase `mcp` Edge Function and push the function configuration.
+6. Test OAuth PKCE, dynamic registration, consent approval/denial, grants listing and revocation.
+7. Test direct REST and RPC bypass attempts: OAuth tokens must not read coworkers, finance, card, HR, expense, travel, storage or other users' approval requests, and must not update/delete/approve anything.
+8. Test first-party ULW sessions retain normal permissions.
+9. Verify an external AI approval request creates exactly one pending approval record and one audit event.
+10. Verify compatibility using MCP Inspector and target client platforms before enabling general availability.
